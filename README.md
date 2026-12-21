@@ -7,6 +7,12 @@ Statische Seite mit verschlüsseltem Inhalt.
 - `tools/build-vault.mjs` – erzeugt `vault.json` aus lokalen, nicht versionierten Dateien.
 - `tools/sync.js` – Abgleich mit dem Backend; wird beim Bauen verschlüsselt eingebettet.
 
+## `hema/`
+
+Eigenständige Web-App (Trainings-Tagebuch). Enthält nur Programmcode, keine Daten.
+Ausnahme von der Regel unten: `hema/config.js` nennt die Backend-Adresse und den **öffentlichen** Browser-Schlüssel.
+Der ist dafür gedacht, die Daten schützen Login und Zugriffsregeln in der Datenbank.
+
 ## Regel für dieses Repo
 
 Das Repo ist öffentlich. Hier landet **nichts** im Klartext, was privat ist:
