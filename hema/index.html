@@ -104,10 +104,20 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible{outline:2px solid var
 /* Login is a normal page, not an overlay: iOS moves fixed layers when the keyboard opens, which showed the app behind it and stole the focus */
 .login{display:grid;justify-items:center;align-items:center;min-height:100vh;min-height:100svh;box-sizing:border-box;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
 body.signedout>:not(.login):not(.toast):not(svg):not(script){display:none!important}
-@media (max-width:699px){.login{align-items:start}}
+
 .login[hidden]{display:none}
 .login form{display:grid;gap:12px;width:min(380px,100%)}
 .login .mascot{width:clamp(110px,20svh,180px);height:auto;justify-self:center}
+/* Phones: logo in one row, fields and button right below it, so everything fits above the iPhone keyboard without scrolling */
+@media (max-width:699px){
+  .login{align-items:start;padding-top:calc(12px + env(safe-area-inset-top))}
+  .login form{grid-template-columns:auto 1fr;gap:10px}
+  .login form>*{grid-column:1/-1}
+  .login .mascot{grid-column:1;width:72px;align-self:center}
+  .login .brand{grid-column:2;justify-content:flex-start!important;align-self:center}
+  .login #loginMsg{order:1;margin:0}
+  .login .tagline{order:2;margin-top:8px!important}
+}
 .login input{min-height:50px;font-size:1.05rem;color:var(--ink)}
 dialog{background:var(--surface);color:var(--ink);border:2px solid var(--rule);border-radius:18px;padding:0;width:min(560px,94vw);max-height:88vh}
 dialog::backdrop{background:rgba(0,0,0,.7)}
@@ -386,7 +396,7 @@ body:has(#timer:not([hidden])) main{padding-bottom:calc(170px + env(safe-area-in
   <form id="loginForm" autocomplete="on">
     <svg class="mascot" viewBox="0 0 200 190" aria-hidden="true"><use href="#mascot"/></svg>
     <div class="brand" style="justify-content:center;font-size:2.4rem"><span>hemato<em>genas</em></span></div>
-    <p class="muted small" style="text-align:center;margin:0">Mr. Hema lifts. Queen M judges. You? Go harder than last time.</p>
+    <p class="muted small tagline" style="text-align:center;margin:0">Mr. Hema lifts. Queen M judges. You? Go harder than last time.</p>
     <label>Username<input id="loginEmail" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required></label>
     <label>Password<input id="loginPw" type="password" autocomplete="current-password" enterkeyhint="go" required></label>
     <button class="btn primary" id="loginBtn">Sign in</button>
