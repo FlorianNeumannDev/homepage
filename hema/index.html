@@ -246,6 +246,8 @@ body:has(#timer:not([hidden])) main{padding-bottom:calc(170px + env(safe-area-in
 .hbub{position:absolute;top:10px;right:10px;z-index:2;max-width:46%;background:var(--ink);color:#0B0A09;border:2px solid #0B0A09;border-radius:14px 14px 4px 14px;padding:7px 10px;font-size:.78rem;font-weight:700;line-height:1.25;box-shadow:3px 3px 0 #0B0A09;opacity:0;transform:translateY(-6px) scale(.9);transform-origin:100% 100%;transition:opacity .2s,transform .25s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
 .hbub.show{opacity:1;transform:none}
 .brand svg{cursor:pointer}
+.hero .row{z-index:2}
+@media (max-width:699px){.hero .row{max-width:60%;flex-wrap:wrap;gap:8px}.hero .row .btn{flex:1 1 auto}.hbub{top:auto;bottom:calc(min(44vw,230px) * .9);max-width:42%}}
 @media (min-width:700px){.hero{min-height:230px}.hemabtn{width:220px;right:6px}.hbub{max-width:260px;right:200px;top:14px}}
 @media (prefers-reduced-motion:reduce){main>section:not([hidden]),.seg~*,.tabs button[aria-current=page] svg{animation:none}.hbub{transition:opacity .2s}}
 </style>
