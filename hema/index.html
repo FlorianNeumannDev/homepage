@@ -218,6 +218,36 @@ button{touch-action:manipulation}
 #confetti{position:fixed;inset:0;pointer-events:none;z-index:70}
 @media (prefers-reduced-motion:reduce){.flex{animation:none}}
 @media (min-width:900px){ .app{max-width:980px} }
+
+/* ===== v5 polish: one rhythm, soft motion ===== */
+html{-webkit-tap-highlight-color:transparent}
+.grid2{gap:12px;margin:0 0 12px}
+.grid2>.card{margin:0}
+.stat b,.timer b,.big{font-variant-numeric:tabular-nums}
+main>section:not([hidden]){animation:viewIn .24s cubic-bezier(.2,.8,.2,1)}
+.seg~*{animation:viewIn .2s cubic-bezier(.2,.8,.2,1) both}
+@keyframes viewIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.btn{transition:transform .12s cubic-bezier(.2,.8,.2,1),background-color .15s,box-shadow .15s}
+.item,.cd,[data-act="wk-open"],[data-act="prog-ex"],[data-act="start"]:not(.btn){transition:transform .12s cubic-bezier(.2,.8,.2,1),background-color .15s,border-color .15s}
+.item:active,.cd:active,[data-act="wk-open"]:active,[data-act="prog-ex"]:active,[data-act="start"]:not(.btn):active{transform:scale(.98)}
+.tabs button{transition:background-color .2s,color .2s}
+.tabs button[aria-current=page] svg{animation:tabPop .3s cubic-bezier(.3,1.6,.5,1)}
+@keyframes tabPop{0%{transform:scale(.7)}100%{transform:scale(1)}}
+.seg button{transition:background-color .2s,color .2s}
+#pickSort{font-size:.8rem;font-weight:600}
+body:has(#timer:not([hidden])) main{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
+#party .stickers{grid-template-columns:repeat(3,1fr)}
+#party .sticker small{display:none}
+#party .sticker span{font-size:1.4rem}
+/* Mr. Hema on top: tap him */
+.hemabtn{position:absolute;right:-8px;bottom:-6px;width:min(44%,230px);padding:0;border:0;background:none;cursor:pointer;z-index:1;-webkit-user-select:none;user-select:none}
+.hero .hemabtn .mascot{position:static;display:block;width:100%;right:auto;bottom:auto}
+.hemabtn:active .mascot{transform:scale(.96)}
+.hbub{position:absolute;top:10px;right:10px;z-index:2;max-width:46%;background:var(--ink);color:#0B0A09;border:2px solid #0B0A09;border-radius:14px 14px 4px 14px;padding:7px 10px;font-size:.78rem;font-weight:700;line-height:1.25;box-shadow:3px 3px 0 #0B0A09;opacity:0;transform:translateY(-6px) scale(.9);transform-origin:100% 100%;transition:opacity .2s,transform .25s cubic-bezier(.3,1.5,.5,1);pointer-events:none}
+.hbub.show{opacity:1;transform:none}
+.brand svg{cursor:pointer}
+@media (min-width:700px){.hero{min-height:230px}.hemabtn{width:220px;right:6px}.hbub{max-width:260px;right:200px;top:14px}}
+@media (prefers-reduced-motion:reduce){main>section:not([hidden]),.seg~*,.tabs button[aria-current=page] svg{animation:none}.hbub{transition:opacity .2s}}
 </style>
 </head>
 <body>
@@ -393,6 +423,20 @@ function flexMascots(){
   document.querySelectorAll(".hema").forEach(m=>{m.classList.remove("flexing");void m.getBoundingClientRect();m.classList.add("flexing");setTimeout(()=>m.classList.remove("flexing"),1700);});
   document.querySelectorAll(".peek svg,.verdict svg").forEach(m=>{m.classList.remove("flex");void m.getBoundingClientRect();m.classList.add("flex");});
 }
+/* Mr. Hema talks back (top of Today), like Queen M at the bottom */
+const HEMA_SAYS=["Flex check. Your turn.","Beat last time. That's the whole secret.","This moustache runs on progressive overload.","+2.5 kg. Feel alive.","Protein first. Questions later.","Queen M thinks she's in charge. She's right.","Rest days are part of the plan. Skipping isn't.","Chocolate is a carb. Carbs are fuel. Science.","One more rep. I'm counting.","Squeeze the bar like it owes you money.","Log it or it didn't happen.","Small plates, big future."];
+let hemaGreeted=false,hemaT=null,hemaLoopT=null,hemaTaps=0;
+const hemaGreeting=()=>{const h=new Date().getHours(),a=active(),wk=finished().filter(w=>w.start>=weekStart()).length;
+  if(a)return "Workout's open. Back to the bar.";
+  if(wk>=3)return `${wk} sessions this week. Absolute unit.`;
+  return h<11?"Morning. Coffee, then iron.":h<17?"Afternoon pump? I'm in.":h<22?"Evening session. Classic.":"Late lift? Respect. Sleep after.";};
+function hemaSay(t){const b=$("hemaBub");if(!b)return;b.textContent=t;b.classList.add("show");clearTimeout(hemaT);hemaT=setTimeout(()=>b.classList.remove("show"),3800);}
+function hemaTap(){hemaTaps++;const b=$("hemaBub");let t;do{t=HEMA_SAYS[Math.floor(Math.random()*HEMA_SAYS.length)];}while(b&&t===b.textContent);
+  if(hemaTaps%5===0)t="Okay okay. Double bicep, just for you. 💪";
+  hemaSay(t);document.querySelectorAll(".hero .hema,.brand .hema").forEach(m=>{m.classList.remove("flexing");void m.getBoundingClientRect();m.classList.add("flexing");setTimeout(()=>m.classList.remove("flexing"),1700);});
+  try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}}
+function hemaLoop(){clearInterval(hemaLoopT);if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+  hemaLoopT=setInterval(()=>{if(view!=="today"||document.hidden){return;}const m=document.querySelector(".hero .hema");if(!m)return;m.classList.remove("flexing");void m.getBoundingClientRect();m.classList.add("flexing");setTimeout(()=>m.classList.remove("flexing"),1700);},14000);}
 function streakWeeks(){
   const fin=finished();if(!fin.length)return 0;
   const wk=t=>{const d=new Date(t);d.setHours(0,0,0,0);d.setDate(d.getDate()-((d.getDay()+6)%7));return d.getTime();};
@@ -561,7 +605,7 @@ function nextTemplate(){
   const want=last?(nxt[last.tpl]||last.tpl):"tfba";
   return ts.find(t=>t.id===want)||ts[0];
 }
-function renderToday(){setTimeout(()=>{if(view==="today")flexMascots();},900);
+function renderToday(){setTimeout(()=>{if(view==="today"){flexMascots();if(!hemaGreeted){hemaGreeted=true;hemaSay(hemaGreeting());}}},900);hemaLoop();
   const a=active(),fin=finished(),ws=weekStart();
   const week=fin.filter(w=>w.start>=ws).length;
   const d=db["d"+today().replace(/-/g,"")]||{},s=settings();
@@ -570,7 +614,7 @@ function renderToday(){setTimeout(()=>{if(view==="today")flexMascots();},900);
   const streak=streakWeeks();
   $("v-today").innerHTML=`
   <div class="hero">
-    ${MASCOT()}
+    <button class="hemabtn" data-act="hema" aria-label="Mr. Hema – tap for a pep talk">${MASCOT()}</button><div class="hbub" id="hemaBub" role="status"></div>
     ${a?`<div class="kicker">Workout in progress</div><div class="big">${esc(a.name)}</div><div class="row"><button class="btn primary" data-act="go-train">Continue</button></div>`
       :`<div class="kicker">${nt?"Next up · "+esc(nt.name):"Let's go"}</div><div class="big">Go harder than last time</div>
         <div class="row">${nt?`<button class="btn primary" data-act="start" data-tpl="${esc(nt.id)}">Start ${esc(nt.name)}</button>`:""}<button class="btn" data-act="go-train" style="background:#0B0A09;border-color:#0B0A09;color:#fff">Other</button></div>`}
@@ -664,7 +708,7 @@ function exBlock(a,e,i){
   const cv=volOf(e.sets),lv=last?volOf(last.sets):null,kg=lv?lv.kg>0:cv.kg>0;
   const c=kg?cv.kg:cv.reps,l=lv?(kg?lv.kg:lv.reps):0,pct=l?Math.min(100,Math.round(c/l*100)):0,win=l&&c>l;
   const tw=Math.max(0,...(e.sets||[]).filter(x=>x.done&&x.r>0).map(x=>x.w||0)),lw=last?Math.max(0,...last.sets.map(x=>x.w||0)):0;
-  const twRow=last&&(tw||lw)?`<div class="row between small topw"><span>${ex.bw?"Top extra weight":"Top weight"} <b>${fmtKg(tw)} kg</b> <span class="muted">/ last ${fmtKg(lw)}</span></span><span class="tag ${tw>lw?"up":""}">${tw>lw?`▲ +${fmtKg(tw-lw)} kg`:tw===lw&&tw?"= match it, add reps":tw?"":"go"}</span></div>`:"";
+  const twRow=last&&(tw||lw)?`<div class="row between small topw"><span>${ex.bw?"Top extra weight":"Top weight"} <b>${fmtKg(tw)} kg</b> <span class="muted">/ last ${fmtKg(lw)} kg</span></span><span class="tag ${tw>lw?"up":""}">${tw>lw?`▲ +${fmtKg(tw-lw)} kg`:tw===lw&&tw?"= match it, add reps":tw?"":"go"}</span></div>`:"";
   const ovl=last?`<div class="ovl ${win||tw>lw?"win":""}">${twRow}
       <div class="row between small"><span>Volume <b>${fmtVol(c,kg)}</b> <span class="muted">/ last ${fmtVol(l,kg)}</span></span>
       <span class="tag">${win?`+${Math.round((c/l-1)*100)}% OVERLOAD`:`${fmtVol(Math.floor(l-c)+1,kg)} to beat`}</span></div>
@@ -734,7 +778,7 @@ function finishWorkout(){
   const differs=tp&&JSON.stringify(tplItems(tp).map(i=>[i.ex,i.sets]))!==JSON.stringify(merged.map(i=>[i.ex,i.sets]));
   $("partyPlan").innerHTML=differs?`<button class="btn small" data-act="tpl-update">Save today's changes to “${esc(tp.name)}”</button>`:"";
   const fresh=newStickers();
-  $("partyStickers").innerHTML=fresh.length?`<p class="small muted" style="margin:6px 0 4px">New sticker${fresh.length>1?"s":""} unlocked</p><div class="stickers">${fresh.map(stickerHTML).join("")}</div>`:"";
+  $("partyStickers").innerHTML=fresh.length?`<p class="small muted" style="margin:6px 0 4px">New sticker${fresh.length>1?"s":""} unlocked</p><div class="stickers">${fresh.map(x=>stickerHTML(x)).join("")}</div>`:"";
   show("today");$("party").showModal();if(prs||beat||fresh.length)confetti();setTimeout(flexMascots,50);
 }
 let lastParty=null;
@@ -901,6 +945,7 @@ document.addEventListener("click",e=>{
   const act=b.dataset.act,a=active();
   const arm=(txt)=>{if(b.dataset.armed)return true;b.dataset.armed="1";b.dataset.old=b.textContent;b.textContent=txt;setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=b.dataset.old;}},3000);return false;};
   switch(act){
+    case "hema":hemaTap();break;
     case "go-train":show("train");break;
     case "go-body":bodyDate=null;show("body");break;
     case "start":startWorkout(b.dataset.tpl);break;
@@ -1181,6 +1226,7 @@ async function logout(){
 
 /* ========== start ========== */
 inlineHema();
+document.querySelector(".brand").addEventListener("click",()=>{progEx=null;openWk=null;show("today");setTimeout(hemaTap,250);});
 render();catIdle();
 if(PB.ok()){hideLogin();syncNow();PB.refresh();}
 else showLogin(Object.keys(db).length?"Your session expired. Please sign in again.":"");
