@@ -75,8 +75,13 @@ label.keep input{width:auto}
     return null;
   }
 
-  function show(html) {
-    const logout = `<script>(()=>{window.__logout=()=>{["${SKEY}","${SBKEY}"].forEach(k=>{sessionStorage.removeItem(k);localStorage.removeItem(k);});location.replace(location.pathname);};
+  function show(html, sb) {
+    // Abmelden: Supabase-Sitzung serverseitig beenden (Refresh-Token ungültig machen), dann lokale Schlüssel löschen.
+    const sbCfg = JSON.stringify(sb ? { url: sb.url, key: sb.key } : null).replace(/</g, "\\u003c");
+    const logout = `<script>(()=>{window.__logout=async()=>{const sb=${sbCfg};
+try{const s=JSON.parse(sessionStorage.getItem("${SBKEY}")||localStorage.getItem("${SBKEY}")||"null");
+if(sb&&s&&s.access_token)await Promise.race([fetch(sb.url+"/auth/v1/logout",{method:"POST",keepalive:true,headers:{apikey:sb.key,Authorization:"Bearer "+s.access_token}}),new Promise(r=>setTimeout(r,2500))]);}catch(_){}
+["${SKEY}","${SBKEY}"].forEach(k=>{sessionStorage.removeItem(k);localStorage.removeItem(k);});location.replace(location.pathname);};
 const els=document.querySelectorAll("[data-logout]");
 if(els.length){els.forEach(e=>e.addEventListener("click",window.__logout));return;}
 const b=document.createElement("button");b.id="__logout";b.type="button";b.textContent="Abmelden";
@@ -89,7 +94,7 @@ b.onclick=window.__logout;document.body.appendChild(b);})();<\/script>`;
   async function tryStored() {
     const s = sessionStorage.getItem(SKEY) || localStorage.getItem(SKEY);
     if (!s) return false;
-    try { show((await openWithRawKey(ub(s))).html); return true; }
+    try { const p = await openWithRawKey(ub(s)); show(p.html, p.sb); return true; }
     catch (_) { sessionStorage.removeItem(SKEY); localStorage.removeItem(SKEY); return false; }
   }
 
@@ -112,7 +117,7 @@ b.onclick=window.__logout;document.body.appendChild(b);})();<\/script>`;
           if (r.ok) { const ses = await r.json(); ses.expires_at ||= Math.floor(Date.now() / 1000) + (ses.expires_in || 3600); st.setItem(SBKEY, JSON.stringify(ses)); }
         } catch (_) { /* offline: Seite trotzdem öffnen, Abgleich zeigt Hinweis */ }
       }
-      show(payload.html);
+      show(payload.html, payload.sb);
     } catch (_) {
       msg.textContent = "Fehler beim Laden. Bitte Seite neu laden.";
     } finally { if (document.getElementById("b")) { b.disabled = false; b.textContent = "Anmelden"; } }

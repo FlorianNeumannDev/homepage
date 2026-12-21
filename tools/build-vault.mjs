@@ -46,7 +46,11 @@ for (const u of users) {
   entries.push({ iv: b64(iv), key: b64(wrapped) });
 }
 // Reihenfolge mischen, damit nichts über die Benutzer verraten wird
-entries.sort(() => Math.random() - 0.5);
+// (Fisher-Yates mit kryptografischem Zufall; sort(() => Math.random() - 0.5) mischt ungleichmäßig)
+for (let i = entries.length - 1; i > 0; i--) {
+  const j = crypto.getRandomValues(new Uint32Array(1))[0] % (i + 1);
+  [entries[i], entries[j]] = [entries[j], entries[i]];
+}
 
 const vault = { v: 2, iter: ITER, salt: b64(salt), users: entries, data: { iv: b64(dataIv), ct: b64(ct) } };
 writeFileSync("vault.json", JSON.stringify(vault));
