@@ -16,3 +16,8 @@
 - Die Supabase-Konten heißen `<benutzername>@login.florianneumann.dev` und haben dasselbe Passwort wie der Login.
 - Wer sich anmelden darf, steht in der Tabelle `private.members`. Andere Registrierungen werden blockiert.
 - Wenn du ein Passwort änderst, musst du es auch in Supabase ändern (Dashboard → Authentication → Users).
+
+## Fotos & Videos
+- Fotos werden am Gerät auf max. 2048 px (JPG) verkleinert, Videos bleiben unverändert (max. 50 MB pro Datei).
+- Gespeichert im privaten Supabase-Speicher `media` (nur für die Konten in `private.members`). Gratis-Plan: 1 GB gesamt.
+- Ohne Netz werden Fotos/Videos am Gerät zwischengespeichert und später automatisch hochgeladen.

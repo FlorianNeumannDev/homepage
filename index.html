@@ -5,6 +5,14 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="robots" content="noindex, nofollow, noarchive">
 <meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#EEF0EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171B22" media="(prefers-color-scheme: dark)">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kassabuch">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="assets/app/icon-180.png">
 <title>&#8203;</title>
 <style>
 :root{--paper:#EEF0EA;--surface:#FBFBF8;--ink:#1D2430;--muted:#5A6270;--rule:#C8CDC2;--danger:#B3261E;color-scheme:light}
@@ -15,9 +23,9 @@ body{background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-sys
 #gate{width:min(320px,88vw);opacity:0;transition:opacity .2s}
 #gate.show{opacity:1}
 form{display:grid;gap:10px}
-input{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;width:100%}
+input{font:inherit;font-size:16px;color:inherit;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:12px 14px;width:100%;min-height:48px}
 input:focus-visible,button:focus-visible{outline:3px solid #2B4C9B;outline-offset:2px}
-button{font:inherit;border:1px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:6px;padding:10px 14px;cursor:pointer}
+button{font:inherit;border:1px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:8px;padding:12px 14px;cursor:pointer;min-height:48px}
 button[disabled]{opacity:.6;cursor:progress}
 label.keep{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:.9rem}
 label.keep input{width:auto}
@@ -68,8 +76,12 @@ label.keep input{width:auto}
   }
 
   function show(html) {
-    const logout = `<button id="__logout" type="button" style="position:fixed;right:12px;bottom:12px;z-index:9999;font:14px system-ui,sans-serif;padding:6px 12px;border-radius:999px;border:1px solid currentColor;background:rgba(127,127,127,.15);color:inherit;cursor:pointer">Abmelden</button>
-<script>document.getElementById("__logout").onclick=()=>{["${SKEY}","${SBKEY}"].forEach(k=>{sessionStorage.removeItem(k);localStorage.removeItem(k);});location.replace(location.pathname);};<\/script>`;
+    const logout = `<script>(()=>{window.__logout=()=>{["${SKEY}","${SBKEY}"].forEach(k=>{sessionStorage.removeItem(k);localStorage.removeItem(k);});location.replace(location.pathname);};
+const els=document.querySelectorAll("[data-logout]");
+if(els.length){els.forEach(e=>e.addEventListener("click",window.__logout));return;}
+const b=document.createElement("button");b.id="__logout";b.type="button";b.textContent="Abmelden";
+b.style.cssText="position:fixed;right:12px;bottom:12px;z-index:9999;font:14px system-ui,sans-serif;padding:6px 12px;border-radius:999px;border:1px solid currentColor;background:rgba(127,127,127,.15);color:inherit;cursor:pointer";
+b.onclick=window.__logout;document.body.appendChild(b);})();<\/script>`;
     html = html.includes("</body>") ? html.replace(/<\/body>(?![\s\S]*<\/body>)/, logout + "</body>") : html + logout;
     document.open(); document.write(html); document.close();
   }

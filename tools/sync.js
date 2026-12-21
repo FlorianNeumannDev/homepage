@@ -11,11 +11,14 @@
   try { sess = JSON.parse(store().getItem(SS) || "null"); } catch (_) {}
 
   // --- Status-Anzeige --------------------------------------------------------
-  const pill = document.createElement("div");
-  pill.setAttribute("role", "status");
-  pill.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:9999;font:13px system-ui,sans-serif;padding:6px 12px;border-radius:999px;border:1px solid currentColor;background:rgba(127,127,127,.15);opacity:.85";
-  document.body.appendChild(pill);
-  const status = (t) => { pill.textContent = "Sync: " + t; };
+  let pill = document.getElementById("syncStatus");
+  if (!pill) {
+    pill = document.createElement("div");
+    pill.setAttribute("role", "status");
+    pill.style.cssText = "position:fixed;left:12px;bottom:12px;z-index:9999;font:13px system-ui,sans-serif;padding:6px 12px;border-radius:999px;border:1px solid currentColor;background:rgba(127,127,127,.15);opacity:.85";
+    document.body.appendChild(pill);
+  }
+  const status = (t) => { pill.textContent = "Sync: " + t; pill.dataset.state = /aktuell/.test(t) ? "ok" : /läuft/.test(t) ? "busy" : "warn"; };
 
   // --- Zustand ---------------------------------------------------------------
   const hash = (s) => { let h1 = 0xdeadbeef, h2 = 0x41c6ce57; for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); } h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909); h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909); return (h2 >>> 0).toString(36) + (h1 >>> 0).toString(36); };
@@ -65,8 +68,10 @@
     for (const id of Object.keys(state.known)) if (!cur.has(id)) rows.push({ row: { id, data: {}, updated: now, deleted: true }, h: null });
     if (bumped) origSave();
     if (!rows.length) return;
-    for (let i = 0; i < rows.length; i += 20) {
-      const batch = rows.slice(i, i + 20);
+    const batches = []; let cur2 = [], sz = 0;
+    for (const r of rows) { const l = JSON.stringify(r.row).length; if (cur2.length && (sz + l > 900000 || cur2.length >= 50)) { batches.push(cur2); cur2 = []; sz = 0; } cur2.push(r); sz += l; }
+    if (cur2.length) batches.push(cur2);
+    for (const batch of batches) {
       await api("/rest/v1/items?on_conflict=id", { method: "POST", headers: { Prefer: "resolution=merge-duplicates,return=minimal" }, body: JSON.stringify(batch.map((b) => b.row)) });
       for (const b of batch) { if (b.row.deleted) delete state.known[b.row.id]; else state.known[b.row.id] = { h: b.h, u: b.row.data.updated || 0 }; }
       saveState();
@@ -87,7 +92,7 @@
       if (r.deleted) {
         if (loc && lu <= r.updated) { map.delete(r.id); changed = true; }
         delete state.known[r.id];
-      } else if (!loc || lu <= r.updated) {
+      } else if (!loc || lu < r.updated) {
         const s = JSON.stringify(r.data);
         if (!loc || JSON.stringify(loc) !== s) { map.set(r.id, r.data); changed = true; }
         state.known[r.id] = { h: hash(s), u: r.data.updated || 0 };
@@ -118,11 +123,14 @@
       if (again) { again = false; setTimeout(sync, 300); }
     }
   }
+  // Für Foto-/Video-Uploads der App
+  window.__sb = { url: CFG.url, key: CFG.key, hasSession: () => !!sess, token: async () => { await ensureToken(); return sess.access_token; } };
   const origSave = save;
   save = function () { origSave(); clearTimeout(timer); timer = setTimeout(sync, 800); };
 
   if (!sess) { status("nicht angemeldet – bitte abmelden und neu anmelden"); return; }
   sync();
+  window.dispatchEvent(new Event("sb-ready"));
   setInterval(() => { if (document.visibilityState === "visible") sync(); }, 15000);
   document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") sync(); });
   window.addEventListener("online", sync);
