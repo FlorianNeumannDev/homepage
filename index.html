@@ -40,6 +40,7 @@ label.keep input{width:auto}
 <script>
 (() => {
   const SKEY = "vault-session-key";
+  const SBKEY = "vault-sb-session";
   const $ = (id) => document.getElementById(id);
   const ub = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
   const bu = (u8) => btoa(String.fromCharCode(...u8));
@@ -50,8 +51,8 @@ label.keep input{width:auto}
   async function openWithRawKey(raw) {
     const v = await getVault();
     const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
-    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub(v.data.iv) }, key, ub(v.data.ct));
-    return new TextDecoder().decode(pt);
+    const pt = new TextDecoder().decode(await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub(v.data.iv) }, key, ub(v.data.ct)));
+    return v.v >= 2 ? JSON.parse(pt) : { html: pt, sb: null };
   }
 
   async function login(user, pass) {
@@ -68,7 +69,7 @@ label.keep input{width:auto}
 
   function show(html) {
     const logout = `<button id="__logout" type="button" style="position:fixed;right:12px;bottom:12px;z-index:9999;font:14px system-ui,sans-serif;padding:6px 12px;border-radius:999px;border:1px solid currentColor;background:rgba(127,127,127,.15);color:inherit;cursor:pointer">Abmelden</button>
-<script>document.getElementById("__logout").onclick=()=>{sessionStorage.removeItem("${SKEY}");localStorage.removeItem("${SKEY}");location.replace(location.pathname);};<\/script>`;
+<script>document.getElementById("__logout").onclick=()=>{["${SKEY}","${SBKEY}"].forEach(k=>{sessionStorage.removeItem(k);localStorage.removeItem(k);});location.replace(location.pathname);};<\/script>`;
     html = html.includes("</body>") ? html.replace(/<\/body>(?![\s\S]*<\/body>)/, logout + "</body>") : html + logout;
     document.open(); document.write(html); document.close();
   }
@@ -76,7 +77,7 @@ label.keep input{width:auto}
   async function tryStored() {
     const s = sessionStorage.getItem(SKEY) || localStorage.getItem(SKEY);
     if (!s) return false;
-    try { show(await openWithRawKey(ub(s))); return true; }
+    try { show((await openWithRawKey(ub(s))).html); return true; }
     catch (_) { sessionStorage.removeItem(SKEY); localStorage.removeItem(SKEY); return false; }
   }
 
@@ -87,9 +88,19 @@ label.keep input{width:auto}
     try {
       const raw = await login($("u").value, $("p").value);
       if (!raw) { await new Promise((r) => setTimeout(r, 800)); msg.textContent = "Benutzername oder Passwort falsch."; $("p").value = ""; $("p").focus(); return; }
-      const html = await openWithRawKey(raw);
-      (($("k").checked) ? localStorage : sessionStorage).setItem(SKEY, bu(raw));
-      show(html);
+      const payload = await openWithRawKey(raw);
+      const st = $("k").checked ? localStorage : sessionStorage;
+      [SKEY, SBKEY].forEach((k) => { sessionStorage.removeItem(k); localStorage.removeItem(k); });
+      st.setItem(SKEY, bu(raw));
+      if (payload.sb) {
+        try {
+          const r = await fetch(payload.sb.url + "/auth/v1/token?grant_type=password", { method: "POST",
+            headers: { apikey: payload.sb.key, "Content-Type": "application/json" },
+            body: JSON.stringify({ email: $("u").value.trim().toLowerCase() + "@" + payload.sb.domain, password: $("p").value }) });
+          if (r.ok) { const ses = await r.json(); ses.expires_at ||= Math.floor(Date.now() / 1000) + (ses.expires_in || 3600); st.setItem(SBKEY, JSON.stringify(ses)); }
+        } catch (_) { /* offline: Seite trotzdem öffnen, Abgleich zeigt Hinweis */ }
+      }
+      show(payload.html);
     } catch (_) {
       msg.textContent = "Fehler beim Laden. Bitte Seite neu laden.";
     } finally { if (document.getElementById("b")) { b.disabled = false; b.textContent = "Anmelden"; } }

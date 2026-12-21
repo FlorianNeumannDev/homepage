@@ -2,14 +2,24 @@
 // Aufruf:  node tools/build-vault.mjs
 // Benutzer stehen in private/users.json:  [{"user":"florian","password":"..."}, ...]
 // Der Ordner private/ wird NIE committet (.gitignore).
-import { readFileSync, writeFileSync } from "node:fs";
+import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { webcrypto as crypto } from "node:crypto";
 
 const ITER = 600000;
 const b64 = (u8) => Buffer.from(u8).toString("base64");
 const enc = new TextEncoder();
 
-const html = readFileSync("private/entruempeln-willhaben.html", "utf8");
+let html = readFileSync("private/entruempeln-willhaben.html", "utf8");
+// Optional: Supabase-Abgleich (private/supabase.json: {"url":"https://xyz.supabase.co","key":"<anon/publishable key>","domain":"login.example"})
+let sb = null;
+if (existsSync("private/supabase.json")) {
+  sb = JSON.parse(readFileSync("private/supabase.json", "utf8"));
+  const syncJs = readFileSync("tools/sync.js", "utf8");
+  const inject = `<script>window.__SB=${JSON.stringify({ url: sb.url, key: sb.key })};</script>\n<script>${syncJs}</script>\n`;
+  const i = html.lastIndexOf("</body>");
+  html = i >= 0 ? html.slice(0, i) + inject + html.slice(i) : html + inject;
+}
+const payload = JSON.stringify({ html, sb });
 const users = JSON.parse(readFileSync("private/users.json", "utf8"));
 if (!users.length) throw new Error("Keine Benutzer in private/users.json");
 for (const u of users) {
@@ -22,7 +32,7 @@ const rawKey = crypto.getRandomValues(new Uint8Array(32));
 const dataKey = await crypto.subtle.importKey("raw", rawKey, "AES-GCM", false, ["encrypt"]);
 
 const dataIv = crypto.getRandomValues(new Uint8Array(12));
-const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: dataIv }, dataKey, enc.encode(html)));
+const ct = new Uint8Array(await crypto.subtle.encrypt({ name: "AES-GCM", iv: dataIv }, dataKey, enc.encode(payload)));
 
 const entries = [];
 for (const u of users) {
@@ -38,6 +48,6 @@ for (const u of users) {
 // Reihenfolge mischen, damit nichts über die Benutzer verraten wird
 entries.sort(() => Math.random() - 0.5);
 
-const vault = { v: 1, iter: ITER, salt: b64(salt), users: entries, data: { iv: b64(dataIv), ct: b64(ct) } };
+const vault = { v: 2, iter: ITER, salt: b64(salt), users: entries, data: { iv: b64(dataIv), ct: b64(ct) } };
 writeFileSync("vault.json", JSON.stringify(vault));
-console.log(`vault.json geschrieben (${users.length} Benutzer, ${Math.round(ct.length / 1024)} KB)`);
+console.log(`vault.json geschrieben (${users.length} Benutzer, Supabase: ${sb ? "ja" : "nein"}, ${Math.round(ct.length / 1024)} KB)`);
