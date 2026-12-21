@@ -1,4 +1,4 @@
-/* Supabase-Abgleich für das Entrümpel-Kassabuch.
+/* Backend-Abgleich (Supabase) für die verschlüsselte App.
    Wird von tools/build-vault.mjs verschlüsselt in die Seite eingebettet.
    Greift auf die globalen Variablen der App zu: items, save, render, $ */
 (() => {

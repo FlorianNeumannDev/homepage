@@ -1,6 +1,6 @@
 // Verschlüsselt private/entruempeln-willhaben.html -> vault.json
 // Aufruf:  node tools/build-vault.mjs
-// Benutzer stehen in private/users.json:  [{"user":"florian","password":"..."}, ...]
+// Benutzer stehen in private/users.json:  [{"user":"<name>","password":"..."}, ...]
 // Der Ordner private/ wird NIE committet (.gitignore).
 import { readFileSync, writeFileSync, existsSync } from "node:fs";
 import { webcrypto as crypto } from "node:crypto";
@@ -10,7 +10,7 @@ const b64 = (u8) => Buffer.from(u8).toString("base64");
 const enc = new TextEncoder();
 
 let html = readFileSync("private/entruempeln-willhaben.html", "utf8");
-// Optional: Supabase-Abgleich (private/supabase.json: {"url":"https://xyz.supabase.co","key":"<anon/publishable key>","domain":"login.example"})
+// Optional: Backend-Abgleich (private/supabase.json: {"url":"<projekt-url>","key":"<publishable key>","domain":"<login-domain>"})
 let sb = null;
 if (existsSync("private/supabase.json")) {
   sb = JSON.parse(readFileSync("private/supabase.json", "utf8"));
