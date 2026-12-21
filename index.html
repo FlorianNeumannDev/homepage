@@ -1,47 +1,103 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="de">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Florian Neumann</title>
-  <link rel="stylesheet" href="style.css" />
-  <script src="script.js" defer></script>
-  <link rel="icon" href="assets/logo.png" type="image/x-icon" />
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive">
+<meta name="referrer" content="no-referrer">
+<title>&#8203;</title>
+<style>
+:root{--paper:#EEF0EA;--surface:#FBFBF8;--ink:#1D2430;--muted:#5A6270;--rule:#C8CDC2;--danger:#B3261E;color-scheme:light}
+@media (prefers-color-scheme:dark){:root{--paper:#171B22;--surface:#20262F;--ink:#E9ECE6;--muted:#A7AFBA;--rule:#38404B;--danger:#FF8A80;color-scheme:dark}}
+*{box-sizing:border-box}
+html,body{margin:0;min-height:100%}
+body{background:var(--paper);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif;min-height:100vh;display:grid;place-items:center}
+#gate{width:min(320px,88vw);opacity:0;transition:opacity .2s}
+#gate.show{opacity:1}
+form{display:grid;gap:10px}
+input{font:inherit;color:inherit;background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;width:100%}
+input:focus-visible,button:focus-visible{outline:3px solid #2B4C9B;outline-offset:2px}
+button{font:inherit;border:1px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:6px;padding:10px 14px;cursor:pointer}
+button[disabled]{opacity:.6;cursor:progress}
+label.keep{display:flex;gap:8px;align-items:center;color:var(--muted);font-size:.9rem}
+label.keep input{width:auto}
+#msg{min-height:1.4em;color:var(--danger);font-size:.9rem;margin:0}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
 </head>
 <body>
-  <header>
-    <nav>
-      <ul class="navbar">
-        <li class="navbar-element"><a href="about.html" class="navbar-link">About Me</a></li>
-        <li class="navbar-element"><a href="projects.html" class="navbar-link">Projects</a></li>
-      </ul>
-    </nav>
-  </header>
+<main id="gate" aria-label="Anmeldung">
+  <form id="f" autocomplete="on">
+    <label class="sr" for="u">Benutzername</label>
+    <input id="u" name="username" autocomplete="username" placeholder="Benutzername" required autocapitalize="none" spellcheck="false">
+    <label class="sr" for="p">Passwort</label>
+    <input id="p" name="password" type="password" autocomplete="current-password" placeholder="Passwort" required>
+    <label class="keep"><input type="checkbox" id="k"> Auf diesem Gerät angemeldet bleiben</label>
+    <button id="b" type="submit">Anmelden</button>
+    <p id="msg" role="alert"></p>
+  </form>
+</main>
+<script>
+(() => {
+  const SKEY = "vault-session-key";
+  const $ = (id) => document.getElementById(id);
+  const ub = (s) => Uint8Array.from(atob(s), (c) => c.charCodeAt(0));
+  const bu = (u8) => btoa(String.fromCharCode(...u8));
+  const enc = new TextEncoder();
+  let vaultP = null;
+  const getVault = () => vaultP ||= fetch("vault.json", { cache: "no-store" }).then((r) => { if (!r.ok) throw 0; return r.json(); });
 
-  <main class="container">
-    <section>
-      <h1>Hi, I'm Florian 👋</h1>
-      <p>I'm a <strong><em>full stack developer</em></strong> based in <strong><em>Vienna</em></strong>.</p>
-    </section>
+  async function openWithRawKey(raw) {
+    const v = await getVault();
+    const key = await crypto.subtle.importKey("raw", raw, "AES-GCM", false, ["decrypt"]);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub(v.data.iv) }, key, ub(v.data.ct));
+    return new TextDecoder().decode(pt);
+  }
 
-    <section>
-      <h2>💻 Projects</h2>
-      <ul>
-        <li>Co-developing a Steam game – update following soon.</li>
-        <li>Building a personal website – this one!</li>
-      </ul>
-    </section>
+  async function login(user, pass) {
+    const v = await getVault();
+    const base = await crypto.subtle.importKey("raw", enc.encode(user.trim().toLowerCase() + "\n" + pass), "PBKDF2", false, ["deriveKey"]);
+    const kek = await crypto.subtle.deriveKey({ name: "PBKDF2", hash: "SHA-256", salt: ub(v.salt), iterations: v.iter },
+      base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    for (const e of v.users) {
+      try { return new Uint8Array(await crypto.subtle.decrypt({ name: "AES-GCM", iv: ub(e.iv) }, kek, ub(e.key))); }
+      catch (_) {}
+    }
+    return null;
+  }
 
-    <section>
-      <h2>📬 Contact</h2>
-      <address>
-        You can reach me via email: <a href="mailto:hello@florianneumann.dev">hello@florianneumann.dev</a>
-      </address>
-    </section>
-  </main>
+  function show(html) {
+    const logout = `<button id="__logout" type="button" style="position:fixed;right:12px;bottom:12px;z-index:9999;font:14px system-ui,sans-serif;padding:6px 12px;border-radius:999px;border:1px solid currentColor;background:rgba(127,127,127,.15);color:inherit;cursor:pointer">Abmelden</button>
+<script>document.getElementById("__logout").onclick=()=>{sessionStorage.removeItem("${SKEY}");localStorage.removeItem("${SKEY}");location.replace(location.pathname);};<\/script>`;
+    html = html.includes("</body>") ? html.replace(/<\/body>(?![\s\S]*<\/body>)/, logout + "</body>") : html + logout;
+    document.open(); document.write(html); document.close();
+  }
 
-  <footer class="footer">
-    &copy; 2025 Florian Neumann
-  </footer>
+  async function tryStored() {
+    const s = sessionStorage.getItem(SKEY) || localStorage.getItem(SKEY);
+    if (!s) return false;
+    try { show(await openWithRawKey(ub(s))); return true; }
+    catch (_) { sessionStorage.removeItem(SKEY); localStorage.removeItem(SKEY); return false; }
+  }
+
+  $("f").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
+    const b = $("b"), msg = $("msg");
+    b.disabled = true; b.textContent = "Prüfe …"; msg.textContent = "";
+    try {
+      const raw = await login($("u").value, $("p").value);
+      if (!raw) { await new Promise((r) => setTimeout(r, 800)); msg.textContent = "Benutzername oder Passwort falsch."; $("p").value = ""; $("p").focus(); return; }
+      const html = await openWithRawKey(raw);
+      (($("k").checked) ? localStorage : sessionStorage).setItem(SKEY, bu(raw));
+      show(html);
+    } catch (_) {
+      msg.textContent = "Fehler beim Laden. Bitte Seite neu laden.";
+    } finally { if (document.getElementById("b")) { b.disabled = false; b.textContent = "Anmelden"; } }
+  });
+
+  if (!window.isSecureContext || !crypto.subtle) { $("gate").innerHTML = "<p>Bitte über https:// aufrufen.</p>"; $("gate").classList.add("show"); return; }
+  tryStored().then((ok) => { if (!ok) { $("gate").classList.add("show"); $("u").focus(); } });
+})();
+</script>
 </body>
 </html>
