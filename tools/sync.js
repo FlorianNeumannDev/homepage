@@ -103,6 +103,25 @@
     if (changed) { items = [...map.values()]; origSave(); render(); }
   }
 
+  // --- Abgleich mit dem Server: fehlende Einträge erneut hochladen ----------
+  // Falls Zeilen am Server fehlen (z. B. versehentlich gelöscht), lädt das Gerät
+  // seine lokale Kopie wieder hoch.
+  let lastRecon = 0;
+  async function reconcile() {
+    if (Date.now() - lastRecon < 5 * 60 * 1000) return;
+    const rows = await api("/rest/v1/items?select=id,updated,deleted&limit=10000");
+    lastRecon = Date.now();
+    const srv = new Map((rows || []).map((r) => [r.id, r]));
+    let n = 0;
+    for (const it of items) {
+      const r = srv.get(it.id);
+      const lu = it.updated || it.created || 0;
+      if (!r || (!r.deleted && r.updated < lu)) { if (state.known[it.id]) { delete state.known[it.id]; n++; } }
+    }
+    for (const id of Object.keys(state.known)) if (!srv.has(id) && !items.some((i) => i.id === id)) delete state.known[id];
+    if (n) { saveState(); window.__restored = (window.__restored || 0) + n; }
+  }
+
   // --- Ablauf ----------------------------------------------------------------
   let running = false, again = false, timer = null;
   async function sync() {
@@ -110,9 +129,11 @@
     running = true;
     try {
       status("läuft …");
+      await reconcile();
       await push();
       await pull();
       await push(); // falls beim Abgleich etwas angepasst wurde
+      if (window.__restored) { const n = window.__restored; window.__restored = 0; try { toast(n + (n === 1 ? " Eintrag" : " Einträge") + " wieder zum Server hochgeladen"); } catch (_) {} window.dispatchEvent(new Event("sb-restored")); }
       const t = new Date();
       status("aktuell (" + t.toLocaleTimeString("de-AT", { hour: "2-digit", minute: "2-digit" }) + ")");
     } catch (e) {
