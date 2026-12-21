@@ -101,10 +101,14 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible{outline:2px solid var
 .timer.over{background:var(--lime);box-shadow:5px 5px 0 #0B0A09}
 .toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-160%);background:var(--gold);color:#0B0A09;font-weight:800;padding:12px 18px;border-radius:12px;border:2px solid #0B0A09;box-shadow:4px 4px 0 #0B0A09;transition:transform .25s;z-index:60;max-width:92vw;text-align:center}
 .toast.show{transform:translate(-50%,0)}
-.login{position:fixed;inset:0;background:var(--bg);display:grid;place-items:center;padding:20px;z-index:50}
+/* Login is a normal page, not an overlay: iOS moves fixed layers when the keyboard opens, which showed the app behind it and stole the focus */
+.login{display:grid;justify-items:center;align-items:center;min-height:100vh;min-height:100svh;box-sizing:border-box;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
+body.signedout>:not(.login):not(.toast):not(svg):not(script){display:none!important}
+@media (max-width:699px){.login{align-items:start}}
 .login[hidden]{display:none}
 .login form{display:grid;gap:12px;width:min(380px,100%)}
-.login .mascot{width:180px;height:auto;justify-self:center}
+.login .mascot{width:clamp(110px,20svh,180px);height:auto;justify-self:center}
+.login input{min-height:50px;font-size:1.05rem;color:var(--ink)}
 dialog{background:var(--surface);color:var(--ink);border:2px solid var(--rule);border-radius:18px;padding:0;width:min(560px,94vw);max-height:88vh}
 dialog::backdrop{background:rgba(0,0,0,.7)}
 .dlg{padding:14px;display:grid;gap:10px}
@@ -383,8 +387,8 @@ body:has(#timer:not([hidden])) main{padding-bottom:calc(170px + env(safe-area-in
     <svg class="mascot" viewBox="0 0 200 190" aria-hidden="true"><use href="#mascot"/></svg>
     <div class="brand" style="justify-content:center;font-size:2.4rem"><span>hemato<em>genas</em></span></div>
     <p class="muted small" style="text-align:center;margin:0">Mr. Hema lifts. Queen M judges. You? Go harder than last time.</p>
-    <label>Username<input id="loginEmail" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
-    <label>Password<input id="loginPw" type="password" autocomplete="current-password" required></label>
+    <label>Username<input id="loginEmail" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="next" required></label>
+    <label>Password<input id="loginPw" type="password" autocomplete="current-password" enterkeyhint="go" required></label>
     <button class="btn primary" id="loginBtn">Sign in</button>
     <p class="muted small" id="loginMsg" role="status"></p>
   </form>
@@ -1204,8 +1208,11 @@ document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncNow();
 setInterval(()=>{if(!document.hidden)syncNow();},15000);
 setInterval(PB.refresh,3600e3);
 
-function showLogin(msg){$("loginMsg").textContent=msg||"";$("login").hidden=false;document.querySelector(".app").setAttribute("inert","");setTimeout(()=>$("loginEmail").focus(),50);}
-function hideLogin(){$("login").hidden=true;document.querySelector(".app").removeAttribute("inert");}
+function showLogin(msg){$("loginMsg").textContent=msg||"";$("login").hidden=false;document.body.classList.add("signedout");window.scrollTo(0,0);
+  document.querySelectorAll("dialog[open]").forEach(d=>d.close());
+  // no automatic focus on touch screens: iOS opens no keyboard then and swallows the next tap
+  if(matchMedia("(hover:hover) and (pointer:fine)").matches)setTimeout(()=>$("loginEmail").focus(),50);}
+function hideLogin(){if(document.activeElement)document.activeElement.blur();$("login").hidden=true;document.body.classList.remove("signedout");window.scrollTo(0,0);}
 $("loginForm").addEventListener("submit",async e=>{
   e.preventDefault();const b=$("loginBtn");b.disabled=true;$("loginMsg").textContent="Signing in …";
   try{await PB.login($("loginEmail").value.trim(),$("loginPw").value);$("loginPw").value="";ownDevice();hideLogin();await syncNow();render();}
