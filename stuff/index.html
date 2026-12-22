@@ -1,0 +1,1580 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: https://jielnymboyxxtptffyac.supabase.co; connect-src 'self' https://jielnymboyxxtptffyac.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#EEF0EA" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#171B22" media="(prefers-color-scheme: dark)">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="format-detection" content="telephone=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Kassabuch">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<title>Entrümpel-Kassabuch</title>
+<style>
+:root{
+  --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --font-head:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --paper:#EEF0EA; --surface:#FBFBF8; --ink:#1D2430; --muted:#5A6270; --rule:#C8CDC2;
+  --keep:#2F6B4F; --sell:#A86F00; --listed:#2B4C9B; --sold:#7A3E8F; --gone:#6F747B; --danger:#B3261E;
+  --tag:#F6D879; --tagInk:#1D2430;
+  color-scheme:light; box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme="light"]){
+    --paper:#171B22; --surface:#20262F; --ink:#E9ECE6; --muted:#A7AFBA; --rule:#38404B;
+    --keep:#6FBF94; --sell:#F0B53A; --listed:#8EAAF0; --sold:#C99BDB; --gone:#9AA0A8; --danger:#FF8A80;
+    --tag:#5E5018; --tagInk:#F4EBC8; color-scheme:dark;
+  }
+}
+*,*::before,*::after{box-sizing:inherit}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--font-body)}
+h1,h2,h3{font-family:var(--font-head);line-height:1.15;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+:focus-visible{outline:3px solid var(--listed);outline-offset:2px}
+a{color:var(--listed)}
+.wrap{max-width:1080px;margin:0 auto;padding:24px 20px 64px}
+
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:16px}
+header h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:700;letter-spacing:-.02em}
+header p{margin:4px 0 0;color:var(--muted)}
+.ledger{display:flex;gap:26px;flex-wrap:wrap}
+.ledger div{min-width:105px}
+.ledger b{display:block;font-family:var(--font-head);font-size:1.55rem}
+.ledger span{color:var(--muted);font-size:.88rem}
+.ledger .earned b{color:var(--keep)}
+
+.views{display:flex;gap:8px;margin:18px 0 0}
+.views button{border:1px solid var(--ink);background:transparent;border-radius:999px;padding:7px 16px;cursor:pointer}
+.views button[aria-pressed=true]{background:var(--ink);color:var(--paper)}
+
+.toolbar{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 12px;align-items:center}
+.toolbar input[type=search]{flex:1 1 220px}
+input,select,textarea{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:9px 11px;width:100%}
+.toolbar select{width:auto}
+.btn{border:1px solid var(--ink);background:transparent;border-radius:6px;padding:9px 14px;cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--ink);display:inline-block}
+.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.small{padding:5px 10px;font-size:.9rem}
+.btn.danger{border-color:var(--danger);color:var(--danger)}
+.btn:hover{filter:brightness(1.08)}
+details.more{display:inline-block;position:relative}
+details.more summary{list-style:none}
+details.more summary::-webkit-details-marker{display:none}
+details.more .menu{position:absolute;right:0;top:110%;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:8px;display:grid;gap:6px;z-index:5;min-width:220px}
+
+.due{background:var(--tag);color:var(--tagInk);border-radius:8px;padding:12px 16px;margin:0 0 14px}
+.due h2{font-size:1.05rem;margin-bottom:6px}
+.due ul{margin:0;padding-left:18px}
+.due button{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;color:inherit}
+.meter{font-size:.85rem;color:var(--muted);margin:-4px 0 10px}
+
+.tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--rule);margin-bottom:8px}
+.tabs button{border:0;background:none;padding:10px 12px;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:700}
+.tabs small{opacity:.7;margin-left:4px}
+
+.list{list-style:none;margin:0;padding:0}
+.row{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--rule);cursor:pointer}
+.row:hover{background:var(--surface)}
+.thumb{width:64px;height:64px;border-radius:4px;background:var(--surface) center/cover no-repeat;border:1px solid var(--rule);display:grid;place-items:center;color:var(--muted);font-size:1.4rem}
+.row h3{font-size:1.1rem;font-weight:500}
+.row .meta{color:var(--muted);font-size:.9rem}
+.row .flag{color:var(--sell);font-size:.88rem;font-weight:700}
+.right{text-align:right}
+.price{font-family:var(--font-head);font-size:1.15rem;font-weight:700}
+.pill{display:inline-block;font-size:.8rem;padding:2px 8px;border-radius:999px;border:1.5px solid currentColor;margin-top:4px}
+.s-unsorted,.s-maybe{color:var(--muted)} .s-keep{color:var(--keep)} .s-sell{color:var(--sell)}
+.s-listed{color:var(--listed)} .s-sold{color:var(--sold)} .s-gone{color:var(--gone)}
+.empty{padding:36px 0;color:var(--muted);max-width:60ch}
+.empty ol{padding-left:20px}
+
+dialog{border:0;border-radius:10px;padding:0;width:min(780px,96vw);max-height:92vh;background:var(--surface);color:var(--ink);box-shadow:0 20px 60px rgba(0,0,0,.35)}
+dialog::backdrop{background:rgba(20,24,30,.55)}
+.dlg-head{position:sticky;top:0;background:var(--surface);display:flex;justify-content:space-between;align-items:center;gap:10px;padding:14px 20px;border-bottom:1px solid var(--rule);z-index:2}
+.dlg-body{padding:20px;display:grid;gap:20px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+label{display:grid;gap:4px;font-size:.9rem;color:var(--muted)}
+label > *{color:var(--ink)}
+.hint{font-size:.85rem;color:var(--muted);margin:6px 0 0}
+.photo{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.photo .thumb{width:110px;height:110px}
+fieldset{border:1px solid var(--rule);border-radius:8px;padding:14px;margin:0}
+legend{font-family:var(--font-head);font-weight:700;padding:0 6px}
+.chipset{display:flex;flex-wrap:wrap;gap:6px}
+.chipset label{display:flex;align-items:center;gap:6px;border:1px solid var(--rule);border-radius:999px;padding:5px 12px;cursor:pointer;color:var(--ink);font-size:.95rem}
+.chipset input{width:auto;margin:0}
+.chipset label:has(input:checked){border-color:var(--ink);background:var(--paper);font-weight:700}
+.compstats{background:var(--tag);color:var(--tagInk);border-radius:6px;padding:8px 12px;font-size:.95rem;margin:10px 0}
+.comp{display:grid;grid-template-columns:1fr 90px 120px auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--rule)}
+.comp a,.comp span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.comp .date{color:var(--muted);font-size:.8rem}
+.addcomp{display:grid;grid-template-columns:1fr 1fr 90px auto;gap:8px;margin-top:10px}
+.dlg-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--rule);position:sticky;bottom:0;background:var(--surface)}
+.dlg-foot .r{display:flex;gap:10px;flex-wrap:wrap}
+
+/* Ratgeber */
+.guide{max-width:72ch}
+.guide > p{color:var(--muted)}
+.guide details{border-bottom:1px solid var(--rule);padding:4px 0}
+.guide summary{cursor:pointer;font-family:var(--font-head);font-weight:700;font-size:1.15rem;padding:10px 0}
+.guide li{margin:4px 0}
+.guide .alarm{border-left:4px solid var(--danger);padding:6px 12px;background:var(--surface)}
+.tpl{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;margin:8px 0;display:grid;gap:6px}
+.tpl p{margin:0;white-space:pre-line}
+.tpl .btn{justify-self:start}
+
+.toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--paper);padding:10px 16px;border-radius:6px;opacity:0;transition:opacity .2s;pointer-events:none;z-index:10}
+.toast.show{opacity:1}
+.warn{background:var(--danger);color:#fff;padding:10px 14px;border-radius:6px;margin:0 0 12px}
+[hidden]{display:none!important}
+@media (max-width:600px){
+  .comp,.addcomp{grid-template-columns:1fr 1fr}
+  .row{grid-template-columns:52px 1fr}
+  .row .right{grid-column:2;text-align:left}
+  .thumb{width:52px;height:52px}
+}
+
+/* ---------- Medien ---------- */
+.media-sec{display:grid;gap:10px}
+.media-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.media-head h3{font-size:1.05rem}
+.media-head small{color:var(--muted);font-family:var(--font-body);font-weight:400;margin-left:6px}
+.mgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px}
+.mtile{position:relative;aspect-ratio:1;border-radius:8px;overflow:hidden;background:var(--paper) center/cover no-repeat;border:1px solid var(--rule);padding:0;cursor:pointer;display:grid;place-items:center;color:var(--muted)}
+.mtile.cover::after{content:"Titelbild";position:absolute;left:6px;top:6px;background:var(--ink);color:var(--paper);font-size:.7rem;padding:1px 7px;border-radius:999px}
+.mtile .vid{position:absolute;right:6px;bottom:6px;background:rgba(0,0,0,.65);color:#fff;font-size:.75rem;padding:1px 7px;border-radius:999px}
+.mtile .vid::before{content:"";display:inline-block;border-left:7px solid #fff;border-top:4px solid transparent;border-bottom:4px solid transparent;margin-right:4px}
+.mtile .up{position:absolute;left:0;right:0;bottom:0;height:4px;background:rgba(0,0,0,.25)}
+.mtile .up i{display:block;height:100%;background:var(--listed);width:0;transition:width .2s}
+.mtile .pend{position:absolute;right:6px;top:6px;width:10px;height:10px;border-radius:50%;background:var(--sell);box-shadow:0 0 0 2px var(--surface)}
+.madd{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.madd .btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;font-weight:700}
+.madd svg{width:20px;height:20px;flex:none}
+.drop{border:2px dashed var(--rule);border-radius:10px;padding:10px;transition:border-color .15s,background .15s}
+.drop.over{border-color:var(--listed);background:color-mix(in srgb,var(--listed) 8%,transparent)}
+.ico{width:20px;height:20px;vertical-align:-4px}
+
+/* Vollbild-Ansicht */
+#viewer{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0;background:#000;color:#fff;box-shadow:none}
+#viewer::backdrop{background:#000}
+.vw{display:grid;grid-template-rows:auto 1fr auto;height:100%}
+.vw-bar{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top,0px)) 12px 10px}
+.vw-bar .btn,.vw-foot .btn{color:#fff;border-color:rgba(255,255,255,.5);background:rgba(255,255,255,.08)}
+.vw-track{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;scrollbar-width:none;min-height:0}
+.vw-track::-webkit-scrollbar{display:none}
+.vw-slide{flex:0 0 100%;scroll-snap-align:center;display:grid;place-items:center;min-height:0;padding:0 4px}
+.vw-slide img,.vw-slide video{max-width:100%;max-height:100%;object-fit:contain;display:block}
+.vw-foot{display:flex;justify-content:center;gap:8px;flex-wrap:wrap;padding:10px 12px calc(12px + env(safe-area-inset-bottom,0px))}
+.vw-nav{position:absolute;top:50%;transform:translateY(-50%);width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.15);color:#fff;font-size:1.4rem;cursor:pointer}
+.vw-nav.prev{left:12px}.vw-nav.next{right:12px}
+
+/* Statuszeile */
+.statusline{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:.85rem;color:var(--muted);margin:-4px 0 10px}
+.sync::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--gone);margin-right:6px;vertical-align:1px}
+.sync[data-state=ok]::before{background:var(--keep)}
+.sync[data-state=busy]::before{background:var(--listed)}
+.sync[data-state=warn]::before{background:var(--sell)}
+.row .mc{color:var(--muted);font-size:.8rem;margin-left:6px;white-space:nowrap}
+.thumb.has{border-color:transparent}
+
+fieldset{min-width:0}
+.dlg-body{grid-template-columns:minmax(0,1fr)}
+.bottombar label > *,.madd label > *,.fab > *{color:inherit}
+/* Bottom-Bar (nur mobil) */
+.bottombar,.fab{display:none}
+.filters{display:flex;gap:10px}
+
+@media (max-width:760px), (pointer:coarse) and (max-width:1024px){
+  .wrap{padding:12px 14px calc(110px + env(safe-area-inset-bottom,0px))}
+  header{gap:10px;padding-bottom:10px;align-items:center}
+  header h1{font-size:1.55rem}
+  header p{display:none}
+  .ledger{gap:0;width:100%;display:grid;grid-template-columns:repeat(3,1fr)}
+  .ledger div{min-width:0}
+  .ledger b{font-size:1.2rem}
+  .ledger span{font-size:.78rem}
+  .views{display:none}
+  #addBtn{display:none}
+  .toolbar{margin:12px 0 10px;gap:8px}
+  .toolbar input[type=search]{flex:1 1 0;min-width:0;min-height:46px;order:1}
+  details.more{order:2}
+  .filters{order:3;flex:1 1 100%!important}
+  .filters{flex:1 1 auto;min-width:0}
+  .filters select{flex:1 1 0;min-width:0;width:100%;min-height:44px}
+  details.more summary{height:46px;padding:0 14px;display:flex;align-items:center}
+  details.more .menu{min-width:240px}
+  details.more .menu .btn{min-height:44px;text-align:left;display:flex;align-items:center;justify-content:flex-start}
+  .tabs{position:sticky;top:0;z-index:4;background:var(--paper);margin:0 -14px 6px;padding:0 10px;scroll-snap-type:x proximity}
+  .tabs button{padding:12px 12px;scroll-snap-align:start}
+  .row{grid-template-columns:76px 1fr auto;gap:12px;padding:10px 2px}
+  .row .right{grid-column:auto;text-align:right}
+  .thumb{width:76px;height:76px;border-radius:8px}
+  .row h3{font-size:1.02rem}
+  .row .meta{font-size:.84rem}
+  .price{font-size:1.02rem}
+
+  .bottombar{display:grid;grid-template-columns:1fr 1fr 84px 1fr 1fr;align-items:end;position:fixed;left:0;right:0;bottom:0;z-index:8;
+    background:color-mix(in srgb,var(--surface) 92%,transparent);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+    border-top:1px solid var(--rule);padding:6px 6px calc(6px + env(safe-area-inset-bottom,0px))}
+  .bottombar button,.bottombar label{border:0;background:none;color:var(--muted);display:grid;justify-items:center;gap:2px;font-size:.74rem;padding:6px 0;cursor:pointer;min-height:48px}
+  .bottombar svg{width:24px;height:24px}
+  .bottombar [aria-pressed=true]{color:var(--ink);font-weight:700}
+  .fab{display:grid;place-items:center;justify-self:center;width:66px;height:66px;margin-top:-28px;border-radius:50%;background:var(--ink)!important;color:var(--paper)!important;box-shadow:0 6px 18px rgba(0,0,0,.28);border:4px solid var(--paper)!important;padding:0!important}
+  .fab svg{width:30px;height:30px}
+  .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+
+  dialog#dlg{width:100vw;max-width:100vw;height:100dvh;max-height:100dvh;margin:0;border-radius:0}
+  #dlg form{display:flex;flex-direction:column;height:100%}
+  #dlg .dlg-body{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:14px;gap:16px;overscroll-behavior:contain}
+  .dlg-head{padding:calc(10px + env(safe-area-inset-top,0px)) 14px 10px}
+  .dlg-head h2{font-size:1.15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .dlg-foot{padding:10px 14px calc(10px + env(safe-area-inset-bottom,0px));gap:8px}
+  .dlg-foot .r{flex:1;justify-content:flex-end}
+  .dlg-foot .btn{min-height:46px}
+  .grid{grid-template-columns:1fr 1fr;gap:10px}
+  .grid label:first-child{grid-column:1/-1}
+  input,select,textarea{min-height:46px;font-size:16px}
+  textarea{min-height:110px}
+  fieldset{padding:12px}
+  .chipset{flex-wrap:nowrap;overflow-x:auto;margin:0 -12px;padding:2px 12px 6px;scrollbar-width:none}
+  .chipset::-webkit-scrollbar{display:none}
+  .chipset label{flex:none;min-height:42px;padding:6px 14px}
+  #checkSet{flex-wrap:wrap;overflow:visible;margin:0;padding:0}
+  .mgrid{grid-template-columns:repeat(3,1fr)}
+  .drop{border:0;padding:0}
+  .vw-nav{display:none}
+  .comp{grid-template-columns:1fr auto;}
+  .comp .date{grid-column:1}
+  .addcomp{grid-template-columns:1fr 90px}
+  .addcomp #cUrl{grid-column:1/-1;order:3}
+  .addcomp #cAdd{grid-column:1/-1;order:4;min-height:44px}
+}
+
+/* v3: Editor-Feinschliff */
+.col-a,.col-b{display:contents}
+.icobtn{display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.icobtn svg{width:18px;height:18px;flex:none}
+#nextBtn .m{display:none}
+.dlg-foot .r{margin-left:auto}
+input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
+#statusSet,#handSet{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
+#handSet{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
+#statusSet label,#handSet label{position:relative;justify-content:center;text-align:center;border-radius:10px;min-height:46px;padding:8px 10px;line-height:1.2;font-weight:500;transition:background .15s,border-color .15s}
+#statusSet input,#handSet input{position:absolute;opacity:0;width:1px;height:1px;pointer-events:none}
+#statusSet label:has(input:checked),#handSet label:has(input:checked){border:2px solid currentColor;background:color-mix(in srgb,currentColor 16%,var(--surface));font-weight:700;padding:7px 9px}
+#handSet label:has(input:checked){color:var(--ink)}
+#statusSet label:has(input:checked)::before,#handSet label:has(input:checked)::before{content:"✓";font-weight:700}
+#statusSet label:has(input:focus-visible),#handSet label:has(input:focus-visible){outline:2px solid var(--ink);outline-offset:2px}
+#statusSet .s-unsorted,#statusSet .s-maybe{color:var(--ink)}
+
+@media (max-width:760px), (pointer:coarse) and (max-width:1024px){
+  #statusSet,#handSet{overflow:visible;margin:0;padding:0}
+  #statusSet label,#handSet label{flex:initial}
+  .dlg-head{min-height:56px}
+  .icobtn .t{display:none}
+  #closeBtn{width:44px;height:44px;padding:0;border-radius:50%}
+  #closeBtn svg{width:22px;height:22px}
+  .dlg-foot{display:grid;grid-template-columns:48px minmax(0,1fr) minmax(0,1.1fr);align-items:stretch;gap:8px}
+  .dlg-foot .r{display:contents}
+  .dlg-foot:has(#delBtn[hidden]){grid-template-columns:minmax(0,1fr) minmax(0,1.1fr)}
+  .dlg-foot .btn{min-height:50px;padding:0 8px;font-weight:700;border-radius:10px;display:flex;align-items:center;justify-content:center;overflow:hidden;text-overflow:ellipsis}
+  #delBtn{width:48px;padding:0}
+  #delBtn svg{width:22px;height:22px}
+  .dlg-foot:has(#delBtn[data-armed="1"]){grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+  .dlg-foot:has(#delBtn[data-armed="1"]) #nextBtn{display:none}
+  #delBtn[data-armed="1"]{width:auto;background:var(--danger);color:#fff;padding:0 10px}
+  #delBtn[data-armed="1"] .t{display:inline}
+  #nextBtn .d{display:none} #nextBtn .m{display:inline}
+  .media-head small{margin-left:4px}
+}
+/* iPhone Duo zugeklappt & breitere Handys (ca. 430–760 px) */
+@media (min-width:430px) and (max-width:760px){
+  .mgrid{grid-template-columns:repeat(4,1fr)}
+  #nextBtn .d{display:inline} #nextBtn .m{display:none}
+}
+/* Niedrige Displays (Duo zugeklappt ~678pt, Querformat) */
+@media (max-height:720px) and (max-width:1024px) and (pointer:coarse), (max-height:720px) and (max-width:760px){
+  header h1{font-size:1.35rem}
+  .ledger b{font-size:1.05rem}
+  .fab{width:58px;height:58px;margin-top:-22px}
+  .bottombar button,.bottombar label{min-height:44px;padding:4px 0}
+  #dlg .dlg-body{gap:12px}
+  .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
+}
+/* iPhone Duo aufgeklappt (~890×626), Tablets & Handy quer: zwei Spalten, Mitte frei für den Knick */
+@media (pointer:coarse) and (min-width:761px) and (max-width:1024px), (min-width:761px) and (max-width:1024px) and (max-height:720px) and (pointer:coarse){
+  :root{--hinge:44px}
+  .list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--hinge)}
+  .bottombar{grid-template-columns:1fr 1fr 1fr var(--hinge) 1fr 96px 1fr;align-items:end}
+  #bInv{grid-column:1} #bAdd{grid-column:2} #bGuide{grid-column:3} #bGal{grid-column:5} .bottombar .fab{grid-column:6;grid-row:1}
+  #bInv,#bAdd,#bGuide,#bGal{grid-row:1}
+  #dlg .dlg-body{grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--hinge);align-items:start}
+  #dlg .col-a,#dlg .col-b{display:grid;gap:14px;min-width:0;grid-template-columns:minmax(0,1fr)}
+  #dlg .col-a{position:sticky;top:0}
+  .mgrid{grid-template-columns:repeat(3,1fr)}
+  .dlg-foot{grid-template-columns:48px 1fr var(--hinge) 1fr 1fr}
+  .dlg-foot #delBtn{grid-column:1} .dlg-foot #nextBtn{grid-column:4} .dlg-foot .btn.primary{grid-column:5}
+  .dlg-foot:has(#delBtn[hidden]) #nextBtn{grid-column:4}
+  .dlg-foot:has(#delBtn[hidden]){grid-template-columns:48px 1fr var(--hinge) 1fr 1fr}
+  .dlg-foot:has(#delBtn[data-armed="1"]){grid-template-columns:auto 1fr var(--hinge) 1fr 1fr}
+  .dlg-foot:has(#delBtn[data-armed="1"]) #nextBtn{display:flex}
+  #nextBtn .d{display:inline} #nextBtn .m{display:none}
+  .guide{max-width:none;column-count:2;column-gap:var(--hinge)}
+  .guide details,.guide > *{break-inside:avoid}
+}
+/* Chrome/Android-Faltgeräte: echte Knickbreite verwenden */
+@media (horizontal-viewport-segments:2){
+  :root{--hinge:calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0) + 24px)}
+}
+@media (hover:hover){.mtile:hover{filter:brightness(1.05)}}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+.login{display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:20px}
+body.signedout>:not(.login):not(.toast):not(script){display:none!important}
+.login input{min-height:50px;font-size:16px}
+.login .btn{min-height:50px}
+@media (max-width:760px){.login{align-items:start;padding-top:16px}}
+.login[hidden]{display:none}
+.login-card{display:grid;gap:12px;width:min(380px,100%);background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:24px}
+.login-card h2{margin:0}
+/* ---------- PC-Ansicht (Maus oder breiter Monitor). Handy und Tablet bleiben unberührt. ---------- */
+.pc-only{display:none!important}
+@media (min-width:1025px), (min-width:761px) and (pointer:fine){
+  .pc-only{display:revert!important}
+  .pc-only[hidden]{display:none!important}
+  .touch-only{display:none!important}
+  .wrap{max-width:960px;padding-top:20px}
+  header{align-items:center;border-bottom:1px solid var(--rule);padding-bottom:14px}
+  header h1{font-size:1.5rem;letter-spacing:-.01em}
+  header p{display:none}
+  .ledger{gap:22px}
+  .ledger div{min-width:0;display:flex;align-items:baseline;gap:6px}
+  .ledger b{font-size:1.1rem}
+  .ledger span{font-size:.85rem}
+  .views{gap:20px;margin-top:12px}
+  .views button{border:0;border-radius:0;padding:4px 0;color:var(--muted);border-bottom:2px solid transparent}
+  .views button[aria-pressed=true]{background:none;color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+  .toolbar{margin:16px 0 10px}
+  .toolbar .btn:not(.primary){border-color:var(--rule)}
+  .statusline{margin:0 0 12px;font-size:.8rem}
+  .due{background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-left:4px solid var(--sell);padding:10px 14px;font-size:.92rem}
+  .due h2{font-size:.95rem;margin-bottom:2px}
+  .tabs button{padding:8px 10px;font-size:.95rem}
+  .tabs button.zero[aria-selected=false]{display:none}
+  .row{grid-template-columns:48px minmax(0,1fr) auto;padding:9px 8px}
+  .thumb{width:48px;height:48px;font-size:0}
+  .row h3{font-size:1rem}
+  .row .meta,.row .flag{font-size:.85rem}
+  .row .right{display:grid;grid-template-columns:auto 84px;align-items:center;gap:12px}
+  .row .right .pill{order:-1;margin:0;justify-self:end}
+  .row .price{font-size:1rem}
+  .row .price.none{visibility:hidden}
+
+  #dlg{width:min(640px,96vw)}
+  #dlg:not(.simple){width:min(1120px,96vw)}
+  .dlg-head{padding:12px 24px}
+  .dlg-head h2{font-size:1.2rem}
+  .dlg-body{padding:20px 24px;gap:18px}
+  .col-a,.col-b{display:grid;gap:18px;min-width:0;grid-template-columns:minmax(0,1fr);align-content:start}
+  #dlg.simple .sx{display:none}
+  #dlg.simple .col-b{display:none}
+  #dlg .grid{grid-template-columns:1fr 1fr}
+  #dlg .col-a > .grid label:first-child{grid-column:1/-1}
+  .dlg-body fieldset{border:0;border-top:1px solid var(--rule);border-radius:0;padding:12px 0 0}
+  .dlg-body legend{padding:0 8px 0 0}
+  .col-a > .grid + datalist ~ fieldset,.col-b > fieldset:first-child{border-top:0;padding-top:0}
+  .drop{padding:12px}
+  .madd{grid-template-columns:1fr}
+  .madd .btn{min-height:42px;font-weight:500;border-color:var(--rule)}
+  .mgrid:empty{display:none}
+  #statusSet{grid-template-columns:repeat(4,minmax(0,1fr))}
+  #statusSet label{min-height:40px;padding:6px 8px;font-size:.9rem}
+  #statusSet label:has(input:checked){padding:5px 7px}
+  #handSet{grid-template-columns:repeat(3,minmax(0,1fr))}
+  #handSet label{font-size:.88rem}
+  .compstats{background:var(--paper);color:var(--ink)}
+  .comp{grid-template-columns:minmax(0,1fr) auto auto}
+  .comp .date{display:none}
+  .comp .price{font-size:1rem}
+  #moreSell{justify-self:start;border-color:var(--rule)}
+}
+@media (min-width:1025px){
+  #dlg:not(.simple) .dlg-body{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);column-gap:36px;align-items:start}
+}
+@media (min-width:761px) and (max-width:1024px) and (pointer:fine){#dlg:not(.simple){width:min(720px,96vw)}}
+/* Großer Monitor: Status und Hinweise links, Dinge als Foto-Kacheln */
+@media (min-width:1280px){
+  .wrap{max-width:2400px;padding-left:32px;padding-right:32px}
+  #inventory{display:grid;grid-template-columns:250px minmax(0,1fr);grid-template-rows:auto auto auto auto auto 1fr;column-gap:32px;align-items:start}
+  .toolbar,#storageWarn{grid-column:1/-1}
+  .tabs{grid-column:1;grid-row:3;flex-direction:column;gap:2px;border:0;margin:6px 0 18px;overflow:visible}
+  .tabs button{display:flex;justify-content:space-between;align-items:center;border:0;border-radius:8px;padding:9px 12px;text-align:left}
+  .tabs button:hover{background:var(--surface)}
+  .tabs button[aria-selected=true]{background:var(--surface);box-shadow:inset 3px 0 0 var(--ink)}
+  .due{grid-column:1;grid-row:4;font-size:.88rem}
+  .due ul{list-style:none;padding:0}
+  .due li{margin:6px 0}
+  .due button{display:inline;text-align:left}
+  .statusline{grid-column:1;grid-row:5;padding-left:12px}
+  .list{grid-column:2;grid-row:3/-1;display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:18px;margin-top:6px}
+  .list .empty{grid-column:1/-1}
+  .row{display:flex;flex-direction:column;align-items:stretch;gap:10px;padding:0 0 12px;border:1px solid var(--rule);border-radius:12px;background:var(--surface);overflow:hidden}
+  .row:hover{border-color:var(--muted)}
+  .row > div:not(.thumb){padding:0 14px}
+  .row .thumb{width:100%;height:auto;aspect-ratio:4/3;border:0;border-radius:0;border-bottom:1px solid var(--rule);background-color:var(--paper);align-content:center}
+  .row .thumb:not(.has)::after{content:"Noch kein Foto";font-size:.85rem}
+  .row .mc{display:none}
+  .row .right{display:flex;justify-content:space-between;margin-top:auto;min-height:28px}
+  .row .price{font-size:1.1rem}
+  .guide{max-width:none;column-count:2;column-gap:56px}
+  .guide details,.guide > *{break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <h1>Entrümpel-Kassabuch</h1>
+      <p>Alles im Haus erfassen, entscheiden, verkaufen.</p>
+    </div>
+    <div class="ledger" aria-live="polite">
+      <div><b id="statItems">0</b><span>Dinge erfasst</span></div>
+      <div><b id="statPotential">0 €</b><span>noch zu holen</span></div>
+      <div class="earned"><b id="statEarned">0 €</b><span>schon verdient</span></div>
+    </div>
+  </header>
+
+  <div class="views">
+    <button id="vInv" aria-pressed="true">Inventar</button>
+    <button id="vGuide" aria-pressed="false">Verkaufs-Ratgeber</button>
+  </div>
+
+  <section id="inventory">
+    <div class="toolbar">
+      <button class="btn primary" id="addBtn">Ding erfassen</button>
+      <input type="search" id="q" placeholder="Suchen: Name, Raum, Notizen …" aria-label="Suchen" enterkeyhint="search">
+      <div class="filters">
+        <select id="roomFilter" aria-label="Nach Raum filtern"><option value="">Alle Räume</option></select>
+        <select id="sort" aria-label="Sortieren">
+          <option value="recent">Zuletzt geändert</option>
+          <option value="name">Name A–Z</option>
+          <option value="value">Höchster Wert</option>
+          <option value="age">Am längsten online</option>
+        </select>
+      </div>
+      <details class="more">
+        <summary class="btn">Mehr …</summary>
+        <div class="menu">
+          <button class="btn small" id="exportBtn">Sicherung herunterladen (JSON)</button>
+          <label class="btn small" style="color:var(--ink)">Sicherung einspielen<input type="file" id="importFile" accept="application/json" hidden></label>
+          <button class="btn small" id="csvBtn">Liste für Excel (CSV)</button>
+          <button class="btn small" type="button" data-logout>Abmelden <span id="who" class="hint"></span></button>
+        </div>
+      </details>
+    </div>
+    <div id="storageWarn"></div>
+    <div class="statusline"><span class="sync" id="syncStatus" role="status"></span><span id="mediaStat"></span><span class="meter" id="meter" style="margin:0"></span></div>
+    <div class="due" id="due" hidden></div>
+    <nav class="tabs" role="tablist" id="tabs"></nav>
+    <ul class="list" id="list"></ul>
+  </section>
+
+  <section id="guide" class="guide" hidden>
+    <p>Kurz, praktisch, für den ersten Verkauf. Stand Dezember 2026 – willhaben ändert Funktionen manchmal, im Zweifel gilt die Hilfe-Seite in der App.</p>
+
+    <details open>
+      <summary>Dein Start: die ersten fünf Verkäufe</summary>
+      <ul>
+        <li><b>Klein anfangen.</b> Verkaufe zuerst ein paar einfache, gefragte Dinge (Markenware, Spielzeug, Werkzeug, Elektronik die funktioniert) eher günstig. Jede abgeschlossene Transaktion bringt dir Bewertungen, und Bewertungen machen jede weitere Anzeige glaubwürdiger.</li>
+        <li><b>Schnell antworten.</b> Wer innerhalb von ein, zwei Stunden antwortet, verkauft deutlich öfter. Schalte Push-Nachrichten in der willhaben-App ein.</li>
+        <li><b>Profil vollständig.</b> Ein echtes Profilfoto hast du schon – gut. Ein kurzer, freundlicher Profiltext und ein ungefährer Abholort helfen zusätzlich.</li>
+        <li><b>Pro Abend 3–5 Anzeigen.</b> Lieber regelmäßig ein paar gute Anzeigen als einmal dreißig schnelle. In dieser Seite: Status „Verkaufen“ setzen, Checkliste abarbeiten, dann „Online“.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Fotos: der größte Hebel</summary>
+      <ul>
+        <li>Tageslicht beim Fenster, kein Blitz. Ruhiger Hintergrund (Wand, Leintuch, Boden).</li>
+        <li><b>Erstes Foto</b> zeigt das ganze Ding, gerade und formatfüllend – es ist das Vorschaubild in der Suche.</li>
+        <li>Danach: Details, Rückseite, Marke/Typenschild/Etikett, Zubehör, Größenvergleich.</li>
+        <li><b>Mängel immer fotografieren.</b> Das spart Diskussionen und schützt dich bei Versand-Reklamationen.</li>
+        <li>Sauber machen lohnt sich fast immer: abstauben, Fusseln weg, Kabel ordentlich.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Titel und Beschreibung</summary>
+      <ul>
+        <li><b>Titel = Suchbegriffe.</b> Marke + Modell + Größe/Variante + Zustand. Beispiel: „Lego Technic 42110 Land Rover Defender – vollständig mit Anleitung“. Keine Füllwörter wie „Top!!!“.</li>
+        <li><b>Beschreibung:</b> was genau es ist, getestet ja/nein, Maße, was dabei ist, was fehlt, Mängel, Abholort, ob Versand möglich ist.</li>
+        <li>Wenn zutreffend: „Nichtraucherhaushalt“, „tierfreier Haushalt“ – das fragen viele.</li>
+        <li>Bei Privatverkauf üblich: „Privatverkauf – keine Gewährleistung, keine Rücknahme.“ Bekannte Mängel trotzdem immer angeben: was du verschweigst, deckt so ein Satz nicht ab. (Keine Rechtsberatung.)</li>
+        <li>Mit „Anzeigentext kopieren“ im Ding-Formular bekommst du einen fertigen Entwurf.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Preis finden</summary>
+      <ul>
+        <li>Öffne über das Formular die willhaben-Suche und trag 3–6 wirklich vergleichbare Anzeigen ein (gleiches Modell, ähnlicher Zustand).</li>
+        <li><b>Achtung:</b> Was du siehst, sind <i>Angebotspreise</i>, nicht Verkaufspreise. Teure Ladenhüter bleiben lange online und verzerren nach oben. Realistisch landet man oft etwas unter dem Median – die Seite zeigt dir dafür ein „realistisches Ziel“ (ca. 85 % vom Median) als Faustregel.</li>
+        <li>Lege deine <b>Schmerzgrenze</b> vorher fest und setz den Anzeigenpreis 10–15 % darüber. Dann kannst du nachgeben, ohne zu verlieren.</li>
+        <li>„VB“ (Verhandlungsbasis) lädt zum Feilschen ein. Bei billigen Dingen lieber einen fairen Fixpreis.</li>
+        <li><b>Nach 14 Tagen ohne ernsthafte Anfrage:</b> Preis um ca. 10 % senken oder Fotos/Titel verbessern. Die Seite erinnert dich daran.</li>
+        <li>Kleinkram unter ca. 5 € lohnt den Aufwand selten einzeln – bündeln („Kinderbuch-Paket, 12 Stück“) oder verschenken.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Chat und Verhandeln – Vorlagen zum Kopieren</summary>
+      <div class="tpl"><p>Hallo! Ja, ist noch da. Abholung in [Ort] ist z. B. [Tag] ab [Uhrzeit] möglich, Versand mit PayLivery geht auch. Liebe Grüße</p><button class="btn small" data-copy>Kopieren</button></div>
+      <div class="tpl"><p>Danke für dein Angebot! So weit runter kann ich leider nicht gehen – für [Betrag] € würde ich es dir aber geben.</p><button class="btn small" data-copy>Kopieren</button></div>
+      <div class="tpl"><p>Ich reserviere grundsätzlich nicht ohne fixen Termin. Wer zuerst abholt oder über PayLivery kauft, bekommt es.</p><button class="btn small" data-copy>Kopieren</button></div>
+      <div class="tpl"><p>Danke für dein Interesse, ist leider schon verkauft. Schönen Tag noch!</p><button class="btn small" data-copy>Kopieren</button></div>
+      <ul>
+        <li>Unhöfliche Mini-Angebote („10€?“ bei 60 €) freundlich mit Gegenvorschlag beantworten oder ignorieren – nicht ärgern.</li>
+        <li>Fragen, die schon in der Anzeige beantwortet sind, sind normal. Nett antworten, Text ggf. verbessern.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>PayLivery und Versand</summary>
+      <ul>
+        <li>PayLivery ist für dich als Verkäufer kostenlos, die Servicekosten zahlt der Käufer und sieht sie beim Bestellen.</li>
+        <li>Dein Geld kommt erst, wenn das Paket zugestellt ist und der Käufer den Erhalt bestätigt hat. Wird das nicht bestätigt, geht der Kaufpreis an den Käufer zurück – deshalb: ehrlich beschreiben und Mängel fotografieren.</li>
+        <li><b>Richtige Paketgröße wählen.</b> Ist das Paket größer als angegeben, kann der Zustelldienst dir eine Gebühr verrechnen. Darum hat jedes Ding hier Felder für Maße und Gewicht – verpackt messen.</li>
+        <li>PayLivery funktioniert nur innerhalb Österreichs. Anfragen aus dem Ausland mit „Spedition“ oder „Agent“ ablehnen.</li>
+        <li>Gut verpacken, Paket vor dem Zukleben fotografieren, Aufgabebeleg aufheben, bis bestätigt ist.</li>
+        <li>Verschicke erst, wenn der Verkauf <b>in der willhaben-App</b> als PayLivery-Kauf angezeigt wird – nie auf Basis einer Nachricht oder eines Screenshots.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Abholung gegen Bargeld</summary>
+      <ul>
+        <li>Ware erst nach Bezahlung übergeben. Geld in Ruhe zählen, große Scheine prüfen.</li>
+        <li>Für kleine Dinge geht auch ein öffentlicher Treffpunkt. Bei Abholung zu Hause: lieber nicht allein, Ding im Vorraum bereitstellen.</li>
+        <li>Käufer darf funktionierende Geräte vor Ort testen – Strom/Batterien bereithalten. Das verhindert Streit danach.</li>
+        <li>Große, schwere Möbel: von Anfang an „nur Selbstabholung“ und Stockwerk/Lift in die Anzeige schreiben.</li>
+      </ul>
+    </details>
+
+    <details open>
+      <summary>Betrug erkennen – bitte einmal ganz lesen</summary>
+      <p class="alarm"><b>Goldene Regel:</b> PayLivery gibt es nur im willhaben-Chat. Ein Link per WhatsApp, SMS oder E-Mail, der „PayLivery“, „Käuferschutz“ oder einen „Kurier“ verspricht, ist immer Betrug.</p>
+      <ul>
+        <li>Du musst <b>nie</b> Kartendaten, Bankdaten-Bestätigungen oder Codes eingeben, um Geld zu <i>empfangen</i>. Eine Seite, die das verlangt, ist eine Phishing-Seite.</li>
+        <li>Typische Muster: Käufer will sofort auf WhatsApp wechseln, kauft ohne Fragen zum Ding, „Kurier holt ab“, angebliche Überzahlung mit Bitte um Rücküberweisung, Zeitdruck („Link läuft in 30 Min ab“).</li>
+        <li>Ein Screenshot mit willhaben-Logo beweist nichts. Öffne die App selbst und prüfe dort, ob wirklich ein Kauf vorliegt.</li>
+        <li>Telefonnummer und E-Mail nicht in die Anzeige schreiben, bei Fragen im willhaben-Chat bleiben.</li>
+        <li>Verdächtige Nutzer in der App melden. Wenn doch etwas passiert ist: sofort Bank anrufen und Karte sperren, dann Anzeige bei der Polizei.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Kleine Vorteile, die viele übersehen</summary>
+      <ul>
+        <li><b>Zubehör und Originalverpackung</b> mitverkaufen – erhöht Preis und Vertrauen spürbar.</li>
+        <li><b>Sets vervollständigen</b> (Lego, Spiele, Geschirr) oder ehrlich als unvollständig kennzeichnen.</li>
+        <li>Abends und am Wochenende sind die meisten Leute online – dann neue Anzeigen veröffentlichen.</li>
+        <li>Zwischen den Feiertagen und im Jänner räumen viele aus. Dann gibt es mehr Konkurrenz: mit guten Fotos und fairem Preis abheben.</li>
+        <li>Wenn ein Ding drei Preissenkungen ohne Erfolg hinter sich hat: verschenken, spenden oder bündeln. Platz ist auch Gewinn.</li>
+      </ul>
+    </details>
+
+    <details>
+      <summary>Steuer und Plattform-Meldepflicht (kurz)</summary>
+      <ul>
+        <li>Gelegentliches Verkaufen eigener, gebrauchter Sachen ist normalerweise Privatsache. Wer regelmäßig einkauft, um weiterzuverkaufen, kann als gewerblich gelten.</li>
+        <li>Plattformen in der EU müssen Verkäufer an die Finanzbehörden melden, die im Jahr 30 oder mehr Verkäufe oder mehr als 2.000 € Umsatz haben (DAC7). Das ist eine Meldung, keine Steuer – kann aber Rückfragen auslösen. Diese Seite zählt deine Verkäufe, damit du den Überblick hast.</li>
+        <li>Im Zweifel beim Finanzamt oder einer Steuerberatung nachfragen. Keine Steuerberatung.</li>
+      </ul>
+    </details>
+  </section>
+</div>
+
+<dialog id="dlg" aria-labelledby="dlgTitle">
+  <form method="dialog" id="form">
+    <div class="dlg-head">
+      <h2 id="dlgTitle">Ding erfassen</h2>
+      <button class="btn small icobtn" id="closeBtn" value="cancel" formnovalidate aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="t">Schließen</span></button>
+    </div>
+    <div class="dlg-body">
+      <div class="col-a">
+      <section class="media-sec drop" id="dropZone" aria-label="Fotos und Videos">
+        <div class="media-head">
+          <h3>Fotos &amp; Videos<small id="mediaCount"></small></h3>
+          <button type="button" class="btn small" id="shareMedia" hidden>Fotos teilen / speichern</button>
+        </div>
+        <div class="mgrid" id="mgrid"></div>
+        <div class="madd">
+          <label class="btn touch-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg><span>Foto</span><input type="file" id="camIn" accept="image/*" capture="environment" hidden></label>
+          <label class="btn touch-only"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="6" width="13" height="12" rx="2"/><path d="M16 10l5-3v10l-5-3z"/></svg><span>Video</span><input type="file" id="vidIn" accept="video/*" capture="environment" hidden></label>
+          <label class="btn"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span class="touch-only">Galerie</span><span class="pc-only">Fotos oder Videos auswählen</span><input type="file" id="galIn" accept="image/*,video/*" multiple hidden></label>
+        </div>
+        
+        <p class="hint" id="mediaHint">Erstes Foto = Titelbild. Antippen zum Ansehen. Videos bis 50 MB (ca. 30 s in 1080p).</p>
+      </section>
+
+      <div class="grid">
+        <label>Name<input name="name" required placeholder="z. B. Lego Technic 42110" enterkeyhint="next" autocomplete="off"></label>
+        <label>Kategorie<input name="category" list="catList" placeholder="z. B. Technik"></label>
+        <label>Raum / Kiste<input name="room" list="roomList" placeholder="z. B. Keller, Kiste 3"></label>
+        <label>Zustand
+          <select name="condition">
+            <option>Neu / unbenutzt</option><option>Wie neu</option><option selected>Gut</option><option>Gebraucht</option><option>Defekt / für Bastler</option>
+          </select>
+        </label>
+      </div>
+      <datalist id="catList"></datalist><datalist id="roomList"></datalist>
+
+      <fieldset>
+        <legend>Entscheidung</legend>
+        <div class="chipset" id="statusSet"></div>
+        <p class="hint" id="statusHint"></p>
+      </fieldset>
+      <button type="button" class="btn small pc-only" id="moreSell" hidden>+ Preis und Verkaufsdetails</button>
+
+      </div>
+      <div class="col-b">
+      <fieldset id="sellBlock">
+        <legend>Vergleichsanzeigen auf willhaben</legend>
+        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
+          <label style="flex:1 1 240px">Suchbegriffe<input name="keywords" placeholder="Leer = Name wird verwendet"></label>
+          <a class="btn small" id="whLink" target="_blank" rel="noopener">willhaben-Suche öffnen</a>
+        </div>
+        <div class="compstats" id="compStats"></div>
+        <div id="compList"></div>
+        <div class="addcomp">
+          <input id="cTitle" placeholder="Titel der Anzeige">
+          <input id="cUrl" placeholder="Link zur Anzeige" type="url">
+          <input id="cPrice" placeholder="€" inputmode="decimal">
+          <button type="button" class="btn small" id="cAdd">Hinzufügen</button>
+        </div>
+        <p class="hint">Nur wirklich vergleichbare Anzeigen: gleiches Modell, ähnlicher Zustand. 3–6 reichen.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Preis und Geld</legend>
+        <div class="grid">
+          <label>Schmerzgrenze (€)<input name="minPrice" inputmode="decimal" placeholder="darunter nicht"></label>
+          <label>Anzeigenpreis (€)<input name="askPrice" inputmode="decimal"></label>
+          <label>Verkauft um (€)<input name="soldPrice" inputmode="decimal"></label>
+          <label>Verkauft am<input name="soldDate" type="date"></label>
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+          <button type="button" class="btn small" id="suggestPrice">Preis vorschlagen</button>
+        </div>
+        <p class="hint" id="priceHint"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Übergabe</legend>
+        <div class="chipset" id="handSet">
+          <label><input type="radio" name="handover" value="beides" checked>Abholung oder PayLivery</label>
+          <label><input type="radio" name="handover" value="abholung">Nur Abholung</label>
+          <label><input type="radio" name="handover" value="versand">Nur Versand</label>
+        </div>
+        <div class="grid" style="margin-top:10px">
+          <label>Maße verpackt (L×B×H cm)<input name="size" placeholder="40×30×15"></label>
+          <label>Gewicht verpackt (kg)<input name="weight" inputmode="decimal"></label>
+          <label>Abholort (grob)<input name="pickup" placeholder="z. B. 1100 Wien"></label>
+        </div>
+        <p class="hint">Verpackt messen: Ist das Paket größer als angegeben, kann der Zustelldienst eine Gebühr verlangen.</p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Checkliste vor dem Online-Stellen</legend>
+        <div class="chipset" id="checkSet"></div>
+      </fieldset>
+
+      <label id="notesBlock">Beschreibung, Mängel, Zubehör<textarea name="notes" rows="4" placeholder="Was dabei ist, was fehlt, getestet ja/nein, Mängel …"></textarea></label>
+      <button type="button" class="btn sx" id="copyAd" style="justify-self:start">Anzeigentext kopieren</button>
+      </div>
+    </div>
+    <div class="dlg-foot">
+      <button type="button" class="btn danger icobtn" id="delBtn" aria-label="Löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="t">Löschen</span></button>
+      <div class="r">
+        <button class="btn" value="next" id="nextBtn"><span class="d">Speichern &amp; nächstes</span><span class="m">Speichern &amp; neu</span></button>
+        <button class="btn primary" value="save">Speichern</button>
+      </div>
+    </div>
+  </form>
+</dialog>
+<dialog id="viewer" aria-label="Fotos und Videos ansehen">
+  <div class="vw">
+    <div class="vw-bar"><span id="vwCount"></span><button type="button" class="btn small" id="vwClose">Schließen</button></div>
+    <div class="vw-track" id="vwTrack"></div>
+    <div class="vw-foot">
+      <button type="button" class="btn small" id="vwCover">Als Titelbild</button>
+      <button type="button" class="btn small" id="vwShare">Teilen / Speichern</button>
+      <button type="button" class="btn small" id="vwDel">Löschen</button>
+    </div>
+  </div>
+  <button type="button" class="vw-nav prev" id="vwPrev" aria-label="Vorheriges">‹</button>
+  <button type="button" class="vw-nav next" id="vwNext" aria-label="Nächstes">›</button>
+</dialog>
+<nav class="bottombar" aria-label="Navigation">
+  <button type="button" id="bInv" aria-pressed="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13M3.5 6h.01M3.5 12h.01M3.5 18h.01"/></svg><span>Inventar</span></button>
+  <button type="button" id="bAdd"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg><span>Ohne Foto</span></button>
+  <label class="fab" aria-label="Mit Foto erfassen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v9a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13" r="3.5"/></svg><input type="file" id="quickCam" accept="image/*" capture="environment" hidden></label>
+  <label id="bGal"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="2"/><path d="M21 16l-5-5-9 9"/></svg><span>Aus Galerie</span><input type="file" id="quickGal" accept="image/*,video/*" multiple hidden></label>
+  <button type="button" id="bGuide" aria-pressed="false"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg><span>Ratgeber</span></button>
+</nav>
+<div id="login" class="login" hidden>
+  <form id="loginForm" class="login-card" autocomplete="on">
+    <h2>Entrümpel-Kassabuch</h2>
+    <p class="hint">Privat. Nur für eingeladene Personen.</p>
+    <label><span id="loginLabel" style="color:inherit">E-Mail</span><input id="loginEmail" type="text" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
+    <label>Passwort<input id="loginPw" type="password" autocomplete="current-password" required></label>
+    <button class="btn primary" id="loginBtn">Anmelden</button>
+    <p class="hint" id="loginMsg" role="status"></p>
+  </form>
+</div>
+<div class="toast" id="toast" role="status"></div>
+
+<script src="config.js"></script>
+<script>
+const STATUSES=[
+  ["unsorted","Offen"],["keep","Behalten"],["maybe","Vielleicht"],["sell","Verkaufen"],
+  ["listed","Online"],["sold","Verkauft"],["gone","Verschenkt / weg"]
+];
+const HINTS={
+  unsorted:"Noch nicht entschieden. Faustregel: Ein Jahr nicht benutzt und keine echte Erinnerung dran? Dann eher verkaufen.",
+  keep:"Bleibt. Raum/Kiste eintragen, dann findest du es später wieder.",
+  maybe:"Kein Problem. In ein paar Wochen nochmal ansehen.",
+  sell:"Nächste Schritte: putzen, fotografieren, Vergleichsanzeigen suchen, Preis festlegen, Checkliste abhaken.",
+  listed:"Online. Nach 14 Tagen ohne Anfrage erinnert dich die Liste, den Preis zu senken.",
+  sold:"Verkaufspreis eintragen – er zählt zu „schon verdient“.",
+  gone:"Verschenkt, gespendet oder entsorgt. Platz gewonnen."
+};
+const CHECKS=[["clean","Geputzt"],["photos","4+ gute Fotos"],["defects","Mängel fotografiert"],["measured","Maße & Gewicht"],["priced","Preis recherchiert"],["title","Titel mit Marke & Modell"]];
+const CFG=window.KASSA||{backend:"pocketbase"};
+const ONLINE=CFG.backend==="supabase";
+// Online eigene Speichernamen: Unter derselben Adresse liegt noch die alte Version. Würde sie eine geleerte
+// Liste vorfinden, hielte sie alle Einträge für gelöscht und würde das an den Server melden.
+const KEY=ONLINE?"stuff-v1":"entruempeln-v1",MEDIADB=ONLINE?"stuff-media":"entruempeln-media";
+const DAY=864e5;
+const eur=n=>new Intl.NumberFormat("de-AT",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n||0);
+const num=v=>{const n=parseFloat(String(v??"").replace(/\s|€/g,"").replace(",","."));return isNaN(n)?null:n};
+// Geldbeträge: Punkt vor genau drei Ziffern ist ein Tausenderpunkt ("1.200" = 1200, "1.200,50" = 1200.5)
+const money=v=>{let s=String(v??"").replace(/\s|€/g,"");
+  if(s.includes(","))s=s.replace(/\./g,"");else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,"");
+  return num(s);};
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+// Nur http(s)-Links zulassen (kein javascript: o. Ä. aus synchronisierten Daten)
+const safeUrl=u=>{try{const x=new URL(String(u||"").trim());return /^https?:$/.test(x.protocol)?x.href:"";}catch(e){return "";}};
+// Altes Einzelfoto: nur Bild-Data-URLs als CSS-Hintergrund zulassen
+const safePhoto=p=>/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(p||"")?p:"";
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
+const today=()=>new Date().toISOString().slice(0,10);
+const daysSince=d=>d?Math.floor((Date.now()-new Date(d).getTime())/DAY):0;
+const $=id=>document.getElementById(id);
+
+let items=[],tab="all",editing=null,draftComps=[],draftPhoto=null,canSave=true;
+
+function load(){
+  try{const raw=localStorage.getItem(KEY);items=raw?JSON.parse(raw):[];}
+  catch(e){items=[];canSave=false;
+    $("storageWarn").innerHTML='<div class="warn">Dieser Browser erlaubt hier kein Speichern. Datei direkt vom Computer öffnen (Doppelklick) oder regelmäßig „Sicherung herunterladen“.</div>';}
+}
+function save(fromSync){
+  if(!canSave)return;
+  if(!fromSync&&typeof syncSoon==="function")syncSoon();
+  try{localStorage.setItem(KEY,JSON.stringify(items));}
+  catch(e){toast("Speicher voll – ein paar Fotos entfernen und eine Sicherung herunterladen.");}
+  renderMeter();
+}
+function renderMeter(){
+  const kb=Math.round(JSON.stringify(items).length/1024);
+  const pct=Math.min(100,Math.round(kb/4500*100));
+  $("meter").textContent=pct>=40?`Browser-Speicher: ca. ${pct} % belegt${pct>70?" – bald eine Sicherung herunterladen.":"."}`:"";
+  if(typeof renderMediaStat==="function")renderMediaStat();
+}
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2400);}
+
+function median(a){if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
+const compPrices=it=>(it.comps||[]).map(c=>c.price).filter(p=>p!=null);
+const valueOf=it=>it.askPrice??median(compPrices(it))??it.minPrice??0;
+const whUrl=w=>"https://www.willhaben.at/iad/kaufen-und-verkaufen/marketplace?keyword="+encodeURIComponent(w||"");
+const staleDays=it=>it.status==="listed"?daysSince(it.lastPriceChange||it.listedDate):0;
+
+function renderStats(){
+  $("statItems").textContent=items.length;
+  $("statPotential").textContent=eur(items.filter(i=>i.status==="sell"||i.status==="listed").reduce((a,i)=>a+valueOf(i),0));
+  const sold=items.filter(i=>i.status==="sold");
+  $("statEarned").textContent=eur(sold.reduce((a,i)=>a+(i.soldPrice||0),0));
+}
+function renderDue(){
+  const stale=items.filter(i=>staleDays(i)>=14);
+  const noComps=items.filter(i=>i.status==="sell"&&!compPrices(i).length);
+  const year=new Date().getFullYear();
+  const soldYear=items.filter(i=>i.status==="sold"&&(i.soldDate||"").startsWith(year));
+  const lines=[];
+  stale.forEach(i=>lines.push(`<li><button data-open="${i.id}">${esc(i.name)}</button> ist seit ${staleDays(i)} Tagen unverändert online – Preis um ca. 10 % senken oder Fotos verbessern.</li>`));
+  if(noComps.length)lines.push(`<li>${noComps.length} Ding${noComps.length>1?"e":""} auf „Verkaufen“ ohne Vergleichspreis – erst recherchieren, dann online stellen.</li>`);
+  const soldSum=soldYear.reduce((a,i)=>a+(i.soldPrice||0),0);
+  if(soldYear.length>=25||soldSum>=1700)lines.push(`<li>${soldYear.length} ${soldYear.length===1?"Verkauf":"Verkäufe"} um ${eur(soldSum)} in ${year}. Ab 30 Verkäufen oder 2.000 € Umsatz meldet die Plattform an die Finanzbehörde (siehe Ratgeber).</li>`);
+  $("due").hidden=!lines.length;
+  $("due").innerHTML=lines.length?`<h2>Heute dran</h2><ul>${lines.join("")}</ul>`:"";
+}
+function renderTabs(){
+  const c=Object.fromEntries(STATUSES.map(([k])=>[k,0]));items.forEach(i=>c[i.status]++);
+  const all=[["all","Alles",items.length],...STATUSES.map(([k,l])=>[k,l,c[k]])];
+  $("tabs").innerHTML=all.map(([k,l,n])=>`<button role="tab" class="${n||k==="all"?"":"zero"}" aria-selected="${tab===k}" data-k="${k}">${l}<small>${n}</small></button>`).join("");
+}
+function renderFilters(){
+  const rooms=[...new Set(items.map(i=>i.room).filter(Boolean))].sort();
+  const cats=[...new Set(items.map(i=>i.category).filter(Boolean))].sort();
+  const cur=$("roomFilter").value;
+  $("roomFilter").innerHTML='<option value="">Alle Räume</option>'+rooms.map(r=>`<option ${r===cur?"selected":""}>${esc(r)}</option>`).join("");
+  $("roomList").innerHTML=rooms.map(r=>`<option value="${esc(r)}">`).join("");
+  $("catList").innerHTML=cats.map(c=>`<option value="${esc(c)}">`).join("");
+}
+function renderList(){
+  const q=$("q").value.trim().toLowerCase(),room=$("roomFilter").value,sort=$("sort").value;
+  let rows=items.filter(i=>(tab==="all"||i.status===tab)&&(!room||i.room===room)&&
+    (!q||[i.name,i.room,i.category,i.notes].join(" ").toLowerCase().includes(q)));
+  rows.sort({recent:(a,b)=>b.updated-a.updated,name:(a,b)=>a.name.localeCompare(b.name,"de"),
+    value:(a,b)=>valueOf(b)-valueOf(a),age:(a,b)=>staleDays(b)-staleDays(a)}[sort]);
+  if(!items.length){
+    $("list").innerHTML=`<li class="empty"><b>So fängst du an:</b><ol>
+      <li>Nimm dir eine Kiste oder einen Kasten vor.</li>
+      <li>Jedes Ding mit „Ding erfassen“ oder am Handy mit dem Kamera-Knopf unten eintragen – Foto, Name und Raum reichen. Mit „Speichern &amp; nächstes“ geht’s schnell, die Kamera öffnet sich dann gleich wieder.</li>
+      <li>Danach entscheiden: Behalten, Verkaufen oder Verschenken.</li>
+      <li>Vor dem ersten Verkauf den Ratgeber oben lesen, vor allem den Teil über Betrug.</li></ol></li>`;return;
+  }
+  if(!rows.length){$("list").innerHTML='<li class="empty">Nichts passt zu diesen Filtern.</li>';return;}
+  const label=Object.fromEntries(STATUSES);
+  $("list").innerHTML=rows.map(i=>{
+    const n=(i.comps||[]).length,med=median(compPrices(i)),sd=staleDays(i);
+    const pl=i.status==="sold"?eur(i.soldPrice):(valueOf(i)?eur(valueOf(i)):"—");
+    const flag=sd>=14?`<div class="flag">${sd} Tage ohne Änderung</div>`:"";
+    const md=i.media||[],nv=md.filter(m=>m.type==="video").length,np=md.length-nv;
+    const mc=md.length?`<span class="mc">${[np?`${np} Foto${np>1?"s":""}`:"",nv?`${nv} Video${nv>1?"s":""}`:""].filter(Boolean).join(", ")}</span>`:"";
+    const legacy=!md.length&&safePhoto(i.photo);
+    return `<li class="row" tabindex="0" data-id="${i.id}">
+      <div class="thumb${legacy?" has":""}" data-tid="${i.id}" style="${legacy?`background-image:url(${legacy})`:""}">${md.length||legacy?"":"▢"}</div>
+      <div><h3>${esc(i.name)}${mc}</h3>
+        <div class="meta">${esc([i.room,i.category,i.condition].filter(Boolean).join(", "))}${n?` · ${n} Vergleich${n>1?"e":""}, Median ${eur(med)}`:""}</div>${flag}</div>
+      <div class="right"><div class="price${pl==="—"?" none":""}">${pl}</div><span class="pill s-${i.status}">${label[i.status]}</span></div></li>`;}).join("");
+  rows.forEach(i=>{const m=(i.media||[])[0];if(m)paintThumb(i.id,m,document.querySelector(`.thumb[data-tid="${i.id}"]`));});
+}
+function render(){renderStats();renderDue();renderTabs();renderFilters();renderList();renderMeter();}
+
+/* Ansicht wechseln */
+function setView(g){$("guide").hidden=!g;$("inventory").hidden=g;
+  [["vGuide",g],["vInv",!g],["bGuide",g],["bInv",!g]].forEach(([id,v])=>$(id).setAttribute("aria-pressed",v));window.scrollTo({top:0});}
+$("vInv").onclick=()=>setView(false);$("vGuide").onclick=()=>setView(true);
+$("bInv").onclick=()=>setView(false);$("bGuide").onclick=()=>setView(true);
+document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{
+  try{await navigator.clipboard.writeText(b.previousElementSibling.textContent);toast("Kopiert");}catch(e){toast("Kopieren blockiert – Text markieren und kopieren");}
+});
+
+/* Formular */
+const form=$("form");
+$("statusSet").innerHTML=STATUSES.map(([k,l])=>`<label class="s-${k}"><input type="radio" name="status" value="${k}">${l}</label>`).join("");
+$("checkSet").innerHTML=CHECKS.map(([k,l])=>`<label><input type="checkbox" name="chk_${k}">${l}</label>`).join("");
+function onStatus(){
+  const s=form.status.value;$("statusHint").textContent=HINTS[s]||"";
+  $("sellBlock").hidden=!["sell","listed","maybe","unsorted"].includes(s);
+  simpleForm(!moreSell&&!["sell","listed","sold"].includes(s));
+}
+// PC: Verkaufsfelder erst zeigen, wenn sie gebraucht werden (wirkt nur in der PC-Ansicht, siehe CSS)
+let moreSell=false;
+function simpleForm(on){$("dlg").classList.toggle("simple",on);$("moreSell").hidden=!on;}
+$("moreSell").onclick=()=>{moreSell=true;onStatus();};
+// PC: Beschreibung steht links bei den Grunddaten, sonst am Ende des Formulars
+const pcView=matchMedia("(min-width:1025px), (min-width:761px) and (pointer:fine)");
+function placeNotes(){const to=$("dlg").querySelector(pcView.matches?".col-a":".col-b");to.append($("notesBlock"),$("copyAd"));
+  $("mediaHint").textContent=pcView.matches?"Oder Dateien hierher ziehen bzw. mit Strg+V einfügen. Erstes Foto = Titelbild. Videos bis 50 MB.":touchHint;}
+const touchHint=$("mediaHint").textContent;
+pcView.addEventListener("change",placeNotes);placeNotes();
+form.addEventListener("change",e=>{if(e.target.name==="status")onStatus();});
+
+function renderComps(){
+  const p=draftComps.map(c=>c.price).filter(x=>x!=null);
+  $("compStats").textContent=p.length
+    ?`${p.length} Vergleichsanzeige${p.length>1?"n":""}: Median ${eur(median(p))}, Spanne ${eur(Math.min(...p))}–${eur(Math.max(...p))}. Realistisches Ziel: ca. ${eur(median(p)*0.85)}.`
+    :"Noch keine Vergleiche. willhaben-Suche öffnen und 3–6 ähnliche Anzeigen eintragen.";
+  $("compList").innerHTML=draftComps.map(c=>{const u=safeUrl(c.url);return `<div class="comp">
+    ${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(c.title||"Anzeige")}</a>`:`<span class="t">${esc(c.title||c.url)}</span>`}
+    <span class="price">${c.price!=null?eur(c.price):"—"}</span>
+    <span class="date">geprüft ${new Date(c.checked).toLocaleDateString("de-AT")}</span>
+    <button type="button" class="btn small" data-rm="${esc(c.id)}">Entfernen</button></div>`;}).join("");
+}
+const updateWh=()=>{$("whLink").href=whUrl(form.keywords.value||form.name.value);};
+
+function fill(it){
+  ["name","category","room","keywords","notes","soldDate","size","pickup"].forEach(f=>form[f].value=it[f]??"");
+  ["minPrice","askPrice","soldPrice","weight"].forEach(f=>form[f].value=it[f]??"");
+  form.condition.value=it.condition||"Gut";
+  form.querySelector(`input[name=status][value=${it.status||"unsorted"}]`).checked=true;
+  form.querySelector(`input[name=handover][value=${it.handover||"beides"}]`).checked=true;
+  CHECKS.forEach(([k])=>form["chk_"+k].checked=!!(it.checks||{})[k]);
+  draftComps=JSON.parse(JSON.stringify(it.comps||[]));
+  initDraftMedia(it);renderComps();updateWh();onStatus();$("priceHint").textContent="";
+}
+function openEditor(id,carry){
+  editing=id?items.find(i=>i.id===id):null;
+  form.reset();moreSell=false;
+  fill(editing||{status:"unsorted",...(carry||{})});
+  $("dlgTitle").textContent=editing?editing.name:"Ding erfassen";
+  $("dlg").querySelector(".dlg-body").scrollTop=0;
+  $("delBtn").hidden=!editing;$("delBtn").querySelector(".t").textContent="Löschen";$("delBtn").dataset.armed="";
+  if(!$("dlg").open)$("dlg").showModal();
+  if(!matchMedia("(pointer:coarse)").matches||editing)form.name.focus({preventScroll:true});
+}
+function collect(){
+  const checks={};CHECKS.forEach(([k])=>checks[k]=form["chk_"+k].checked);
+  return{name:form.name.value.trim(),category:form.category.value.trim(),room:form.room.value.trim(),
+    condition:form.condition.value,status:form.status.value,keywords:form.keywords.value.trim(),notes:form.notes.value,
+    minPrice:money(form.minPrice.value),askPrice:money(form.askPrice.value),soldPrice:money(form.soldPrice.value),soldDate:form.soldDate.value,
+    handover:form.handover.value,size:form.size.value.trim(),weight:num(form.weight.value),pickup:form.pickup.value.trim(),
+    checks,comps:draftComps,media:draftMedia.map(m=>({...m})),photo:draftMedia.length?null:draftPhoto,updated:Date.now()};
+}
+form.addEventListener("submit",e=>{
+  const act=e.submitter?.value;
+  if(act!=="save"&&act!=="next")return;
+  if(!form.name.value.trim()){e.preventDefault();form.name.focus();return;}
+  const d=collect(),prev=editing?{...editing}:null;
+  if(d.status==="listed"&&!(prev&&prev.listedDate))d.listedDate=today();
+  if(d.status==="listed"&&prev&&prev.status==="listed"&&prev.askPrice!==d.askPrice)d.lastPriceChange=today();
+  if(d.status==="sold"&&!d.soldDate)d.soldDate=today();
+  const keep=new Set(d.media.map(m=>m.id));
+  if(prev)(prev.media||[]).filter(m=>!keep.has(m.id)).forEach(m=>removeMedia(prev.id,m));
+  if(editing)Object.assign(editing,d);else items.push({id:draftId,created:Date.now(),...d});
+  savedFlag=true;newDraftIds=new Set();
+  save();render();setTimeout(processQueue,300);
+  if(act==="next"){e.preventDefault();toast("Gespeichert – nächstes Ding");
+    const cam=d.media.length&&matchMedia("(pointer:coarse)").matches;
+    openEditor(null,{room:d.room,category:d.category});
+    if(cam)$("camIn").click();}
+  else toast("Gespeichert");
+});
+$("delBtn").onclick=()=>{
+  const b=$("delBtn");
+  if(!b.dataset.armed){b.dataset.armed="1";b.querySelector(".t").textContent="Wirklich löschen?";return;}
+  (editing.media||[]).forEach(m=>removeMedia(editing.id,m));
+  items=items.filter(i=>i!==editing);save();render();$("dlg").close();toast("Gelöscht");setTimeout(processQueue,300);
+};
+form.name.addEventListener("input",updateWh);form.keywords.addEventListener("input",updateWh);
+
+$("cAdd").onclick=()=>{
+  const title=$("cTitle").value.trim(),url=$("cUrl").value.trim(),price=money($("cPrice").value);
+  if(!title&&!url){$("cTitle").focus();return;}
+  draftComps.push({id:uid(),title,url,price,checked:today()});
+  $("cTitle").value=$("cUrl").value=$("cPrice").value="";renderComps();$("cTitle").focus();
+};
+$("compList").onclick=e=>{const id=e.target.dataset.rm;if(id){draftComps=draftComps.filter(c=>c.id!==id);renderComps();}};
+$("suggestPrice").onclick=()=>{
+  const m=median(draftComps.map(c=>c.price).filter(p=>p!=null)),min=money(form.minPrice.value);
+  if(m==null&&min==null){$("priceHint").textContent="Erst Vergleichsanzeigen eintragen oder eine Schmerzgrenze festlegen.";return;}
+  let ask=m!=null?m:min*1.15;
+  if(min!=null&&ask<min*1.1)ask=min*1.1;
+  ask=ask>=20?Math.round(ask/5)*5:Math.round(ask);
+  form.askPrice.value=ask;
+  $("priceHint").textContent=`Vorschlag ${eur(ask)}${m!=null?` (Median der Vergleiche)`:""}${min!=null?`, mit Spielraum über deiner Schmerzgrenze von ${eur(min)}`:""}. Realistisch einplanen: ca. ${eur((m??ask)*0.85)}.`;
+};
+$("copyAd").onclick=async()=>{
+  const ho={beides:"Abholung oder Versand mit willhaben PayLivery möglich.",abholung:"Nur Selbstabholung.",versand:"Versand mit willhaben PayLivery."}[form.handover.value];
+  const lines=[form.name.value.trim(),"",`Zustand: ${form.condition.value}`,form.notes.value.trim(),
+    form.size.value?`Maße (verpackt): ${form.size.value} cm`:"",
+    form.pickup.value&&form.handover.value!=="versand"?`Abholung in ${form.pickup.value}.`:"",
+    ho,"","Privatverkauf – keine Gewährleistung, keine Rücknahme.","Bitte nur über den willhaben-Chat melden."];
+  const t=lines.filter((l,i)=>l!==""||i===1||i===lines.length-3).join("\n");
+  try{await navigator.clipboard.writeText(t);toast("Anzeigentext kopiert");}catch(e){toast("Kopieren blockiert");}
+};
+/* ---------- Fotos & Videos ---------- */
+const MAXV=50*1024*1024, KEEP_LOCAL=15e6;
+const idb=(()=>{let p=null;
+  const open=()=>p||(p=new Promise((res,rej)=>{const r=indexedDB.open(MEDIADB,1);
+    r.onupgradeneeded=()=>{const d=r.result;["blobs","queue","dels"].forEach(n=>d.createObjectStore(n));};
+    r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error);}));
+  const tx=async(st,mode,fn)=>{const d=await open();return new Promise((res,rej)=>{const t=d.transaction(st,mode),q=fn(t.objectStore(st));
+    t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error);});};
+  return{get:(s,k)=>tx(s,"readonly",o=>o.get(k)).catch(()=>undefined),put:(s,k,v)=>tx(s,"readwrite",o=>o.put(v,k)),
+    del:(s,k)=>tx(s,"readwrite",o=>o.delete(k)).catch(()=>{}),all:s=>tx(s,"readonly",o=>o.getAll()).catch(()=>[]),
+    keys:s=>tx(s,"readonly",o=>o.getAllKeys()).catch(()=>[])};})();
+const memBlobs=new Map(), urls=new Map(), progress=new Map(), pendingIds=new Set();
+let draftMedia=[], draftId=null, newDraftIds=new Set(), savedFlag=false, prepared=null;
+const mPath=(itemId,m,thumb)=>`${itemId}/${m.id}${thumb?"_t.jpg":"."+m.ext}`;
+const objUrl=(k,b)=>{if(!urls.has(k))urls.set(k,URL.createObjectURL(b));return urls.get(k);};
+/* ===== Server: Anmeldung, Abgleich und Fotos/Videos =====
+   Zwei austauschbare Anbindungen mit denselben Funktionen, config.js wählt aus:
+   PocketBase (eigener Server, am PC) oder Supabase (online). */
+function pocketbaseBackend(){
+  const AK="pb-auth";
+  let auth=null;try{auth=JSON.parse(localStorage.getItem(AK)||"null");}catch(e){}
+  const exp=t=>{try{return JSON.parse(atob(t.split(".")[1].replace(/-/g,"+").replace(/_/g,"/"))).exp*1000;}catch(e){return 0;}};
+  const ok=()=>!!(auth&&auth.token&&exp(auth.token)>Date.now()+30e3);
+  const setAuth=a=>{auth=a;if(a)localStorage.setItem(AK,JSON.stringify(a));else localStorage.removeItem(AK);};
+  async function api(path,o={}){
+    const h={};if(auth&&auth.token)h.Authorization=auth.token;
+    let body=o.body;if(o.json!==undefined){h["Content-Type"]="application/json";body=JSON.stringify(o.json);}
+    const r=await fetch(path,{method:o.method||"GET",headers:h,body});
+    if(r.status===401&&!o.noLogout){setAuth(null);window.dispatchEvent(new Event("pb-logout"));}
+    if(!r.ok){const e=new Error(r.status+" "+(await r.text().catch(()=>"")).slice(0,200));e.status=r.status;throw e;}
+    return r.status===204?null:r.json();
+  }
+  async function login(email,pw){
+    const j=await api("/api/collections/users/auth-with-password",{method:"POST",json:{identity:email,password:pw},noLogout:true});
+    setAuth({token:j.token,email:j.record.email});
+  }
+  async function refresh(){if(!ok()||!navigator.onLine)return;try{const j=await api("/api/collections/users/auth-refresh",{method:"POST"});setAuth({...auth,token:j.token});}catch(e){}}
+  // Dateien: ein Datensatz pro Datei in der Sammlung "media", gefunden über den Pfad "<eintrag>/<datei>"
+  const okPath=p=>/^[a-z0-9]+\/[a-z0-9_]+\.[a-z0-9]+$/.test(p);
+  async function find(path){
+    if(!okPath(path))return null;
+    const j=await api(`/api/collections/media/records?perPage=1&skipTotal=1&filter=${encodeURIComponent(`path='${path}'`)}`);
+    return j.items[0]||null;
+  }
+  let ft=null;
+  async function fileToken(){if(ft&&ft.until>Date.now())return ft.t;const j=await api("/api/files/token",{method:"POST"});ft={t:j.token,until:Date.now()+100e3};return j.token;}
+  async function fileUrl(path){const r=await find(path);if(!r)return null;return `/api/files/media/${r.id}/${encodeURIComponent(r.file)}?token=${await fileToken()}`;}
+  async function getFile(path){
+    if(!ok())return null;
+    try{const u=await fileUrl(path);if(!u)return null;const r=await fetch(u);return r.ok?await r.blob():null;}catch(e){return null;}
+  }
+  async function upload(path,blob,onp){
+    if(!okPath(path))throw new Error("Ungültiger Pfad "+path);
+    const ex=await find(path);
+    const fd=new FormData();fd.append("path",path);fd.append("file",new File([blob],path.split("/")[1],{type:blob.type||"application/octet-stream"}));
+    return new Promise((res,rej)=>{
+      const x=new XMLHttpRequest();
+      x.open(ex?"PATCH":"POST",ex?`/api/collections/media/records/${ex.id}`:"/api/collections/media/records");
+      x.setRequestHeader("Authorization",auth?auth.token:"");
+      if(onp)x.upload.onprogress=e=>e.lengthComputable&&onp(e.loaded/e.total);
+      x.onload=()=>x.status<300?res():rej(new Error("Upload "+x.status+": "+x.responseText.slice(0,120)));
+      x.onerror=()=>rej(new Error("net"));x.send(fd);
+    });
+  }
+  async function remove(paths){
+    for(const p of paths){const r=await find(p);if(r)await api(`/api/collections/media/records/${r.id}`,{method:"DELETE"});}
+  }
+  async function list(prefix){
+    if(!/^[a-z0-9]+\/$/.test(prefix))return [];
+    const j=await api(`/api/collections/media/records?perPage=500&skipTotal=1&fields=path&filter=${encodeURIComponent(`path~'${prefix}%'`)}`);
+    return j.items.map(r=>({name:r.path.slice(prefix.length)}));
+  }
+  // Einträge, die sich seit "since" geändert haben, älteste zuerst
+  async function changes(since,page){
+    const f=since?`&filter=${encodeURIComponent(`changed>='${since}'`)}`:"";
+    const j=await api(`/api/collections/items/records?sort=changed&perPage=200&skipTotal=1&page=${page}${f}`);
+    return {items:j.items,more:j.items.length===200};
+  }
+  async function upsert(key,body,ids){
+    const base="/api/collections/items/records",id=ids[key];
+    if(id){try{await api(`${base}/${id}`,{method:"PATCH",json:body});return;}catch(e){if(e.status!==404)throw e;}}
+    try{const r=await api(base,{method:"POST",json:body});ids[key]=r.id;}
+    catch(e){
+      if(e.status!==400)throw e;
+      const j=await api(`${base}?perPage=1&skipTotal=1&filter=${encodeURIComponent(`key='${key}'`)}`);
+      if(!j.items[0])throw e;ids[key]=j.items[0].id;
+      await api(`${base}/${j.items[0].id}`,{method:"PATCH",json:body});
+    }
+  }
+  return {ok,login,refresh,changes,upsert,logout:()=>setAuth(null),email:()=>auth&&auth.email,getFile,fileUrl,upload,remove,list};
+}
+
+function supabaseBackend(cfg){
+  const AK="stuff-auth",BUCKET="media";
+  const load=()=>{try{return JSON.parse(localStorage.getItem(AK)||"null");}catch(e){return null;}};
+  let auth=load();
+  const setAuth=a=>{auth=a;if(a)localStorage.setItem(AK,JSON.stringify(a));else localStorage.removeItem(AK);};
+  // Andere Tabs erneuern die Sitzung auch: immer die neueste verwenden
+  window.addEventListener("storage",e=>{if(e.key===AK)auth=load();});
+  const ok=()=>!!(auth&&auth.refresh);
+  const drop=()=>{setAuth(null);window.dispatchEvent(new Event("pb-logout"));};
+  async function call(path,o={}){
+    const h={apikey:cfg.key,...o.headers};if(o.token)h.Authorization="Bearer "+o.token;
+    let body;if(o.json!==undefined){h["Content-Type"]="application/json";body=JSON.stringify(o.json);}
+    const r=await fetch(cfg.url+path,{method:o.method||"GET",headers:h,body,keepalive:!!o.keepalive});
+    if(!r.ok){const e=new Error(r.status+" "+(await r.text().catch(()=>"")).slice(0,200));e.status=r.status;throw e;}
+    if(o.blob)return r.blob();
+    const t=await r.text();return t?JSON.parse(t):null;
+  }
+  const keep=(j,name)=>setAuth({token:j.access_token,refresh:j.refresh_token,exp:Date.now()+j.expires_in*1000,email:name});
+  async function login(name,pw){
+    name=name.trim().toLowerCase();
+    const j=await call("/auth/v1/token?grant_type=password",{method:"POST",json:{email:name.includes("@")?name:name+"@"+cfg.domain,password:pw}});
+    keep(j,name.split("@")[0]);
+  }
+  // Ein Erneuerungs-Token gilt nur einmal: immer nur eine Erneuerung gleichzeitig, auch über mehrere Tabs
+  let renewing=null;
+  const lock=f=>navigator.locks?navigator.locks.request("stuff-auth",f):f();
+  function renew(force){
+    if(!renewing)renewing=lock(async()=>{
+      const old=auth&&auth.token;auth=load();
+      if(!auth)return;
+      if(auth.exp>Date.now()+60e3&&!(force&&auth.token===old))return;
+      try{keep(await call("/auth/v1/token?grant_type=refresh_token",{method:"POST",json:{refresh_token:auth.refresh}}),auth.email);}
+      catch(e){if([400,401,403].includes(e.status))drop();throw e;}
+    }).finally(()=>{renewing=null;});
+    return renewing;
+  }
+  async function token(){if(auth&&auth.exp<Date.now()+60e3)await renew();if(!auth)throw new Error("nicht angemeldet");return auth.token;}
+  async function api(path,o={}){
+    const t=await token();
+    try{return await call(path,{...o,token:t});}
+    catch(e){if(e.status!==401||!auth)throw e;await renew(true);return call(path,{...o,token:await token()});}
+  }
+  async function refresh(){if(ok()&&navigator.onLine)try{if(auth.exp<Date.now()+300e3)await renew(true);}catch(e){}}
+  async function changes(since,page){
+    // 30 s Überlappung, damit gleichzeitige Änderungen von zwei Geräten nicht durchrutschen
+    const f=since?`&server_ts=gte.${encodeURIComponent(new Date(new Date(since)-30e3).toISOString())}`:"";
+    const rows=await api(`/rest/v1/items?select=id,data,updated,deleted,server_ts&order=server_ts.asc,id.asc&limit=200&offset=${(page-1)*200}${f}`);
+    return {items:rows.map(r=>({key:r.id,data:r.data,cupdated:r.updated,deleted:r.deleted,changed:r.server_ts})),more:rows.length===200};
+  }
+  const upsert=(key,b)=>api("/rest/v1/items?on_conflict=id",{method:"POST",json:{id:key,data:b.data||{},updated:b.cupdated,deleted:b.deleted},
+    headers:{Prefer:"resolution=merge-duplicates,return=minimal"}});
+  // Dateien im privaten Speicher "media", Pfad "<eintrag>/<datei>"
+  const okPath=p=>/^[a-z0-9]+\/[a-z0-9_]+\.[a-z0-9]+$/.test(p);
+  async function getFile(path){
+    if(!ok()||!okPath(path))return null;
+    try{return await api(`/storage/v1/object/authenticated/${BUCKET}/${path}`,{blob:true});}catch(e){return null;}
+  }
+  async function fileUrl(path){
+    if(!okPath(path))return null;
+    const j=await api(`/storage/v1/object/sign/${BUCKET}/${path}`,{method:"POST",json:{expiresIn:3600}});
+    return cfg.url+"/storage/v1"+j.signedURL;
+  }
+  async function upload(path,blob,onp){
+    if(!okPath(path))throw new Error("Ungültiger Pfad "+path);
+    const t=await token();
+    return new Promise((res,rej)=>{
+      const x=new XMLHttpRequest();
+      x.open("POST",`${cfg.url}/storage/v1/object/${BUCKET}/${path}`);
+      x.setRequestHeader("apikey",cfg.key);x.setRequestHeader("Authorization","Bearer "+t);
+      x.setRequestHeader("x-upsert","true");x.setRequestHeader("Content-Type",blob.type||"application/octet-stream");
+      if(onp)x.upload.onprogress=e=>e.lengthComputable&&onp(e.loaded/e.total);
+      x.onload=()=>x.status<300?res():rej(new Error("Upload "+x.status+": "+x.responseText.slice(0,120)));
+      x.onerror=()=>rej(new Error("net"));x.send(blob);
+    });
+  }
+  async function remove(paths){
+    const p=paths.filter(okPath);if(p.length)await api(`/storage/v1/object/${BUCKET}`,{method:"DELETE",json:{prefixes:p}});
+  }
+  async function list(prefix){
+    if(!/^[a-z0-9]+\/$/.test(prefix))return [];
+    const j=await api(`/storage/v1/object/list/${BUCKET}`,{method:"POST",json:{prefix:prefix.slice(0,-1),limit:1000}});
+    return j.map(o=>({name:o.name}));
+  }
+  function logout(){
+    if(auth)call("/auth/v1/logout?scope=local",{method:"POST",token:auth.token,keepalive:true}).catch(()=>{});
+    setAuth(null);
+  }
+  return {ok,login,refresh,changes,upsert,logout,email:()=>auth&&auth.email,getFile,fileUrl,upload,remove,list};
+}
+const PB=ONLINE?supabaseBackend(CFG):pocketbaseBackend();
+
+const sbOk=()=>PB.ok();
+const fmtDur=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,"0")}`;
+const mb=n=>(n/1048576).toLocaleString("de-AT",{maximumFractionDigits:n<1048576*10?1:0})+" MB";
+const slug=s=>(s||"foto").toLowerCase().normalize("NFKD").replace(/[^\w]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"foto";
+idb.keys("queue").then(k=>{k.forEach(x=>pendingIds.add(x));renderMediaStat();});
+
+const remoteGet=path=>PB.getFile(path);
+const signedUrl=path=>PB.fileUrl(path);
+async function localBlob(k){if(memBlobs.has(k))return memBlobs.get(k);const b=await idb.get("blobs",k);if(b)memBlobs.set(k,b);return b||null;}
+async function getBlob(itemId,m,thumb){
+  const k=m.id+(thumb?"_t":"");
+  const l=await localBlob(k);if(l)return l;
+  if(!m.remote)return null;
+  const b=await remoteGet(mPath(itemId,m,thumb));
+  if(b&&(thumb||b.size<KEEP_LOCAL)){memBlobs.set(k,b);idb.put("blobs",k,b).catch(()=>{});}
+  return b;
+}
+async function paintThumb(itemId,m,el){
+  if(!el)return;
+  const k=m.id+"_t";
+  if(urls.has(k)){el.style.backgroundImage=`url(${urls.get(k)})`;el.classList.add("has");return;}
+  const b=await getBlob(itemId,m,true);
+  if(b){el.style.backgroundImage=`url(${objUrl(k,b)})`;el.classList.add("has");if(el.classList.contains("thumb"))el.textContent="";}
+}
+
+/* Verarbeitung */
+async function decode(file){
+  try{return await createImageBitmap(file,{imageOrientation:"from-image"});}catch(e){}
+  return new Promise((res,rej)=>{const i=new Image();i.onload=()=>res(i);
+    i.onerror=()=>rej(new Error("Bildformat wird nicht unterstützt (z. B. HEIC am PC) – bitte als JPG speichern."));i.src=URL.createObjectURL(file);});
+}
+function toJpeg(src,max,q){
+  const w=src.videoWidth||src.naturalWidth||src.width,h=src.videoHeight||src.naturalHeight||src.height,s=Math.min(1,max/Math.max(w,h));
+  const c=document.createElement("canvas");c.width=Math.max(1,Math.round(w*s));c.height=Math.max(1,Math.round(h*s));
+  c.getContext("2d").drawImage(src,0,0,c.width,c.height);
+  return new Promise((res,rej)=>c.toBlob(b=>b?res({b,w:c.width,h:c.height}):rej(new Error("Bild konnte nicht verarbeitet werden")),"image/jpeg",q));
+}
+async function processImage(f){
+  const src=await decode(f);
+  const full=await toJpeg(src,2048,.85),th=await toJpeg(src,360,.72);
+  if(src.close)src.close();
+  return{meta:{id:uid(),type:"image",ext:"jpg",mime:"image/jpeg",w:full.w,h:full.h,size:full.b.size,created:Date.now()},full:full.b,thumb:th.b};
+}
+const waitEv=(el,ev,ms)=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error("timeout")),ms);el.addEventListener(ev,()=>{clearTimeout(t);res();},{once:true});});
+async function processVideo(f){
+  if(f.size>MAXV)throw new Error(`Video hat ${mb(f.size)} – maximal 50 MB. Kürzer aufnehmen (ca. 30 s) oder in 1080p statt 4K.`);
+  const mime=f.type||"video/mp4",ext={"video/quicktime":"mov","video/webm":"webm","video/3gpp":"3gp"}[mime]||"mp4";
+  let thumb=null,dur=0,w=0,h=0;
+  const v=document.createElement("video");v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";
+  const u=URL.createObjectURL(f);v.src=u;
+  try{
+    await waitEv(v,"loadeddata",6000);dur=v.duration||0;w=v.videoWidth;h=v.videoHeight;
+    v.currentTime=Math.min(.5,dur/2||0);await waitEv(v,"seeked",4000).catch(()=>{});
+    thumb=(await toJpeg(v,360,.72)).b;
+  }catch(e){}
+  URL.revokeObjectURL(u);
+  return{meta:{id:uid(),type:"video",ext,mime,w,h,dur:Math.round(dur),size:f.size,created:Date.now()},full:new Blob([f],{type:mime}),thumb};
+}
+async function addFiles(list){
+  const files=[...list];if(!files.length)return;
+  const hint=$("mediaHint"),old=hint.textContent;
+  let n=0;
+  for(const f of files){
+    n++;hint.textContent=`Verarbeite ${n} von ${files.length} …`;
+    try{
+      const isV=(f.type||"").startsWith("video/")||/\.(mov|mp4|m4v|webm|3gp)$/i.test(f.name||"");
+      const r=isV?await processVideo(f):await processImage(f);
+      memBlobs.set(r.meta.id,r.full);if(r.thumb)memBlobs.set(r.meta.id+"_t",r.thumb);
+      try{await idb.put("blobs",r.meta.id,r.full);if(r.thumb)await idb.put("blobs",r.meta.id+"_t",r.thumb);
+        await idb.put("queue",r.meta.id,{itemId:draftId,mediaId:r.meta.id});}catch(e){toast("Lokaler Speicher voll – bitte Seite neu laden");}
+      pendingIds.add(r.meta.id);newDraftIds.add(r.meta.id);
+      draftMedia.push(r.meta);renderMedia();
+    }catch(e){toast(e.message||"Datei konnte nicht gelesen werden");}
+  }
+  hint.textContent=old;
+  if(navigator.vibrate)navigator.vibrate(15);
+}
+async function discardLocal(mid){
+  for(const k of [mid,mid+"_t"]){memBlobs.delete(k);idb.del("blobs",k);if(urls.has(k)){URL.revokeObjectURL(urls.get(k));urls.delete(k);}}
+  idb.del("queue",mid);pendingIds.delete(mid);
+}
+async function removeMedia(itemId,m){
+  await discardLocal(m.id);
+  if(m.remote){for(const t of [false,true])await idb.put("dels",mPath(itemId,m,t),1).catch(()=>{});}
+}
+
+/* Upload-Warteschlange */
+const xhrUpload=(path,blob,onp)=>PB.upload(path,blob,onp);
+function paintProgress(mid){const el=document.querySelector(`.mtile[data-mid="${mid}"] .up i`);if(el)el.style.width=Math.round((progress.get(mid)||0)*100)+"%";}
+let qRunning=false;
+async function processQueue(){
+  if(qRunning||!sbOk()||!navigator.onLine)return;qRunning=true;
+  try{
+    const dels=(await idb.keys("dels")).map(String);
+    if(dels.length){await PB.remove(dels);for(const k of dels)await idb.del("dels",k);}
+    for(const e of await idb.all("queue")){
+      const it=items.find(i=>i.id===e.itemId),m=it&&(it.media||[]).find(x=>x.id===e.mediaId);
+      if(!m){if($("dlg").open&&draftMedia.some(x=>x.id===e.mediaId))continue;await discardLocal(e.mediaId);continue;}
+      const full=await localBlob(m.id),th=await localBlob(m.id+"_t");
+      if(!full){await discardLocal(m.id);continue;}
+      if(th)await xhrUpload(mPath(it.id,m,true),th);
+      await xhrUpload(mPath(it.id,m,false),full,p=>{progress.set(m.id,p);paintProgress(m.id);});
+      progress.delete(m.id);await idb.del("queue",m.id);pendingIds.delete(m.id);
+      if(m.type==="video"&&full.size>KEEP_LOCAL){memBlobs.delete(m.id);idb.del("blobs",m.id);}
+      // Objekte neu suchen: der Abgleich kann items inzwischen ersetzt haben
+      const it2=items.find(i=>i.id===e.itemId),m2=it2&&(it2.media||[]).find(x=>x.id===e.mediaId);
+      if(m2){m2.remote=true;it2.updated=Date.now();}
+      if(editing&&editing.id===e.itemId){const m3=(editing.media||[]).find(x=>x.id===e.mediaId);if(m3)m3.remote=true;}
+      const d=draftMedia.find(x=>x.id===m.id);if(d)d.remote=true;
+      save();
+      const tile=document.querySelector(`.mtile[data-mid="${m.id}"]`);if(tile){tile.querySelector(".pend")?.remove();tile.querySelector(".up")?.remove();}
+      renderMediaStat();
+    }
+  }catch(e){console.warn("Upload:",e);}
+  finally{qRunning=false;renderMediaStat();}
+}
+function renderMediaStat(){
+  const all=items.flatMap(i=>i.media||[]),size=all.reduce((a,m)=>a+(m.size||0),0);
+  const parts=[];
+  if(all.length)parts.push(`${all.length} Foto${all.length===1?"":"s"}/Videos · ${mb(size)} am Server`);
+  if(pendingIds.size)parts.push(`${pendingIds.size} Upload${pendingIds.size>1?"s":""} offen${sbOk()?"":" (nicht angemeldet)"}`);
+  const el=$("mediaStat");if(el)el.textContent=parts.join(" · ");
+}
+async function gcLocal(){
+  const ref=new Set(items.flatMap(i=>(i.media||[]).flatMap(m=>[m.id,m.id+"_t"])));
+  const q=new Set((await idb.keys("queue")).map(String));
+  for(const k of (await idb.keys("blobs")).map(String)){const base=k.replace(/_t$/,"");if(!ref.has(k)&&!q.has(base)&&!newDraftIds.has(base))idb.del("blobs",k);}
+}
+
+/* Kacheln im Formular */
+function renderMedia(){
+  $("mediaCount").textContent=draftMedia.length?String(draftMedia.length):"";
+  $("shareMedia").hidden=!draftMedia.some(m=>m.type==="image");
+  $("mgrid").innerHTML=draftMedia.map((m,i)=>`<button type="button" class="mtile${i===0?" cover":""}" data-mi="${i}" data-mid="${m.id}" aria-label="${m.type==="video"?"Video":"Foto"} ${i+1} ansehen">${m.type==="video"?`<span class="vid">${m.dur?fmtDur(m.dur):"Video"}</span>`:""}${pendingIds.has(m.id)?`<span class="pend" title="Noch nicht hochgeladen"></span><span class="up"><i style="width:${Math.round((progress.get(m.id)||0)*100)}%"></i></span>`:""}</button>`).join("");
+  draftMedia.forEach(m=>paintThumb(draftId,m,document.querySelector(`.mtile[data-mid="${m.id}"]`)));
+}
+$("mgrid").onclick=e=>{const t=e.target.closest(".mtile");if(t)openViewer(+t.dataset.mi);};
+["camIn","vidIn","galIn"].forEach(id=>$(id).onchange=e=>{addFiles(e.target.files);e.target.value="";});
+const dz=$("dropZone");
+dz.addEventListener("dragover",e=>{e.preventDefault();dz.classList.add("over");});
+dz.addEventListener("dragleave",()=>dz.classList.remove("over"));
+dz.addEventListener("drop",e=>{e.preventDefault();dz.classList.remove("over");addFiles(e.dataTransfer.files);});
+$("dlg").addEventListener("paste",e=>{const f=[...(e.clipboardData?.files||[])];if(f.length){e.preventDefault();addFiles(f);}});
+
+/* Vollbild-Ansicht */
+let vIdx=0;
+const track=$("vwTrack");
+function openViewer(i){
+  vIdx=i;track.innerHTML=draftMedia.map((m,j)=>`<div class="vw-slide" data-j="${j}"></div>`).join("");
+  $("vwDel").textContent="Löschen";$("vwDel").dataset.armed="";
+  if(!$("viewer").open)$("viewer").showModal();
+  requestAnimationFrame(()=>{track.scrollLeft=i*track.clientWidth;});
+  updVw();
+}
+async function loadSlide(j){
+  const m=draftMedia[j],el=track.children[j];if(!m||!el||el.dataset.loaded)return;el.dataset.loaded="1";
+  if(m.type==="image"){
+    const t=await localBlob(m.id+"_t");if(t&&!el.firstChild)el.innerHTML=`<img alt="" src="${objUrl(m.id+"_t",t)}">`;
+    const b=await getBlob(draftId,m,false);
+    el.innerHTML=b?`<img alt="Foto ${j+1}" src="${objUrl(m.id,b)}">`:(el.innerHTML||`<p>Noch nicht verfügbar – wird vom anderen Gerät hochgeladen.</p>`);
+  }else{
+    let src=null;const l=await localBlob(m.id);
+    if(l)src=objUrl(m.id,l);else if(m.remote&&sbOk())src=await signedUrl(mPath(draftId,m,false)).catch(()=>null);
+    el.innerHTML=src?`<video src="${src}" controls playsinline preload="metadata"></video>`:`<p>Video ist noch nicht verfügbar – wird hochgeladen.</p>`;
+  }
+}
+function updVw(){
+  $("vwCount").textContent=`${vIdx+1} / ${draftMedia.length}`;
+  $("vwCover").disabled=vIdx===0;$("vwCover").textContent=vIdx===0?"Ist Titelbild":"Als Titelbild";
+  [vIdx,vIdx+1,vIdx-1].forEach(loadSlide);
+  track.querySelectorAll("video").forEach((v,k)=>{if(v.closest(".vw-slide").dataset.j!=vIdx)v.pause();});
+  $("vwPrev").hidden=vIdx===0;$("vwNext").hidden=vIdx>=draftMedia.length-1;
+}
+let sT;track.addEventListener("scroll",()=>{clearTimeout(sT);sT=setTimeout(()=>{const i=Math.round(track.scrollLeft/track.clientWidth);if(i!==vIdx){vIdx=i;$("vwDel").textContent="Löschen";$("vwDel").dataset.armed="";updVw();}},60);});
+const goVw=d=>{const i=Math.max(0,Math.min(draftMedia.length-1,vIdx+d));track.scrollTo({left:i*track.clientWidth,behavior:"smooth"});};
+$("vwPrev").onclick=()=>goVw(-1);$("vwNext").onclick=()=>goVw(1);
+$("viewer").addEventListener("keydown",e=>{if(e.key==="ArrowLeft")goVw(-1);if(e.key==="ArrowRight")goVw(1);});
+$("vwClose").onclick=()=>$("viewer").close();
+$("viewer").addEventListener("close",()=>{track.querySelectorAll("video").forEach(v=>v.pause());track.innerHTML="";});
+$("vwCover").onclick=()=>{const [m]=draftMedia.splice(vIdx,1);draftMedia.unshift(m);renderMedia();openViewer(0);toast("Titelbild gesetzt");};
+$("vwDel").onclick=async()=>{
+  const b=$("vwDel");if(!b.dataset.armed){b.dataset.armed="1";b.textContent="Wirklich löschen?";return;}
+  const [m]=draftMedia.splice(vIdx,1);
+  if(newDraftIds.has(m.id)){newDraftIds.delete(m.id);await discardLocal(m.id);}
+  renderMedia();
+  if(!draftMedia.length)$("viewer").close();else openViewer(Math.min(vIdx,draftMedia.length-1));
+};
+
+/* Teilen / Speichern (z. B. direkt in die willhaben-App oder in die Fotos-App) */
+async function filesFor(list){
+  const out=[],base=slug(form.name.value);
+  for(const m of list){const b=await getBlob(draftId,m,false);if(b)out.push(new File([b],`${base}-${out.length+1}.${m.ext}`,{type:b.type||m.mime}));}
+  return out;
+}
+async function shareFlow(list,btn){
+  const key=list.map(m=>m.id).join();
+  let files=prepared&&prepared.key===key?prepared.files:null;prepared=null;
+  const label=btn.textContent;
+  if(!files){btn.textContent="Wird vorbereitet …";files=await filesFor(list);btn.textContent=label;}
+  if(!files.length){toast("Noch nicht verfügbar");return;}
+  if(navigator.canShare&&navigator.canShare({files})){
+    try{await navigator.share({files});}
+    catch(e){if(e.name==="NotAllowedError"){prepared={key,files};toast("Bereit – bitte nochmal tippen");}}
+  }else{files.forEach((f,i)=>setTimeout(()=>download(f.name,f,f.type),i*350));toast(files.length>1?`${files.length} Dateien werden heruntergeladen`:"Wird heruntergeladen");}
+}
+$("shareMedia").onclick=e=>shareFlow(draftMedia.filter(m=>m.type==="image"),e.currentTarget);
+$("vwShare").onclick=e=>shareFlow([draftMedia[vIdx]],e.currentTarget);
+
+/* Formular-Lebenszyklus */
+function initDraftMedia(it){
+  draftId=it&&it.id?it.id:uid();
+  draftMedia=JSON.parse(JSON.stringify((it&&it.media)||[]));
+  newDraftIds=new Set();savedFlag=false;prepared=null;
+  draftPhoto=(it&&it.photo)||null;
+  if(draftPhoto&&!draftMedia.length){ // altes Einzelfoto übernehmen
+    fetch(draftPhoto).then(r=>r.blob()).then(b=>addFiles([new File([b],"foto.jpg",{type:"image/jpeg"})])).then(()=>{draftPhoto=null;}).catch(()=>{});
+  }
+  renderMedia();
+}
+$("dlg").addEventListener("close",()=>{
+  if(!savedFlag)newDraftIds.forEach(id=>discardLocal(id));
+  newDraftIds=new Set();
+});
+window.addEventListener("sb-ready",()=>{processQueue();render();});
+window.addEventListener("online",processQueue);
+setInterval(processQueue,20000);
+setTimeout(gcLocal,15000);
+/* Reparatur: Fotos/Videos, die am Server fehlen, aus der lokalen Kopie neu hochladen */
+let repairDone=false;
+async function repairMedia(){
+  if(repairDone||!sbOk()||!navigator.onLine)return;repairDone=true;
+  let fixed=0,lost=0;
+  try{
+    for(const it of items){
+      const ms=(it.media||[]).filter(m=>m.remote);if(!ms.length)continue;
+      const have=new Set((await PB.list(it.id+"/")).map(o=>o.name));
+      for(const m of ms){
+        const fn=`${m.id}.${m.ext}`;
+        if(have.has(fn))continue;
+        let full=await localBlob(m.id);const th=await localBlob(m.id+"_t");
+        if(!full&&th&&m.type==="image"){full=th;memBlobs.set(m.id,th);await idb.put("blobs",m.id,th).catch(()=>{});}
+        if(full){await idb.put("queue",m.id,{itemId:it.id,mediaId:m.id}).catch(()=>{});pendingIds.add(m.id);fixed++;}
+        else if(th){try{await xhrUpload(mPath(it.id,m,true),th);}catch(e){}lost++;}
+        else lost++;
+      }
+    }
+  }catch(e){console.warn("Reparatur:",e);repairDone=false;}
+  if(fixed){toast(fixed===1?"1 Foto/Video wird wieder hochgeladen":`${fixed} Fotos/Videos werden wieder hochgeladen`);renderMediaStat();processQueue();}
+  if(lost)console.warn("Ohne lokale Kopie:",lost);
+}
+window.addEventListener("sb-ready",()=>setTimeout(repairMedia,4000));
+window.addEventListener("sb-restored",()=>setTimeout(()=>{repairDone=false;repairMedia();},1500));
+if(sbOk())setTimeout(repairMedia,6000);
+
+
+/* Liste */
+$("addBtn").onclick=()=>openEditor(null);
+$("bAdd").onclick=()=>openEditor(null);
+["quickCam","quickGal"].forEach(id=>$(id).onchange=e=>{const f=[...e.target.files];e.target.value="";if(!f.length)return;openEditor(null);addFiles(f);});
+$("tabs").onclick=e=>{const b=e.target.closest("button");if(b){tab=b.dataset.k;renderTabs();renderList();}};
+$("list").onclick=e=>{const r=e.target.closest(".row");if(r)openEditor(r.dataset.id);};
+$("list").onkeydown=e=>{if(e.key==="Enter"){const r=e.target.closest(".row");if(r)openEditor(r.dataset.id);}};
+$("due").onclick=e=>{const id=e.target.dataset.open;if(id)openEditor(id);};
+["q","roomFilter","sort"].forEach(id=>$(id).addEventListener("input",renderList));
+
+/* Sichern */
+function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
+$("exportBtn").onclick=()=>download(`entruempeln-sicherung-${today()}.json`,JSON.stringify(items),"application/json");
+$("csvBtn").onclick=()=>{
+  const cols=[["name","Name"],["category","Kategorie"],["room","Raum"],["condition","Zustand"],["status","Status"],["minPrice","Schmerzgrenze"],["askPrice","Anzeigenpreis"],["soldPrice","Verkauft um"],["soldDate","Verkauft am"],["notes","Beschreibung"]];
+  const lab=Object.fromEntries(STATUSES),q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
+  const out=[[...cols.map(c=>c[1]),"Vergleiche","Median"].join(";"),
+    ...items.map(i=>[...cols.map(([k])=>q(k==="status"?lab[i.status]:i[k])),(i.comps||[]).length,median(compPrices(i))??""].join(";"))];
+  download("entruempeln.csv","\ufeff"+out.join("\n"),"text/csv");
+};
+$("importFile").onchange=e=>{
+  const f=e.target.files[0];if(!f)return;
+  f.text().then(t=>{
+    const data=JSON.parse(t);if(!Array.isArray(data))throw 0;
+    const map=new Map(items.map(i=>[i.id,i]));let n=0;
+    data.forEach(i=>{if(i&&i.id&&i.name){const cur=map.get(i.id);if(!cur||(i.updated||0)>(cur.updated||0)){map.set(i.id,i);n++;}}});
+    items=[...map.values()];save();render();toast(`${n} Einträge eingespielt`);
+  }).catch(()=>toast("Das ist keine Sicherung von dieser Seite"));
+  e.target.value="";
+};
+
+/* Abgleich der Einträge: pro Ding ein Datensatz. Wer zuletzt geändert hat, gewinnt.
+   Gelöschte Dinge bleiben als Markierung (deleted) stehen, damit alle Geräte es erfahren. */
+const SK=ONLINE?"stuff-sync-v1":"pb-sync-v1";
+let sst;try{sst=JSON.parse(localStorage.getItem(SK)||"null");}catch(e){}
+if(!sst||typeof sst!=="object")sst={last:"",pushed:{},ids:{},dels:{}};
+const saveSst=()=>{try{localStorage.setItem(SK,JSON.stringify(sst));}catch(e){}};
+const hsh=s=>{let x=0;for(let i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))|0;return x.toString(36)+":"+s.length;};
+const okKey=k=>/^[a-z0-9]{1,64}$/.test(k||"");
+function noteDeletes(){
+  const have=new Set(items.map(i=>i.id));
+  for(const k in sst.pushed)if(sst.pushed[k]!=="del"&&!have.has(k)&&!sst.dels[k])sst.dels[k]=Date.now();
+}
+async function pull(){
+  let changed=false,page=1;
+  let newest=sst.last;
+  for(;;){
+    const j=await PB.changes(sst.last,page);
+    for(const r of j.items){
+      if(r.id)sst.ids[r.key]=r.id;if(r.changed>newest)newest=r.changed;
+      const i=items.findIndex(x=>x.id===r.key),loc=i>=0?items[i]:null,ru=r.cupdated||0;
+      if(r.deleted){
+        if(loc&&(loc.updated||0)<=ru){items.splice(i,1);changed=true;}
+        if(!loc||(loc.updated||0)<=ru)sst.pushed[r.key]="del";
+        if(sst.dels[r.key])delete sst.dels[r.key];
+      }else if(sst.dels[r.key]&&sst.dels[r.key]>=ru){
+        // hier gelöscht, nachdem es dort zuletzt geändert wurde: Löschung gewinnt
+      }else if(!loc||(loc.updated||0)<ru){
+        const d=r.data;if(!d||!d.id)continue;
+        if(loc)items[i]=d;else items.push(d);
+        delete sst.dels[r.key];sst.pushed[r.key]=hsh(JSON.stringify(d));changed=true;
+      }
+    }
+    if(!j.more)break;page++;
+  }
+  sst.last=newest;
+  return changed;
+}
+async function push(){
+  let n=0;
+  for(const it of items){
+    if(!okKey(it.id)){console.warn("Eintrag mit ungewöhnlicher ID wird nicht abgeglichen:",it.id);continue;}
+    const s=JSON.stringify(it),h=hsh(s);if(sst.pushed[it.id]===h)continue;
+    await PB.upsert(it.id,{key:it.id,data:it,cupdated:it.updated||Date.now(),deleted:false},sst.ids);
+    sst.pushed[it.id]=h;n++;saveSst();
+  }
+  for(const k of Object.keys(sst.dels)){
+    if(!okKey(k)){delete sst.dels[k];continue;}
+    await PB.upsert(k,{key:k,data:null,cupdated:sst.dels[k],deleted:true},sst.ids);
+    sst.pushed[k]="del";delete sst.dels[k];n++;saveSst();
+  }
+  return n;
+}
+let syncing=false,syncAgain=false,syncT=null,firstSync=true;
+function syncStatus(t){const el=$("syncStatus");if(el)el.textContent=t;}
+async function syncNow(){
+  if(!PB.ok()||!navigator.onLine){syncStatus(PB.ok()?"Offline – Änderungen bleiben am Gerät":"");return;}
+  if(syncing){syncAgain=true;return;}
+  syncing=true;
+  try{
+    noteDeletes();
+    const changed=await pull();
+    await push();
+    saveSst();
+    if(changed){save(true);render();}
+    syncStatus("Abgeglichen "+new Date().toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit"}));
+    if(firstSync){firstSync=false;window.dispatchEvent(new Event("sb-ready"));}
+  }catch(e){console.warn("Abgleich:",e);syncStatus("Abgleich fehlgeschlagen – neuer Versuch gleich");}
+  finally{syncing=false;if(syncAgain){syncAgain=false;syncSoon();}}
+}
+function syncSoon(){clearTimeout(syncT);syncT=setTimeout(syncNow,1200);}
+window.addEventListener("online",syncNow);
+document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncNow();});
+setInterval(()=>{if(!document.hidden)syncNow();},15000);
+setInterval(PB.refresh,3600e3);
+
+/* Anmeldemaske */
+if(ONLINE){$("loginLabel").textContent="Benutzername";$("loginEmail").inputMode="text";}
+function showLogin(msg){
+  document.querySelectorAll("dialog[open]").forEach(d=>d.close());
+  $("loginMsg").textContent=msg||"";
+  $("login").hidden=false;document.body.classList.add("signedout");window.scrollTo(0,0);
+  // Am Handy kein automatischer Fokus: iOS öffnet dann keine Tastatur und schluckt den nächsten Tipp
+  if(matchMedia("(hover:hover) and (pointer:fine)").matches)setTimeout(()=>$("loginEmail").focus(),50);
+}
+function hideLogin(){
+  if(document.activeElement)document.activeElement.blur();
+  $("login").hidden=true;document.body.classList.remove("signedout");window.scrollTo(0,0);
+  const w=$("who");if(w)w.textContent=PB.email()||"";
+}
+$("loginForm").addEventListener("submit",async e=>{
+  e.preventDefault();const b=$("loginBtn");b.disabled=true;$("loginMsg").textContent="Anmelden …";
+  try{await PB.login($("loginEmail").value.trim(),$("loginPw").value);$("loginPw").value="";hideLogin();firstSync=true;await syncNow();}
+  catch(err){$("loginMsg").textContent=err.status===400?(ONLINE?"Benutzername":"E-Mail")+" oder Passwort stimmt nicht.":err.status===429?"Zu viele Versuche. Bitte eine Minute warten.":ONLINE?"Server nicht erreichbar. Bitte gleich nochmal versuchen.":"Server nicht erreichbar. Läuft PocketBase?";}
+  finally{b.disabled=false;}
+});
+window.addEventListener("pb-logout",()=>showLogin("Bitte neu anmelden."));
+document.querySelectorAll("[data-logout]").forEach(b=>b.addEventListener("click",async()=>{
+  if(PB.ok()&&navigator.onLine){try{await syncNow();}catch(e){}}
+  if(Object.keys(sst.dels).length||items.some(i=>okKey(i.id)&&sst.pushed[i.id]!==hsh(JSON.stringify(i)))){
+    if(!confirm("Es gibt noch nicht abgeglichene Änderungen. Trotzdem abmelden? Sie gehen dann verloren."))return;
+  }
+  PB.logout();
+  // Daten dieses Geräts entfernen, damit nach dem Abmelden nichts mehr lesbar ist
+  localStorage.removeItem(KEY);localStorage.removeItem(SK);
+  try{indexedDB.deleteDatabase(MEDIADB);}catch(e){}
+  location.reload();
+}));
+load();render();
+
+if(PB.ok()){hideLogin();syncNow();PB.refresh();}
+else showLogin(items.length?"Deine Anmeldung ist abgelaufen. Bitte neu anmelden.":"");
+</script>
+</body>
+</html>
