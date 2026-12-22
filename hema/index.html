@@ -99,7 +99,7 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible{outline:2px solid var
 .timer b{font-family:var(--display);font-weight:400;font-size:2rem;font-variant-numeric:tabular-nums;flex:1}
 .timer .btn{background:#0B0A09;color:var(--ink);border-color:#0B0A09}
 .timer.over{background:var(--lime);box-shadow:5px 5px 0 #0B0A09}
-.toast{position:fixed;left:50%;top:14px;transform:translate(-50%,-160%);background:var(--gold);color:#0B0A09;font-weight:800;padding:12px 18px;border-radius:12px;border:2px solid #0B0A09;box-shadow:4px 4px 0 #0B0A09;transition:transform .25s;z-index:60;max-width:92vw;text-align:center}
+.toast{position:fixed;left:50%;top:calc(14px + env(safe-area-inset-top));transform:translate(-50%,-300%);background:var(--gold);color:#0B0A09;font-weight:800;padding:12px 18px;border-radius:12px;border:2px solid #0B0A09;box-shadow:4px 4px 0 #0B0A09;transition:transform .25s;z-index:60;max-width:92vw;text-align:center}
 .toast.show{transform:translate(-50%,0)}
 /* Login is a normal page, not an overlay: iOS moves fixed layers when the keyboard opens, which showed the app behind it and stole the focus */
 .login{display:grid;justify-items:center;align-items:center;min-height:100vh;min-height:100svh;box-sizing:border-box;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
@@ -264,6 +264,32 @@ body:has(#timer:not([hidden])) main{padding-bottom:calc(170px + env(safe-area-in
 @media (max-width:699px){.hero .row{max-width:60%;flex-wrap:wrap;gap:8px}.hero .row .btn{flex:1 1 auto}.hbub{top:auto;bottom:calc(min(44vw,230px) * .9);max-width:42%}}
 @media (min-width:700px){.hero{min-height:230px}.hemabtn{width:220px;right:6px}.hbub{max-width:260px;right:200px;top:14px}}
 @media (prefers-reduced-motion:reduce){main>section:not([hidden]),.seg~*,.tabs button[aria-current=page] svg{animation:none}.hbub{transition:opacity .2s}}
+
+/* ===== v6: drop sets, supersets, planning ===== */
+.set.sub{margin-top:-2px}
+.set.sub input{min-height:38px;font-size:1.1rem;padding:4px}
+.set.sub .n{color:var(--gold)}
+.set .x{width:48px;height:38px;border:0;background:none;color:var(--muted);cursor:pointer}
+.toast{width:max-content}
+/* undo sits at the bottom, away from Finish and Save */
+.toast.act{top:auto;bottom:calc(84px + env(safe-area-inset-bottom));width:min(560px,calc(100% - 28px));transform:translate(-50%,300%);display:flex;align-items:center;justify-content:space-between;gap:12px;padding:6px 6px 6px 14px}
+.toast.act.show{transform:translate(-50%,0)}
+.toast.act .btn{background:#0B0A09;color:var(--gold);border-color:#0B0A09;flex:none}
+.ssg{border-left:4px solid var(--gold);border-radius:6px;padding-left:8px;margin:0 0 12px}
+.ssg .ex:last-child{margin-bottom:0}
+.ssl{margin:0 0 6px;font-size:.72rem;font-weight:700;color:var(--gold);text-transform:uppercase;letter-spacing:.06em}
+.exmenu{display:flex;flex-wrap:wrap;gap:6px;align-items:center;background:var(--surface2);border-radius:12px;padding:8px;margin:6px 0;animation:viewIn .18s ease-out}
+.exmenu .hold{display:flex;flex-direction:row;align-items:center;gap:8px;flex:1 1 100%}
+.exmenu .hold input{width:76px;min-height:40px;text-align:center;background:var(--surface)}
+.holdp{color:var(--gold)}
+.wkname{font-family:var(--display);font-weight:400;font-size:1.4rem;letter-spacing:.03em;text-transform:uppercase;background:none;border:0;border-bottom:1px dashed var(--rule);border-radius:0;padding:0;min-height:32px}
+.grid3{display:grid;grid-template-columns:1.3fr 1fr .9fr;gap:8px}
+.grid3 input{padding:8px 6px;min-width:0}
+.lnk{display:block;border:0;background:none;color:var(--muted);font-size:.72rem;font-weight:700;padding:8px 0 2px;cursor:pointer;text-align:left}
+.lnk[aria-pressed=true]{color:var(--gold)}
+.tpli.linked{border-color:var(--gold)}
+.filebtn{color:var(--ink);text-transform:uppercase;display:inline-flex;align-items:center;position:relative;overflow:hidden}
+.filebtn input{position:absolute;inset:0;opacity:0;cursor:pointer}
 </style>
 </head>
 <body>
@@ -510,7 +536,7 @@ function stickerData(){
   const fin=finished(),s=settings(),pt=num(s.p);
   let sets=0,prs=0,maxVol=0,legs=false,owl=false,bird=false;
   for(const w of fin){let vol=0;const h=new Date(w.start).getHours();if(h>=21)owl=true;if(h<7)bird=true;
-    for(const e of w.exercises||[]){if(["xbsq","xfsq","xlp","xbss"].includes(e.ex))legs=true;for(const x of e.sets||[]){if(!x.done)continue;sets++;if(x.pr)prs++;vol+=(x.w||0)*(x.r||0);}}
+    for(const e of w.exercises||[]){if(["xbsq","xfsq","xlp","xbss"].includes(e.ex))legs=true;for(const x of e.sets||[]){if(!x.done)continue;sets++;if(x.pr)prs++;}vol+=volOf(e.sets).kg;}
     maxVol=Math.max(maxVol,vol);}
   const protein=pt?all("day").filter(d=>num(d.p)>=pt).length:0;
   return {fin,sets,prs,maxVol,legs,owl,bird,protein,streak:streakWeeks(),chaos:!!(db.meta&&db.meta.chaos)};
@@ -522,7 +548,13 @@ function newStickers(){
   return STICKERS.filter(x=>fresh.includes(x[0]));
 }
 const stickerHTML=(x,locked)=>`<div class="sticker ${locked?"locked":""}" title="${esc(x[3])}"><span>${locked?"🔒":x[1]}</span><b>${esc(x[2])}</b><small>${esc(x[3])}</small></div>`;
-function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(()=>t.classList.remove("show"),2600);}
+let undoFn=null;
+function toast(m,undo){
+  const t=$("toast");t.textContent=m;undoFn=undo||null;
+  if(undo){const b=document.createElement("button");b.className="btn small";b.dataset.act="undo";b.textContent="Undo";t.append(b);}
+  t.classList.toggle("act",!!undo);t.classList.add("show");clearTimeout(t._h);t._h=setTimeout(hideToast,undo?7000:2600);
+}
+function hideToast(){$("toast").classList.remove("show","act");undoFn=null;}
 
 /* ========== exercises & templates ========== */
 const GROUPS=["Legs","Glutes","Back","Chest","Shoulders","Arms","Core","Full body"];
@@ -563,10 +595,41 @@ const DEFAULT_TPL=[
 /* ========== local store ========== */
 const KEY="hema-v1";
 let db={};
-try{db=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}catch(e){db={};}
-function persist(){try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){toast("Storage full – export a backup");}}
-function put(rec){rec.updated=Date.now();db[rec.id]=rec;persist();syncSoon();}
-function remove(id){delete db[id];persist();syncSoon();}
+try{db=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}
+catch(e){try{localStorage.setItem(KEY+"-broken",localStorage.getItem(KEY));}catch(_){}db={};} // keep the raw text; the server copy is loaded again
+let rev=0; // goes up with every change; caches below depend on it
+function persist(){rev++;try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){toast("Phone storage is full – download a backup in More");}}
+// never older than the version it replaces, even if a device clock is wrong
+function put(rec){const old=db[rec.id];rec.updated=Math.max(Date.now(),(rec.updated||0)+1,((old&&old.updated)||0)+1);db[rec.id]=rec;if(undoFn)hideToast();persist();syncSoon();} // an undo is only offered until the next change
+
+/* deleted things go to the trash (here and on the server) and can be restored in More */
+const TK="hema-trash-v1";
+let trash={};try{trash=JSON.parse(localStorage.getItem(TK)||"{}")||{};}catch(e){}
+function saveTrash(){
+  const ids=Object.keys(trash).sort((a,b)=>trash[b].at-trash[a].at);for(const k of ids.slice(60))delete trash[k];
+  try{localStorage.setItem(TK,JSON.stringify(trash));}catch(e){}
+}
+function remove(id){
+  const rec=db[id];if(!rec)return;
+  const at=Math.max(Date.now(),(rec.updated||0)+1);
+  trash[id]={rec,at};saveTrash();sst.dels[id]=at;saveSst();
+  delete db[id];persist();syncSoon();
+}
+function restore(id){
+  const t=trash[id];if(!t)return;
+  delete trash[id];saveTrash();delete sst.dels[id];saveSst();
+  t.rec.updated=Math.max(t.rec.updated||0,t.at);put(t.rec);
+}
+// change a record and offer to take it back
+function undoable(rec,msg,change){
+  const old=JSON.stringify(rec);change();put(rec);render();
+  toast(msg,()=>{const o=JSON.parse(old);o.updated=rec.updated;put(o);render();});
+}
+function removeUndo(id,msg){remove(id);toast(msg,()=>{restore(id);render();});}
+/* text fields save while typing, not only when the keyboard closes */
+let lazyRec=null,lazyT=null;
+function lazyPut(rec){if(lazyRec&&lazyRec!==rec)flushLazy();lazyRec=rec;clearTimeout(lazyT);lazyT=setTimeout(flushLazy,600);}
+function flushLazy(){clearTimeout(lazyT);const r=lazyRec;lazyRec=null;if(r&&db[r.id]===r)put(r);}
 const all=kind=>Object.values(db).filter(r=>r&&r.kind===kind);
 const settings=()=>Object.assign({rest:120,restIso:75,kcal:"",p:"",c:"",f:"",goalWeight:""},db.settings||{});
 const exercises=()=>[...DEFAULT_EX,...all("exercise")];
@@ -575,28 +638,58 @@ const tplItems=t=>t?(t.items||(t.ex||[]).map(ex=>({ex,sets:3}))):[];
 const isBuiltinId=id=>DEFAULT_TPL.some(t=>t.id===id);
 const templates=()=>[...DEFAULT_TPL.filter(t=>!db["hide"+t.id]).map(t=>db[t.id]?{...db[t.id],builtin:true,edited:true}:t),
   ...all("template").filter(t=>!isBuiltinId(t.id)).sort((a,b)=>a.name.localeCompare(b.name))];
-const finished=()=>all("workout").filter(w=>w.end).sort((a,b)=>b.start-a.start);
-const active=()=>all("workout").find(w=>!w.end);
+let finC=null,histC=null,finRev=-1;
+const finished=()=>{if(finRev!==rev){finC=all("workout").filter(w=>w.end).sort((a,b)=>b.start-a.start);histC=null;finRev=rev;}return finC;};
+const active=()=>all("workout").filter(w=>!w.end).sort((a,b)=>(b.start||b.created||0)-(a.start||a.created||0))[0];
+/* the logger works on the open workout, or on a finished one while it is being edited */
+let editId=null,editSnap=null;
+const cur=()=>(editId&&db[editId])||active();
+const before=w=>w.end?w.start:0; // editing an old workout compares with what came before it
 
 /* history per exercise (finished workouts only, newest first) */
-function historyOf(exId,exceptId){
+function historyOf(exId,exceptId,until){
+  const fin=finished();
+  if(!histC){histC=new Map();
+    for(const w of fin){const seen=new Set();for(const e of w.exercises||[]){if(seen.has(e.ex))continue;seen.add(e.ex);
+      const sets=(e.sets||[]).filter(s=>s.done&&s.r>0);if(!sets.length)continue;
+      if(!histC.has(e.ex))histC.set(e.ex,[]);histC.get(e.ex).push({w,e,sets});}}}
+  const h=histC.get(exId)||[];
+  return exceptId||until?h.filter(x=>x.w.id!==exceptId&&(!until||x.w.start<until)):h;
+}
+/* one set can have extra steps without rest (drop set / pyramid): s.d=[{w,r},…] */
+const parts=s=>s.d&&s.d.length?[s,...s.d]:[s];
+const topW=s=>Math.max(0,...parts(s).map(p=>p.w||0));
+const bestPart=s=>parts(s).reduce((b,p)=>e1rm(p.w||0,p.r)>e1rm(b.w||0,b.r)?p:b);
+const setTxt=s=>parts(s).map(p=>`${p.w?fmtKg(p.w):"BW"}×${p.r??"–"}`).join("→");
+const setList=e=>(e.sets||[]).filter(s=>s.done).map(s=>setTxt(s)+(s.pr?" 🏆":"")).join(" · ");
+/* supersets: x.link=true ties an exercise (or plan item) to the next one */
+function groupsOf(list){const g=[];let run=[];list.forEach((x,i)=>{run.push(i);if(!x.link||i===list.length-1){g.push(run);run=[];}});return g;}
+function moveItem(list,i,dir){
+  const g=groupsOf(list),k=g.findIndex(r=>r.includes(i)),j=i+dir;
+  if(g[k].includes(j)){[list[i],list[j]]=[list[j],list[i]];const l=list[i].link;list[i].link=list[j].link;list[j].link=l;return;}
+  if(!g[k+dir])return;
+  [g[k],g[k+dir]]=[g[k+dir],g[k]];
+  const out=g.flatMap(r=>r.map((q,n)=>{list[q].link=n<r.length-1;return list[q];}));list.splice(0,list.length,...out);
+}
+function dropItem(list,i){if(i>0&&list[i-1].link)list[i-1].link=!!list[i].link;list.splice(i,1);}
+// 75·50·25·75·50·25 logged as single sets -> two drop sets
+function groupDrops(sets){
   const out=[];
-  for(const w of finished()){if(w.id===exceptId)continue;
-    const e=(w.exercises||[]).find(x=>x.ex===exId);
-    if(e){const sets=(e.sets||[]).filter(s=>s.done&&s.r>0);if(sets.length)out.push({w,sets});}}
+  for(const s of sets){const p=out[out.length-1],l=p&&parts(p)[parts(p).length-1];
+    if(p&&s.done===p.done&&!s.d&&s.w>0&&l.w>s.w)(p.d=p.d||[]).push({w:s.w,r:s.r});else out.push({...s,...(s.d?{d:s.d.map(x=>({...x}))}:{})});}
   return out;
 }
-const volOf=sets=>{let kg=0,reps=0;for(const x of sets||[]){if(!x.done||!(x.r>0))continue;kg+=(x.w||0)*x.r;reps+=x.r;}return {kg,reps};};
+const volOf=sets=>{let kg=0,reps=0;for(const x of sets||[]){if(!x.done)continue;for(const p of parts(x))if(p.r>0){kg+=(p.w||0)*p.r;reps+=p.r;}}return {kg,reps};};
 const fmtVol=(v,kg)=>kg?`${Math.round(v).toLocaleString("en-GB")} kg`:`${Math.round(v)} reps`;
-const lastNote=(exId,exceptId)=>{for(const w of finished()){if(w.id===exceptId)continue;const e=(w.exercises||[]).find(x=>x.ex===exId&&x.note);if(e)return {note:e.note,date:w.date};}return null;};
-const bestE1=sets=>Math.max(0,...sets.map(s=>e1rm(s.w||0,s.r)));
+const lastNote=(exId,exceptId,until)=>{for(const w of finished()){if(w.id===exceptId||(until&&w.start>=until))continue;const e=(w.exercises||[]).find(x=>x.ex===exId&&x.note);if(e)return {note:e.note,date:w.date};}return null;};
+const bestE1=sets=>Math.max(0,...sets.flatMap(s=>parts(s).map(p=>e1rm(p.w||0,p.r))));
 function goalFor(ex,last){
   if(!last)return "First time: pick a weight you can do for "+ex.max+" clean reps.";
   const sets=last.sets,w=Math.max(...sets.map(s=>s.w||0));
   const top=sets.filter(s=>(s.w||0)===w);
   if(top.every(s=>s.r>=ex.max)&&ex.inc>0)return `All sets hit ${ex.max} → go up: ${fmtKg(w+ex.inc)} kg × ${ex.min}+`;
   const low=Math.min(...top.map(s=>s.r));
-  return `Beat it: ${fmtKg(w)} kg × ${low+1} on at least one set`;
+  return w?`Beat it: ${fmtKg(w)} kg × ${low+1} on at least one set`:`Beat it: ${low+1} reps on at least one set`;
 }
 
 /* ========== views ========== */
@@ -631,7 +724,7 @@ function renderToday(){setTimeout(()=>{if(view==="today"){flexMascots();if(!hema
   $("v-today").innerHTML=`
   <div class="hero">
     <button class="hemabtn" data-act="hema" aria-label="Mr. Hema – tap for a pep talk">${MASCOT()}</button><div class="hbub" id="hemaBub" role="status"></div>
-    ${a?`<div class="kicker">Workout in progress</div><div class="big">${esc(a.name)}</div><div class="row"><button class="btn primary" data-act="go-train">Continue</button></div>`
+    ${a?`<div class="kicker">${a.start?"Workout in progress":"Planned · timer not started"}</div><div class="big">${esc(a.name)}</div><div class="row"><button class="btn primary" data-act="go-train">Continue</button></div>`
       :`<div class="kicker">${nt?"Next up · "+esc(nt.name):"Let's go"}</div><div class="big">Go harder than last time</div>
         <div class="row">${nt?`<button class="btn primary" data-act="start" data-tpl="${esc(nt.id)}">Start ${esc(nt.name)}</button>`:""}<button class="btn" data-act="go-train" style="background:#0B0A09;border-color:#0B0A09;color:#fff">Other</button></div>`}
   </div>
@@ -646,7 +739,7 @@ function renderToday(){setTimeout(()=>{if(view==="today"){flexMascots();if(!hema
     ${macroBars(d,s)}
   </div>
   <div class="card"><h3>Latest PRs</h3>
-    ${prs.length?`<div class="list" style="margin-top:8px">${prs.map(p=>`<div class="row between"><span>🏆 ${esc(exById(p.e.ex).name)}</span><span class="muted small">${fmtKg(p.s.w)} kg × ${p.s.r} · ${fmtDate(p.w.date)}</span></div>`).join("")}</div>`:`<p class="empty">No PRs yet. They show up here automatically.</p>`}
+    ${prs.length?`<div class="list" style="margin-top:8px">${prs.map(p=>`<div class="row between"><span>🏆 ${esc(exById(p.e.ex).name)}</span><span class="muted small">${fmtKg(bestPart(p.s).w)} kg × ${bestPart(p.s).r} · ${fmtDate(p.w.date)}</span></div>`).join("")}</div>`:`<p class="empty">No PRs yet. They show up here automatically.</p>`}
   </div>`;
 }
 function macroBars(d,s){
@@ -659,11 +752,12 @@ function macroBars(d,s){
 
 /* ----- train ----- */
 function renderTrain(){
-  const a=active();
+  const a=cur();
   if(!a&&tplDraft){renderTplEditor();return;}
   if(!a){
     const fin=finished().slice(0,5);
-    $("v-train").innerHTML=`<h2>Start a workout</h2>
+    $("v-train").innerHTML=`<h2>Pick a workout</h2>
+    <p class="muted small" style="margin:-4px 0 10px">Set it up in peace. The timer only runs once you tap Start.</p>
     <div class="list">${templates().map(t=>`<div class="tplrow"><button class="item" data-act="start" data-tpl="${esc(t.id)}"><span><b>${esc(t.name)}</b><br><small>${tplItems(t).map(i=>esc(exById(i.ex).name)).join(" · ")}</small></span><span class="go">▶</span></button><button class="btn small ghost edit" data-act="tpl-edit" data-id="${esc(t.id)}" aria-label="Edit ${esc(t.name)}">✎</button></div>`).join("")}
       <button class="item" data-act="start" data-tpl=""><span><b>Empty workout</b><br><small>Add exercises as you go</small></span><span class="go">▶</span></button>
       <button class="btn block" data-act="tpl-new">+ New plan</button>
@@ -673,33 +767,35 @@ function renderTrain(){
     ${fin.length?`<div class="list">${fin.map(workoutItem).join("")}</div>`:`<p class="empty">Nothing logged yet.</p>`}`;
     return;
   }
-  let cur=0,lastSum=0;
-  for(const e of a.exercises||[]){const l=historyOf(e.ex,a.id)[0];if(!l)continue;const lv=volOf(l.sets),cv=volOf(e.sets);const kg=lv.kg>0;lastSum+=kg?lv.kg:lv.reps*20;cur+=kg?cv.kg:cv.reps*20;}
-  const pct=lastSum?Math.round(cur/lastSum*100):0;
+  let now=0,lastSum=0;
+  for(const e of a.exercises||[]){const l=historyOf(e.ex,a.id,before(a))[0];if(!l)continue;const lv=volOf(l.sets),cv=volOf(e.sets);const kg=lv.kg>0;lastSum+=kg?lv.kg:lv.reps*20;now+=kg?cv.kg:cv.reps*20;}
+  const pct=lastSum?Math.round(now/lastSum*100):0,plan=!a.end&&!a.start,hm=t=>{const d=new Date(t);return pad(d.getHours())+":"+pad(d.getMinutes());};
   $("v-train").innerHTML=`
   <div class="whead">
-    <div class="row between" style="flex-wrap:nowrap"><div style="min-width:0"><h2 style="margin:0">${esc(a.name)}</h2><span class="muted small" id="elapsed">${fmtDur(Date.now()-a.start)}</span></div>
-      <button class="btn primary" data-act="finish">Finish</button></div>
-    ${lastSum?`<div class="ovl total ${pct>100?"win":""}"><div class="row between small"><span>Overload vs last time</span><b>${pct}%</b></div><div class="bar"><i style="width:${Math.min(100,pct)}%"></i></div></div>`:""}
+    <div class="row between" style="flex-wrap:nowrap"><div style="min-width:0;flex:1"><input class="wkname" data-wkname maxlength="40" aria-label="Workout name" value="${esc(a.name)}"><span class="muted small" ${a.end||plan?"":'id="elapsed"'}>${a.end?"Editing · "+fmtDate(a.date):plan?"Planning · timer is off":fmtDur(Date.now()-a.start)}</span></div>
+      ${a.end?`<button class="btn small ghost" data-act="edit-cancel">Cancel</button><button class="btn primary" data-act="edit-save">Save</button>`:plan?`<button class="btn primary" data-act="begin">▶ Start</button>`:`<button class="btn primary" data-act="finish">Finish</button>`}</div>
+    ${lastSum&&!plan?`<div class="ovl total ${pct>100?"win":""}"><div class="row between small"><span>Overload vs last time</span><b>${pct}%</b></div><div class="bar"><i style="width:${Math.min(100,pct)}%"></i></div></div>`:""}
   </div>
-  <div style="margin-top:10px">${(a.exercises||[]).map((e,i)=>exBlock(a,e,i)).join("")}</div>
+  ${a.end?`<div class="card" style="margin-top:12px"><div class="grid3"><label>Date<input type="date" data-wkt="date" value="${esc(a.date)}" max="${today()}"></label><label>Start<input type="time" data-wkt="time" value="${hm(a.start)}"></label><label>Minutes<input inputmode="numeric" data-wkt="min" value="${Math.round((a.end-a.start)/60000)}"></label></div></div>`:""}
+  <div style="margin-top:10px">${groupsOf(a.exercises||[]).map(g=>{const h=g.map(i=>exBlock(a,a.exercises[i],i)).join("");
+    return g.length>1?`<div class="ssg"><p class="ssl">🔗 Superset · ${g.length} exercises, rest after the last one</p>${h}</div>`:h;}).join("")||`<p class="empty">Empty bar. Add your first exercise.</p>`}</div>
   <button class="btn block" data-act="pick-open">+ Add exercise</button>
   <label style="margin-top:14px">Workout notes<textarea data-wknote rows="2" maxlength="1000" placeholder="How did it feel? Sleep, pump, pain, gym was packed…">${esc(a.note||"")}</textarea></label>
-  <div class="row" style="margin-top:18px"><button class="btn small ghost danger" data-act="discard">Discard workout</button></div>`;
+  ${a.end?`<div class="row" style="margin-top:28px"><button class="btn small ghost danger" data-act="wk-del" data-id="${esc(a.id)}">Delete this workout</button></div>`:`<div class="row" style="margin-top:18px">${plan?"":`<button class="btn small ghost" data-act="timer-reset">↺ Restart timer</button>`}<button class="btn small ghost danger" data-act="discard">Discard workout</button></div>`}`;
 }
 let tplDraft=null;
 function editTpl(id){
   const t=id?templates().find(x=>x.id===id):null;
   tplDraft=t?{id:t.id,name:t.name,items:JSON.parse(JSON.stringify(tplItems(t))),builtin:!!t.builtin,edited:!!t.edited}:{id:"t"+uid(),name:"My plan",items:[],builtin:false,isNew:true};
-  show("train");
+  tplDraft.orig=JSON.stringify([tplDraft.name,tplDraft.items]);show("train");
 }
 function renderTplEditor(){
   const d=tplDraft;
   $("v-train").innerHTML=`<div class="row between"><button class="btn small ghost" data-act="tpl-cancel">‹ Cancel</button><button class="btn primary" data-act="tpl-save">Save plan</button></div>
   <label style="margin-top:12px">Plan name<input id="tplName" maxlength="40" value="${esc(d.name)}"></label>
   <h2>Exercises</h2>
-  ${d.items.length?`<div class="list">${d.items.map((it,k)=>`<div class="tpli"><div class="mv"><button class="btn small ghost" data-act="tpl-up" data-k="${k}" ${k?"":"disabled"} aria-label="Move up">▲</button><button class="btn small ghost" data-act="tpl-down" data-k="${k}" ${k<d.items.length-1?"":"disabled"} aria-label="Move down">▼</button></div>
-    <div class="nm"><b>${esc(exById(it.ex).name)}</b><small>${esc(exById(it.ex).group)}</small></div>
+  ${d.items.length?`<div class="list">${d.items.map((it,k)=>`<div class="tpli ${it.link&&k<d.items.length-1?"linked":""}"><div class="mv"><button class="btn small ghost" data-act="tpl-up" data-k="${k}" ${k?"":"disabled"} aria-label="Move up">▲</button><button class="btn small ghost" data-act="tpl-down" data-k="${k}" ${k<d.items.length-1?"":"disabled"} aria-label="Move down">▼</button></div>
+    <div class="nm"><b>${esc(exById(it.ex).name)}</b><small>${esc(exById(it.ex).group)}${it.steps?` · ${it.steps+1}-step drop sets`:""}${it.hold?` · ${it.hold}s hold`:""}</small>${k<d.items.length-1?`<button class="lnk" data-act="tpl-link" data-k="${k}" aria-pressed="${!!it.link}">🔗 ${it.link?"superset with next":"superset?"}</button>`:""}</div>
     <div class="stp"><button class="btn small" data-act="tpl-sets" data-k="${k}" data-d="-1" aria-label="Fewer sets">−</button><span>${it.sets}<small>sets</small></span><button class="btn small" data-act="tpl-sets" data-k="${k}" data-d="1" aria-label="More sets">+</button></div>
     <button class="btn small ghost" data-act="tpl-rm" data-k="${k}" aria-label="Remove">✕</button></div>`).join("")}</div>`:`<p class="empty">No exercises yet. Queen M is not impressed.</p>`}
   <button class="btn block" style="margin-top:10px" data-act="pick-open" data-mode="tpl">+ Add exercise</button>
@@ -708,79 +804,115 @@ function renderTplEditor(){
     ${d.isNew?"":`<button class="btn small ghost danger" data-act="tpl-del" data-id="${esc(d.id)}">${d.builtin?"Hide plan":"Delete plan"}</button>`}
   </div>`;
 }
+let exOpen=null; // "workoutId:index" of the open ⋯ menu
 function exBlock(a,e,i){
-  const ex=exById(e.ex),hist=historyOf(e.ex,a.id),last=hist[0];
+  const ex=exById(e.ex),hist=historyOf(e.ex,a.id,before(a)),last=hist[0],sets=e.sets||[];
   const prevBest=Math.max(0,...hist.map(h=>bestE1(h.sets)));
-  const rows=(e.sets||[]).map((s,j)=>{
+  const inputs=(p,lp,j,k)=>`<input inputmode="decimal" enterkeyhint="next" autocomplete="off" aria-label="kg set ${j+1}${k?" step "+(k+1):""}" data-f="w" value="${esc(p.w??"")}" placeholder="${lp?(lp.w?fmtKg(lp.w):"BW"):(ex.bw?"+0":"kg")}">
+      <input inputmode="numeric" enterkeyhint="done" autocomplete="off" aria-label="reps set ${j+1}${k?" step "+(k+1):""}" data-f="r" value="${esc(p.r??"")}" placeholder="${lp?esc(lp.r):"reps"}">`;
+  const rows=sets.map((s,j)=>{
     const ls=last&&last.sets[j];let mark="";
     if(s.done&&ls){const beat=(s.w||0)>(ls.w||0)||((s.w||0)===(ls.w||0)&&s.r>ls.r);const same=(s.w||0)===(ls.w||0)&&s.r===ls.r;mark=beat?'<span class="up" title="Beat last time">▲</span>':same?'<span class="eq">=</span>':"";}
     if(s.pr)mark='<span class="stamp" title="Personal record">PR</span>';
-    return `<div class="set ${s.done?"done":""}" data-i="${i}" data-j="${j}">
-      <span class="n">${j+1}</span>
-      <input inputmode="decimal" enterkeyhint="next" aria-label="kg set ${j+1}" data-f="w" value="${s.w??""}" placeholder="${ls?fmtKg(ls.w):(ex.bw?"+0":"kg")}">
-      <input inputmode="numeric" enterkeyhint="done" aria-label="reps set ${j+1}" data-f="r" value="${s.r??""}" placeholder="${ls?ls.r:"reps"}">
+    return `<div class="set ${s.done?"done":""}" data-i="${i}" data-j="${j}" data-p="0">
+      <span class="n">${j+1}</span>${inputs(s,ls,j,0)}
       <button class="chk" data-act="done" aria-label="Set done">${s.done?"✓":""}</button>
-      <span class="mark">${mark}</span></div>`;}).join("");
-  const cv=volOf(e.sets),lv=last?volOf(last.sets):null,kg=lv?lv.kg>0:cv.kg>0;
+      <span class="mark">${mark}</span></div>${(s.d||[]).map((p,k)=>`<div class="set sub ${s.done?"done":""}" data-i="${i}" data-j="${j}" data-p="${k+1}">
+      <span class="n">↳</span>${inputs(p,ls&&ls.d&&ls.d[k],j,k+1)}
+      ${s.done?"<span></span>":`<button class="x" data-act="step-del" aria-label="Remove step">✕</button>`}<span></span></div>`).join("")}`;}).join("");
+  const cv=volOf(sets),lv=last?volOf(last.sets):null,kg=lv?lv.kg>0:cv.kg>0;
   const c=kg?cv.kg:cv.reps,l=lv?(kg?lv.kg:lv.reps):0,pct=l?Math.min(100,Math.round(c/l*100)):0,win=l&&c>l;
-  const tw=Math.max(0,...(e.sets||[]).filter(x=>x.done&&x.r>0).map(x=>x.w||0)),lw=last?Math.max(0,...last.sets.map(x=>x.w||0)):0;
+  const tw=Math.max(0,...sets.filter(x=>x.done&&x.r>0).map(topW)),lw=last?Math.max(0,...last.sets.map(topW)):0;
   const twRow=last&&(tw||lw)?`<div class="row between small topw"><span>${ex.bw?"Top extra weight":"Top weight"} <b>${fmtKg(tw)} kg</b> <span class="muted">/ last ${fmtKg(lw)} kg</span></span><span class="tag ${tw>lw?"up":""}">${tw>lw?`▲ +${fmtKg(tw-lw)} kg`:tw===lw&&tw?"= match it, add reps":tw?"":"go"}</span></div>`:"";
   const ovl=last?`<div class="ovl ${win||tw>lw?"win":""}">${twRow}
       <div class="row between small"><span>Volume <b>${fmtVol(c,kg)}</b> <span class="muted">/ last ${fmtVol(l,kg)}</span></span>
       <span class="tag">${win?`+${Math.round((c/l-1)*100)}% OVERLOAD`:`${fmtVol(Math.floor(l-c)+1,kg)} to beat`}</span></div>
       <div class="bar"><i style="width:${pct}%"></i></div></div>`
     :`<div class="ovl"><div class="row between small"><span>First session: you set the baseline today.</span><span class="tag">${fmtVol(c,kg)}</span></div></div>`;
-  const ln=lastNote(e.ex,a.id);
+  const ln=lastNote(e.ex,a.id,before(a)),n=a.exercises.length,open=exOpen===a.id+":"+i;
+  const b=(act,txt,on=true,x="")=>on?`<button class="btn small" data-act="${act}" data-i="${i}" ${x}>${txt}</button>`:"";
+  const menu=open?`<div class="exmenu">${b("ex-up","▲ Move up",i>0)}${b("ex-down","▼ Move down",i<n-1)}${b("ex-link",e.link?"🔗 Unlink superset":"🔗 Superset with next",i<n-1)}${b("ex-group","⤵ Group into drop sets",groupDrops(sets).length<sets.length)}
+      <label class="hold">Hold per rep (s)<input inputmode="numeric" data-hold="${i}" value="${esc(e.hold||"")}" placeholder="0"></label>${b("ex-del","✕ Remove exercise",true,'style="color:#FF8A8F"')}</div>`:"";
   return `<div class="ex">
-    <div class="row between" style="flex-wrap:nowrap"><h3>${esc(ex.name)} <span class="pill">${esc(ex.min)}–${esc(ex.max)}</span></h3><button class="btn small ghost" data-act="ex-del" data-i="${i}" aria-label="Remove exercise">✕</button></div>
-    <p class="last">${last?`Last · ${fmtDate(last.w.date)} · ${last.sets.map(s=>`${fmtKg(s.w)}×${s.r}`).join(" · ")}`:"No history yet"}${prevBest?` · e1RM ${fmtKg(prevBest)}`:""}</p>
+    <div class="row between" style="flex-wrap:nowrap"><h3>${esc(ex.name)} <span class="pill">${esc(ex.min)}–${esc(ex.max)}</span>${e.hold?` <span class="pill holdp">${esc(e.hold)}s hold</span>`:""}</h3><button class="btn small ghost" data-act="ex-menu" data-i="${i}" aria-expanded="${open}" aria-label="Options for ${esc(ex.name)}">⋯</button></div>
+    ${menu}
+    <p class="last">${last?`Last · ${fmtDate(last.w.date)} · ${last.sets.map(setTxt).join(" · ")}${last.e.hold?` · ${esc(last.e.hold)}s hold`:""}`:"No history yet"}${prevBest?` · e1RM ${fmtKg(prevBest)}`:""}</p>
     <p class="goal">${esc(goalFor(ex,last))}</p>
     ${ovl}
     ${ln?`<p class="lastnote">📝 ${fmtDate(ln.date)}: ${esc(ln.note)}</p>`:""}
     <div class="sets"><div class="set head"><span>#</span><span>${ex.bw?"+kg":"kg"}</span><span>reps</span><span></span><span></span></div>${rows}</div>
-    <div class="row" style="margin-top:8px"><button class="btn small" data-act="set-add" data-i="${i}">+ Set</button>${(e.sets||[]).length?`<button class="btn small ghost" data-act="set-del" data-i="${i}">− Set</button>`:""}
+    <div class="row" style="margin-top:8px;gap:6px">${b("set-add","+ Set")}${b("step-add","⤵ Drop step",sets.length>0)}<button class="btn small ghost" data-act="set-del" data-i="${i}" ${sets.length?"":"hidden"}>− Set</button>
       <details class="exnote" ${e.note?"open":""}><summary class="btn small ghost">📝 Note</summary><textarea data-exnote="${i}" rows="2" maxlength="300" placeholder="Seat 4, grip width, felt easy…">${esc(e.note||"")}</textarea></details></div>
   </div>`;
 }
 function workoutItem(w){
   const sets=(w.exercises||[]).reduce((n,e)=>n+(e.sets||[]).filter(s=>s.done).length,0);
-  const vol=(w.exercises||[]).reduce((n,e)=>n+(e.sets||[]).filter(s=>s.done).reduce((m,s)=>m+(s.w||0)*(s.r||0),0),0);
+  const vol=(w.exercises||[]).reduce((n,e)=>n+volOf(e.sets).kg,0);
   const prs=(w.exercises||[]).reduce((n,e)=>n+(e.sets||[]).filter(s=>s.pr).length,0);
   return `<button class="item" data-act="wk-open" data-id="${esc(w.id)}"><span><b>${esc(w.name)}</b> ${prs?`<span class="pr">🏆 ${prs}</span>`:""}${w.note?" 📝":""}<br><small>${fmtDate(w.date)} · ${fmtDur((w.end||Date.now())-w.start)} · ${sets} sets · ${Math.round(vol).toLocaleString("en-GB")} kg volume</small></span><span>›</span></button>`;
 }
+// next empty set: same position last time first (so pyramids come back as they were), else a copy of the set above
 function newSet(a,e){
-  const sets=e.sets||(e.sets=[]);
-  if(sets.length){const p=sets[sets.length-1];return {w:p.w,r:p.r,done:false};}
-  const last=historyOf(e.ex,a.id)[0];
-  if(last){const s=last.sets[0];return {w:s.w,r:null,done:false};}
-  return {w:null,r:null,done:false};
+  const sets=e.sets||(e.sets=[]),j=sets.length,p=sets[j-1],last=historyOf(e.ex,a.id,before(a))[0],ls=last&&last.sets[j];
+  const src=p&&(p.done||!ls)?p:ls;
+  if(!src)return {w:null,r:null,done:false};
+  const n={w:src.w??null,r:src===p?p.r??null:null,done:false};
+  if(src.d)n.d=src.d.map(x=>({w:x.w??null,r:src===p?x.r??null:null}));
+  return n;
 }
+function newExercise(a,ex,o={}){
+  const last=historyOf(ex,a.id,before(a))[0],e={ex,sets:[]};
+  const hold=o.hold||(last&&last.e.hold);if(hold)e.hold=hold;
+  const n=Math.max(1,Math.min(10,o.sets||(last?last.sets.length:3)));
+  for(let k=0;k<n;k++){const x=newSet(a,e);if(o.steps&&!x.d)x.d=Array.from({length:o.steps},()=>({w:null,r:null}));e.sets.push(x);}
+  return e;
+}
+// sets the workout up; the clock starts with "Start" or with the first ticked set
 function startWorkout(tplId){
   if(active()){show("train");return;}
   const t=templates().find(x=>x.id===tplId);
-  const w={id:"w"+uid(),kind:"workout",name:t?t.name:"Workout",tpl:t?t.id:"",date:today(),start:Date.now(),end:null,exercises:[]};
-  for(const it of tplItems(t)){const e={ex:it.ex,sets:[]};const n=Math.max(1,Math.min(10,it.sets||3));for(let k=0;k<n;k++)e.sets.push(newSet(w,e));w.exercises.push(e);}
+  const w={id:"w"+uid(),kind:"workout",name:t?t.name:"Workout",tpl:t?t.id:"",date:today(),created:Date.now(),start:null,end:null,exercises:[]};
+  for(const it of tplItems(t)){const e=newExercise(w,it.ex,it);if(it.link)e.link=true;w.exercises.push(e);}
   put(w);show("train");
+}
+function beginWorkout(a){a.start=Date.now();a.date=today();}
+// keeps what was ticked; supersets stay tied only if both partners were trained
+function pruned(list){
+  const keep=(list||[]).map(e=>({...e,sets:(e.sets||[]).filter(s=>s.done)}));
+  keep.forEach((e,i)=>{if(e.link&&!(keep[i+1]&&keep[i+1].sets.length))e.link=false;});
+  return keep.filter(e=>e.sets.length);
+}
+const planItem=e=>{const o={ex:e.ex,sets:e.sets.length};if(e.link)o.link=true;if(e.hold)o.hold=e.hold;const n=Math.max(0,...e.sets.map(s=>(s.d||[]).length));if(n)o.steps=n;return o;};
+const planKey=l=>JSON.stringify(l.map(i=>[i.ex,i.sets,!!i.link,i.hold||0,i.steps||0]));
+function editWorkout(id){const w=db[id];if(!w)return;editId=id;editSnap=JSON.stringify(w);exOpen=null;openWk=null;show("train");}
+function endEdit(save){
+  const id=editId,w=db[id];if(!id)return;flushLazy();editId=null;exOpen=null;
+  if(!w)return;
+  const keep=pruned(w.exercises);
+  if(save&&keep.length){w.exercises=keep;put(w);toast("Workout saved");}
+  else if(JSON.stringify(w)!==editSnap){const o=JSON.parse(editSnap);o.updated=w.updated;put(o);if(save)toast("No ticked sets left – kept the old version");}
 }
 function checkPR(a,i,j){
   const e=a.exercises[i],s=e.sets[j];s.pr=false;
-  if(!s.done||!(s.w>0)||!(s.r>0))return;
-  const hist=historyOf(e.ex,a.id);if(!hist.length)return; // first time is no PR
-  const prev=Math.max(...hist.map(h=>bestE1(h.sets)),...e.sets.filter((x,k)=>k!==j&&x.done&&x.pr).map(x=>e1rm(x.w||0,x.r)));
-  const v=e1rm(s.w,s.r);
-  if(v>prev+0.01){e.sets.forEach((x,k)=>{if(k!==j)x.pr=false;});s.pr=true;toast(`🏆 NEW PR · ${exById(e.ex).name} · e1RM ${fmtKg(v)} kg`);confetti();setTimeout(flexMascots,50);zoomies();}
+  const v=s.done?bestE1([s]):0;if(!v)return;
+  const hist=historyOf(e.ex,a.id,before(a));if(!hist.length)return; // first time is no PR
+  const prev=Math.max(...hist.map(h=>bestE1(h.sets)),...e.sets.filter((x,k)=>k!==j&&x.done&&x.pr).map(x=>bestE1([x])));
+  if(v>prev+0.01){e.sets.forEach((x,k)=>{if(k!==j)x.pr=false;});s.pr=true;if(a.end)return;toast(`🏆 NEW PR · ${exById(e.ex).name} · e1RM ${fmtKg(v)} kg`);confetti();setTimeout(flexMascots,50);zoomies();}
 }
 function finishWorkout(){
   const a=active();if(!a)return;
-  a.exercises=(a.exercises||[]).map(e=>({...e,sets:(e.sets||[]).filter(s=>s.done)})).filter(e=>e.sets.length);
-  if(!a.exercises.length){remove(a.id);stopRest();toast("Nothing logged – workout discarded");show("today");return;}
-  a.end=Date.now();put(a);stopRest();
+  flushLazy();
+  const keep=pruned(a.exercises);
+  if(!keep.length){toast("Tick at least one set first");return;}
+  // forgot to tap Finish: end with the last set, not hours later
+  const lastT=Math.max(0,...keep.flatMap(e=>e.sets.map(s=>s.t||0))),late=lastT&&Date.now()-lastT>30*60e3;
+  a.exercises=keep;a.end=late?lastT+60e3:Date.now();if(!a.start)a.start=a.end;put(a);stopRest();
   let beat=0;for(const e of a.exercises){const l=historyOf(e.ex,a.id)[0];if(!l)continue;if(bestE1(e.sets)>bestE1(l.sets)+0.01||volOf(e.sets).kg>volOf(l.sets).kg||(volOf(l.sets).kg===0&&volOf(e.sets).reps>volOf(l.sets).reps))beat++;}
   const prs=a.exercises.reduce((n,e)=>n+e.sets.filter(s=>s.pr).length,0);
-  const sets=a.exercises.reduce((n,e)=>n+e.sets.length,0),vol=a.exercises.reduce((n,e)=>n+e.sets.reduce((m,s)=>m+(s.w||0)*(s.r||0),0),0);
+  const sets=a.exercises.reduce((n,e)=>n+e.sets.length,0),vol=a.exercises.reduce((n,e)=>n+volOf(e.sets).kg,0);
   lastParty={name:a.name,dur:fmtDur(a.end-a.start),sets,vol:Math.round(vol),beat,prs,ex:a.exercises.length};
   $("partyTitle").textContent=prs?`${prs} PR${prs>1?"s":""}!`:beat?"Beat it!":"Done!";
-  $("partyHype").textContent=hype();
+  $("partyHype").textContent=hype()+(late?" (Clock stopped at your last set.)":"");
   const st=(v,l)=>`<div class="card stat"><b>${v}</b><span>${l}</span></div>`;
   $("partyStats").innerHTML=st(esc(lastParty.dur),"time")+st(sets,"sets")+st(lastParty.vol.toLocaleString("en-GB"),"kg moved")+st(`${beat}/${a.exercises.length}`,"overloaded");
   const tier=prs>=2||(beat===a.exercises.length&&beat>0&&prs)?"S":prs||beat>=Math.ceil(a.exercises.length/2)?"A":beat?"B":"C";
@@ -789,9 +921,9 @@ function finishWorkout(){
   lastParty.tier=V[0];
   lastParty.tpl=a.tpl;lastParty.wid=a.id;
   const tp=a.tpl&&templates().find(x=>x.id===a.tpl);
-  const merged=tp?[...a.exercises.map(e=>({ex:e.ex,sets:e.sets.length})),...tplItems(tp).filter(i=>!a.exercises.some(e=>e.ex===i.ex))]:[];
+  const merged=tp?[...a.exercises.map(planItem),...tplItems(tp).filter(i=>!a.exercises.some(e=>e.ex===i.ex)).map(({link,...i})=>i)]:[];
   lastParty.merged=merged;
-  const differs=tp&&JSON.stringify(tplItems(tp).map(i=>[i.ex,i.sets]))!==JSON.stringify(merged.map(i=>[i.ex,i.sets]));
+  const differs=tp&&planKey(tplItems(tp))!==planKey(merged);
   $("partyPlan").innerHTML=differs?`<button class="btn small" data-act="tpl-update">Save today's changes to “${esc(tp.name)}”</button>`:"";
   const fresh=newStickers();
   $("partyStickers").innerHTML=fresh.length?`<p class="small muted" style="margin:6px 0 4px">New sticker${fresh.length>1?"s":""} unlocked</p><div class="stickers">${fresh.map(x=>stickerHTML(x)).join("")}</div>`:"";
@@ -811,8 +943,8 @@ function tickRest(){
   $("timer").classList.toggle("over",left<=0);
   if(left<=0&&!beeped){beeped=true;toast(Math.random()<.5?"⏱ Break's over. Queen M is watching.":"⏱ Up. Mr. Hema didn't rest this long.");try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}beep();}
   if(left<-180)stopRest();
-  const el=$("elapsed"),a=active();if(el&&a)el.textContent=fmtDur(Date.now()-a.start);
 }
+function tickElapsed(){const el=$("elapsed"),a=active();if(el&&a&&a.start)el.textContent=fmtDur(Date.now()-a.start);}
 function beep(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.35);}catch(e){}}
 
 /* ----- progress ----- */
@@ -874,7 +1006,7 @@ function liftsHTML(){
 }
 function stickersHTML(){const got=earned();return `<p class="small muted" style="margin:12px 0 8px">${got.length}/${STICKERS.length} unlocked. Queen M is keeping score.</p><div class="stickers">${STICKERS.map(x=>stickerHTML(x,!got.includes(x[0]))).join("")}</div>`;}
 function renderExDetail(id){
-  const ex=exById(id),hist=historyOf(id).reverse();
+  const ex=exById(id),hist=historyOf(id).slice().reverse();
   const pts=hist.map(h=>({x:new Date(h.w.date+"T12:00:00").getTime(),y:bestE1(h.sets)}));
   const kg=hist.some(h=>volOf(h.sets).kg>0);
   const vpts=hist.map(h=>({x:new Date(h.w.date+"T12:00:00").getTime(),y:kg?volOf(h.sets).kg:volOf(h.sets).reps}));
@@ -882,7 +1014,7 @@ function renderExDetail(id){
     <h2>${esc(ex.name)}</h2>
     <div class="card"><h3>Volume per session</h3><p class="muted small" style="margin:2px 0 6px">${kg?"kg × reps":"reps"} – the overload line</p>${chart(vpts)}</div>
     <div class="card"><h3>Estimated 1RM</h3>${chart(pts)}</div>
-    <div class="list">${hist.slice().reverse().map(h=>{const e=(h.w.exercises||[]).find(x=>x.ex===id);return `<button class="item" data-act="wk-open" data-id="${esc(h.w.id)}"><span>${fmtDate(h.w.date)}<br><small>${h.sets.map(s=>`${fmtKg(s.w)}×${s.r}${s.pr?" 🏆":""}`).join(" · ")}${e&&e.note?`<br>📝 ${esc(e.note)}`:""}</small></span><span class="muted small">${fmtVol(kg?volOf(h.sets).kg:volOf(h.sets).reps,kg)}</span></button>`;}).join("")}</div>`;
+    <div class="list">${hist.slice().reverse().map(h=>{const e=(h.w.exercises||[]).find(x=>x.ex===id);return `<button class="item" data-act="wk-open" data-id="${esc(h.w.id)}"><span>${fmtDate(h.w.date)}<br><small>${setList({sets:h.sets})}${e&&e.hold?` · ${esc(e.hold)}s hold`:""}${e&&e.note?`<br>📝 ${esc(e.note)}`:""}</small></span><span class="muted small">${fmtVol(kg?volOf(h.sets).kg:volOf(h.sets).reps,kg)}</span></button>`;}).join("")}</div>`;
 }
 function renderWorkoutDetail(w){
   const v=(w.exercises||[]).reduce((n,e)=>n+volOf(e.sets).kg,0);
@@ -890,9 +1022,9 @@ function renderWorkoutDetail(w){
   <h2>${esc(w.name)}</h2><p class="muted small">${fmtDate(w.date)} · ${new Date(w.start).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})} · ${fmtDur((w.end||Date.now())-w.start)} · ${Math.round(v).toLocaleString("en-GB")} kg</p>
   ${(w.exercises||[]).map(e=>{const pv=historyOf(e.ex,w.id).find(h=>h.w.start<w.start);const cv=volOf(e.sets),lv=pv?volOf(pv.sets):null;
     const diff=lv&&lv.kg?Math.round((cv.kg/lv.kg-1)*100):null;
-    return `<div class="card"><div class="row between"><h3>${esc(exById(e.ex).name)}</h3>${diff!=null?`<span class="tag ${diff>0?"up":""}">${diff>0?"+":""}${diff}% vol</span>`:""}</div><p class="small" style="margin:6px 0 0">${(e.sets||[]).map(s=>`${fmtKg(s.w)}×${s.r}${s.pr?" 🏆":""}`).join(" · ")}</p>${e.note?`<p class="lastnote">📝 ${esc(e.note)}</p>`:""}</div>`;}).join("")}
+    return `<div class="card"><div class="row between"><h3>${esc(exById(e.ex).name)}</h3>${diff!=null?`<span class="tag ${diff>0?"up":""}">${diff>0?"+":""}${diff}% vol</span>`:""}</div><p class="small" style="margin:6px 0 0">${setList(e)}${e.hold?` · ${esc(e.hold)}s hold`:""}${e.link?`<br><span class="muted">🔗 superset with next</span>`:""}</p>${e.note?`<p class="lastnote">📝 ${esc(e.note)}</p>`:""}</div>`;}).join("")}
   <label>Notes<textarea data-wnote="${esc(w.id)}" rows="3" maxlength="1000" placeholder="Add a note to this workout…">${esc(w.note||"")}</textarea></label>
-  <div class="row" style="margin-top:12px"><button class="btn small" data-act="wk-tpl" data-id="${esc(w.id)}">Save as template</button><button class="btn small ghost danger" data-act="wk-del" data-id="${esc(w.id)}">Delete workout</button></div>`;
+  <div class="row" style="margin-top:12px"><button class="btn small" data-act="wk-edit" data-id="${esc(w.id)}">✎ Edit workout</button><button class="btn small" data-act="wk-tpl" data-id="${esc(w.id)}">Save as plan</button></div>`;
 }
 function chart(pts,mini){
   if(pts.length<2)return mini?"":`<p class="empty">Needs at least 2 data points.</p>`;
@@ -930,6 +1062,26 @@ function renderBody(){
 }
 
 /* ----- more ----- */
+const trashList=()=>Object.entries(trash).filter(([,t])=>t.rec&&["workout","template","exercise"].includes(t.rec.kind)).sort((a,b)=>b[1].at-a[1].at).slice(0,15);
+async function exportBackup(){
+  flushLazy();const name=`hematogenas-backup-${today()}.json`,txt=JSON.stringify(Object.values(db),null,1);
+  try{const f=new File([txt],name,{type:"application/json"});if(matchMedia("(pointer:coarse)").matches&&navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f]});return;}}
+  catch(e){if(e.name==="AbortError")return;}
+  const u=URL.createObjectURL(new Blob([txt],{type:"application/json"})),l=document.createElement("a");l.href=u;l.download=name;l.click();setTimeout(()=>URL.revokeObjectURL(u),1000);
+}
+// adds what is missing or newer; never removes anything
+async function importBackup(file){
+  let list;try{list=JSON.parse(await file.text());}catch(e){}
+  if(!Array.isArray(list)){toast("That is not a hematogenas backup");return;}
+  let n=0;
+  for(const r of list){
+    if(!r||typeof r!=="object"||!okKey(r.id)||!["workout","template","exercise","day","settings","meta","flag"].includes(r.kind))continue;
+    if(db[r.id]&&(db[r.id].updated||0)>=(r.updated||0))continue;
+    if(trash[r.id]){r.updated=Math.max(r.updated||0,trash[r.id].at);delete trash[r.id];}
+    delete sst.dels[r.id];put(r);n++;
+  }
+  saveTrash();saveSst();render();toast(n?`${n} entries restored`:"Everything in there is already here");
+}
 function renderMore(){
   const s=settings();
   const f=(name,lab)=>`<label>${lab}<input inputmode="decimal" data-set="${name}" value="${esc(s[name]??"")}"></label>`;
@@ -945,8 +1097,9 @@ function renderMore(){
     ${DEFAULT_TPL.some(t=>db["hide"+t.id])?`<button class="btn small" data-act="tpl-restore">Show hidden plans again</button>`:""}</div>
   <h2>Account</h2>
   <div class="card"><p class="small">Signed in as <b>${esc(PB.email()||"")}</b></p>
-    <div class="row"><button class="btn small" data-act="export">Download backup (JSON)</button><button class="btn small danger" data-act="logout">Sign out</button></div>
+    <div class="row"><button class="btn small" data-act="export">Save backup</button><label class="btn small filebtn">Load backup<input type="file" accept="application/json,.json" data-import></label><button class="btn small danger" data-act="logout">Sign out</button></div>
     <p class="muted small">Your data is private: only you can see it. Signing out removes it from this device; it stays safe on the server.</p></div>
+  ${trashList().length?`<h2>Recently deleted</h2><div class="list">${trashList().map(([id,t])=>`<div class="item" style="cursor:default"><span><b>${esc(t.rec.name||"Workout")}</b><br><small>${({workout:"Workout",template:"Plan",exercise:"Exercise"})[t.rec.kind]}${t.rec.date?" · "+fmtDate(t.rec.date):""} · deleted ${fmtDate(dstr(new Date(t.at)))}</small></span><button class="btn small" data-act="restore" data-id="${esc(id)}">Restore</button></div>`).join("")}</div>`:""}
   <p class="note">Training after an injury or surgery: get your doctor's OK first and build back up slowly.</p>`;
 }
 
@@ -955,39 +1108,62 @@ let catTaps=0,catTapT=null;
 $("peek").addEventListener("click",()=>{catTaps++;clearTimeout(catTapT);catTapT=setTimeout(()=>catTaps=0,2500);
   if(catTaps>=7){catTaps=0;pawRain();const m=Object.assign({id:"meta",kind:"meta",seen:[]},db.meta||{});if(!m.chaos){m.chaos=true;put(m);}return;}
   catSay();const s=$("peek").querySelector("svg");s.classList.remove("flex");void s.getBoundingClientRect();s.classList.add("flex");});
-$("tabs").addEventListener("click",e=>{catIdle();const b=e.target.closest("button[data-v]");if(b){progEx=null;openWk=null;if(b.dataset.v==="progress")calDay=null;show(b.dataset.v);try{navigator.vibrate&&navigator.vibrate(6);}catch(_){}}});
+$("tabs").addEventListener("click",e=>{catIdle();const b=e.target.closest("button[data-v]");if(b){endEdit(true);progEx=null;openWk=null;if(b.dataset.v==="progress")calDay=null;show(b.dataset.v);try{navigator.vibrate&&navigator.vibrate(6);}catch(_){}}});
 document.addEventListener("click",e=>{
   const b=e.target.closest("[data-act]");if(!b)return;
-  const act=b.dataset.act,a=active();
-  const arm=(txt)=>{if(b.dataset.armed)return true;b.dataset.armed="1";b.dataset.old=b.textContent;b.textContent=txt;setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=b.dataset.old;}},3000);return false;};
+  const act=b.dataset.act,a=cur();
+  // second tap confirms; an accidental double tap (under 0.6 s) does not count
+  const arm=(txt)=>{if(b.dataset.armed)return Date.now()-b.dataset.armed>600;b.dataset.armed=Date.now();b.dataset.old=b.textContent;b.textContent=txt;setTimeout(()=>{if(b.isConnected){delete b.dataset.armed;b.textContent=b.dataset.old;}},3000);return false;};
   switch(act){
+    case "undo":{const u=undoFn;hideToast();if(u)u();break;}
     case "hema":hemaTap();break;
     case "go-train":show("train");break;
     case "go-body":bodyDate=null;show("body");break;
     case "start":startWorkout(b.dataset.tpl);break;
-    case "finish":finishWorkout();break;
-    case "discard":if(arm("Really discard?")){remove(a.id);stopRest();show("today");}break;
+    case "begin":beginWorkout(a);put(a);render();toast("Clock's running. Go.");flexMascots();break;
+    case "timer-reset":if(arm("Restart from 0?")){beginWorkout(a);put(a);render();}break;
+    case "finish":{const n=a.exercises.reduce((m,e)=>m+(e.sets||[]).filter(s=>!s.done&&s.r>0).length,0);
+      if(!n||arm(`${n} unticked. Finish?`))finishWorkout();break;}
+    case "wk-edit":editWorkout(b.dataset.id);break;
+    case "edit-save":case "edit-cancel":{const id=editId;flushLazy();if(act==="edit-cancel"&&JSON.stringify(a)!==editSnap&&!arm("Undo edits?"))break;endEdit(act==="edit-save");openWk=id;show("progress");break;}
+    case "discard":if(arm("Really discard?")){stopRest();show("today");removeUndo(a.id,"Workout discarded");render();}break;
     case "set-add":{const e2=a.exercises[+b.dataset.i];e2.sets.push(newSet(a,e2));put(a);render();break;}
-    case "set-del":{const e2=a.exercises[+b.dataset.i];e2.sets.pop();put(a);render();break;}
-    case "ex-del":if(arm("Remove?")){a.exercises.splice(+b.dataset.i,1);put(a);render();}break;
-    case "done":{const row=b.closest(".set"),i=+row.dataset.i,j=+row.dataset.j,s=a.exercises[i].sets[j];
-      readRow(row,s);
-      if(!s.done&&!(s.r>0)){toast("Enter reps first");row.querySelector('[data-f=r]').focus();break;}
-      s.done=!s.done;checkPR(a,i,j);put(a);
+    case "set-del":{const e2=a.exercises[+b.dataset.i],l=e2.sets[e2.sets.length-1];if(!l||(l.done&&!arm("Delete done set?")))break;undoable(a,"Set removed",()=>e2.sets.pop());break;}
+    case "step-add":{const e2=a.exercises[+b.dataset.i],l=e2.sets.filter(x=>!x.done);for(const x of l.length?l:e2.sets.slice(-1))if((x.d||[]).length<6)(x.d=x.d||[]).push({w:null,r:null});put(a);render();break;}
+    case "step-del":{const r=b.closest(".set"),x=a.exercises[+r.dataset.i].sets[+r.dataset.j];undoable(a,"Step removed",()=>{x.d.splice(+r.dataset.p-1,1);if(!x.d.length)delete x.d;});break;}
+    case "ex-menu":{const k=a.id+":"+b.dataset.i;exOpen=exOpen===k?null:k;render();break;}
+    case "ex-up":case "ex-down":moveItem(a.exercises,+b.dataset.i,act==="ex-up"?-1:1);exOpen=null;put(a);render();break;
+    case "ex-link":{const x=a.exercises[+b.dataset.i];x.link=!x.link;exOpen=null;put(a);render();break;}
+    case "ex-group":{const x=a.exercises[+b.dataset.i],g=groupDrops(x.sets);exOpen=null;undoable(a,`${x.sets.length} sets → ${g.length}`,()=>{x.sets=g;});break;}
+    case "ex-del":if(arm("Remove?")){exOpen=null;undoable(a,"Exercise removed",()=>dropItem(a.exercises,+b.dataset.i));}break;
+    case "restore":restore(b.dataset.id);toast("Restored");render();break;
+    case "done":{const row=b.closest(".set"),i=+row.dataset.i,j=+row.dataset.j,e=a.exercises[i],s=e.sets[j];
+      document.querySelectorAll(`.set[data-i="${i}"][data-j="${j}"]`).forEach(r=>readRow(r,parts(s)[+r.dataset.p]));
+      const miss=parts(s).findIndex(p=>!(p.r>0));
+      if(!s.done&&miss>=0){toast(miss?"Enter reps for every step":"Enter reps first");document.querySelector(`.set[data-i="${i}"][data-j="${j}"][data-p="${miss}"] [data-f=r]`).focus();break;}
+      const v0=volOf(e.sets).kg;
+      s.done=!s.done;if(s.done&&!a.end){s.t=Date.now();if(!a.start)beginWorkout(a);}
+      checkPR(a,i,j);put(a);
       if(s.done){try{navigator.vibrate&&navigator.vibrate(12);}catch(_){}}
       const y0=scrollY;render();scrollTo(0,y0);
-      if(s.done&&!s.pr){const l=historyOf(a.exercises[i].ex,a.id)[0];if(l&&volOf(a.exercises[i].sets).kg>volOf(l.sets).kg&&volOf(a.exercises[i].sets).kg-(s.w||0)*(s.r||0)<=volOf(l.sets).kg){toast("📈 Volume beaten. That's overload.");flexMascots();}}
-      if(s.done){const st=settings(),ex=exById(a.exercises[i].ex);startRest(num(ex.type==="iso"?st.restIso:st.rest)||90);}
+      if(!s.done||a.end)break;
+      const l=historyOf(e.ex,a.id)[0],lv=l?volOf(l.sets).kg:0;
+      if(!s.pr&&l&&v0<=lv&&volOf(e.sets).kg>lv){toast("📈 Volume beaten. That's overload.");flexMascots();}
+      // superset: straight to the partner, rest only after the last one of the round
+      const g=groupsOf(a.exercises).find(r=>r.includes(i)),nx=g.slice(g.indexOf(i)+1).find(k=>a.exercises[k].sets[j]&&!a.exercises[k].sets[j].done);
+      if(nx!==undefined){if(!s.pr)toast(`🔗 No rest. Next: ${exById(a.exercises[nx].ex).name}`);break;}
+      const st=settings(),ex=exById(e.ex);startRest(num(ex.type==="iso"?st.restIso:st.rest)||90);
       break;}
     case "pick-open":openPicker(b.dataset.mode);break;
     case "pick-group":pickGroup=b.dataset.g;fillPicker();break;
     case "tpl-edit":editTpl(b.dataset.id);break;
     case "tpl-new":editTpl(null);break;
-    case "tpl-cancel":tplDraft=null;render();break;
-    case "tpl-up":case "tpl-down":{const k=+b.dataset.k,j=act==="tpl-up"?k-1:k+1,it=tplDraft.items;[it[k],it[j]]=[it[j],it[k]];render();break;}
+    case "tpl-cancel":if(JSON.stringify([tplDraft.name,tplDraft.items])!==tplDraft.orig&&!arm("Drop changes?"))break;tplDraft=null;render();break;
+    case "tpl-up":case "tpl-down":moveItem(tplDraft.items,+b.dataset.k,act==="tpl-up"?-1:1);render();break;
+    case "tpl-link":{const it=tplDraft.items[+b.dataset.k];it.link=!it.link;render();break;}
     case "tpl-sets":{const it=tplDraft.items[+b.dataset.k];it.sets=Math.max(1,Math.min(10,it.sets+(+b.dataset.d)));render();break;}
-    case "tpl-rm":tplDraft.items.splice(+b.dataset.k,1);render();break;
-    case "tpl-reset":if(arm("Really reset?")){if(db[tplDraft.id])remove(tplDraft.id);tplDraft=null;toast("Back to default");render();}break;
+    case "tpl-rm":{const old=JSON.stringify(tplDraft.items),d=tplDraft;dropItem(d.items,+b.dataset.k);render();toast("Exercise removed",()=>{d.items=JSON.parse(old);render();});break;}
+    case "tpl-reset":if(arm("Really reset?")){if(db[tplDraft.id])removeUndo(tplDraft.id,"Back to default");tplDraft=null;render();}break;
     case "tpl-save":{const d=tplDraft;d.name=($("tplName").value.trim()||"My plan").slice(0,40);
       if(!d.items.length){toast("Add at least one exercise");break;}
       put({id:d.id,kind:"template",name:d.name,items:d.items});tplDraft=null;toast(`Saved “${d.name}”`);render();break;}
@@ -995,7 +1171,7 @@ document.addEventListener("click",e=>{
       put({id:p.tpl,kind:"template",name:t?t.name:w.name,items:p.merged});b.disabled=true;b.textContent="Plan updated ✓";break;}
     case "pick-close":$("pick").close();break;
     case "pick-ex":if(pickMode==="tpl"&&tplDraft){tplDraft.items.push({ex:b.dataset.id,sets:3});$("pick").close();render();break;}
-    {a.exercises.push({ex:b.dataset.id,sets:[]});const e2=a.exercises[a.exercises.length-1];for(let k=0;k<3;k++)e2.sets.push(newSet(a,e2));put(a);$("pick").close();render();break;}
+      a.exercises.push(newExercise(a,b.dataset.id));put(a);$("pick").close();render();break;
     case "rest-add":restEnd+=(+b.dataset.s)*1000;beeped=restEnd<=Date.now();tickRest();break;
     case "rest-skip":stopRest();break;
     case "prog-ex":progEx=b.dataset.id;render();break;
@@ -1006,11 +1182,12 @@ document.addEventListener("click",e=>{
     case "prog-back":progEx=null;render();break;
     case "wk-open":openWk=b.dataset.id;show("progress");break;
     case "wk-back":openWk=null;render();break;
-    case "wk-del":if(arm("Really delete?")){remove(b.dataset.id);openWk=null;render();}break;
-    case "wk-tpl":{const w=db[b.dataset.id];const name=prompt("Template name",w.name);if(name&&name.trim()){put({id:"t"+uid(),kind:"template",name:name.trim().slice(0,40),ex:w.exercises.map(e=>e.ex)});toast("Template saved");}break;}
-    case "tpl-del":{const id=b.dataset.id;tplDraft=null;if(DEFAULT_TPL.some(t=>t.id===id))put({id:"hide"+id,kind:"flag"});else if(arm("Really delete?"))remove(id);else break;render();break;}
+    case "wk-del":if(arm("Really delete?")){editId=null;exOpen=null;openWk=null;show("progress");removeUndo(b.dataset.id,"Workout deleted");render();}break;
+    case "wk-tpl":{const w=db[b.dataset.id];const name=prompt("Plan name",w.name);if(name&&name.trim()){put({id:"t"+uid(),kind:"template",name:name.trim().slice(0,40),items:pruned(w.exercises).map(planItem)});toast("Plan saved");}break;}
+    case "tpl-del":{const id=b.dataset.id,own=!DEFAULT_TPL.some(t=>t.id===id);if(!arm(own?"Really delete?":"Really hide?"))break;tplDraft=null;
+      if(own)removeUndo(id,"Plan deleted");else{put({id:"hide"+id,kind:"flag"});toast("Plan hidden",()=>{remove("hide"+id);render();});}render();break;}
     case "tpl-restore":DEFAULT_TPL.forEach(t=>{if(db["hide"+t.id])remove("hide"+t.id);});render();break;
-    case "export":{const blob=new Blob([JSON.stringify(Object.values(db),null,1)],{type:"application/json"});const u=URL.createObjectURL(blob);const l=document.createElement("a");l.href=u;l.download=`hematogenas-backup-${today()}.json`;l.click();setTimeout(()=>URL.revokeObjectURL(u),1000);break;}
+    case "export":exportBackup();break;
     case "logout":logout();break;
     case "cat":break;
     case "party-close":$("party").close();break;
@@ -1020,17 +1197,39 @@ document.addEventListener("click",e=>{
       else navigator.clipboard.writeText(txt).then(()=>toast("Copied – send it to her 😏"),()=>toast(txt));break;}
   }
 });
-function readRow(row,s){s.w=num(row.querySelector('[data-f=w]').value);const r=num(row.querySelector('[data-f=r]').value);s.r=r==null?null:Math.round(r);}
+const lim=(v,m)=>v==null?null:Math.min(m,Math.max(0,v));
+function readRow(row,s){s.w=lim(num(row.querySelector('[data-f=w]').value),2000);const r=lim(num(row.querySelector('[data-f=r]').value),9999);s.r=r==null?null:Math.round(r);}
+const rowSet=(row,a)=>{const s=((a.exercises[+row.dataset.i]||{}).sets||[])[+row.dataset.j];return s&&parts(s)[+row.dataset.p];};
+document.addEventListener("input",e=>{ // save while typing
+  const t=e.target,a=cur();
+  if(t.dataset.f&&a){const row=t.closest(".set"),p=rowSet(row,a);if(p){readRow(row,p);lazyPut(a);}}
+  else if(t.dataset.exnote!==undefined&&a){a.exercises[+t.dataset.exnote].note=t.value.slice(0,300);lazyPut(a);}
+  else if(t.dataset.wknote!==undefined&&a){a.note=t.value.slice(0,1000);lazyPut(a);}
+  else if(t.dataset.wkname!==undefined&&a){a.name=t.value.trim().slice(0,40)||"Workout";lazyPut(a);}
+  else if(t.dataset.wnote!==undefined){const w=db[t.dataset.wnote];if(w){w.note=t.value.slice(0,1000);lazyPut(w);}}
+  else if(t.dataset.day==="note"){const date=bodyDate||today(),id="d"+date.replace(/-/g,"");const d=db[id]||(db[id]={id,kind:"day",date});d.note=t.value.slice(0,500);lazyPut(d);}
+});
 document.addEventListener("change",e=>{
   const t=e.target;
-  if(t.dataset.f){const row=t.closest(".set"),a=active();if(!row||!a)return;const i=+row.dataset.i,j=+row.dataset.j,s=a.exercises[i].sets[j];readRow(row,s);checkPR(a,i,j);put(a);if(s.done)render();return;}
+  if(t.dataset.import!==undefined){if(t.files[0])importBackup(t.files[0]);t.value="";return;}
+  if(t.dataset.f){const row=t.closest(".set"),a=cur();if(!row||!a)return;const i=+row.dataset.i,j=+row.dataset.j,p=+row.dataset.p,x=rowSet(row,a);if(!x)return;
+    readRow(row,x);
+    // a drop step typed once fills the same step of the following open sets
+    if(p)for(const [k,o] of a.exercises[i].sets.entries()){const q=k>j&&!o.done&&parts(o)[p];if(!q)continue;
+      for(const f of ["w","r"])if(q[f]==null&&x[f]!=null){q[f]=x[f];const el=document.querySelector(`.set[data-i="${i}"][data-j="${k}"][data-p="${p}"] [data-f=${f}]`);if(el)el.value=x[f];}}
+    checkPR(a,i,j);put(a);if(a.exercises[i].sets[j].done)render();return;}
+  if(t.dataset.hold!==undefined){const a=cur();if(!a)return;const x=a.exercises[+t.dataset.hold],h=Math.round(lim(num(t.value),600)||0);if(h)x.hold=h;else delete x.hold;put(a);render();return;}
+  if(t.dataset.wkname!==undefined){const a=cur();if(!a)return;a.name=t.value.trim().slice(0,40)||"Workout";put(a);return;}
+  if(t.dataset.wkt!==undefined){const a=cur();if(!a||!a.end)return;const g=k=>document.querySelector(`[data-wkt=${k}]`).value,st=new Date(`${g("date")}T${g("time")}:00`).getTime(),m=num(g("min"));
+    if(!isFinite(st)||!(m>0)||m>1440){toast("Check date, time and minutes");return;}
+    a.date=g("date");a.start=st;a.end=st+Math.round(m)*60e3;put(a);return;}
   if(t.dataset.day!==undefined){const date=bodyDate||today(),id="d"+date.replace(/-/g,"");const d=db[id]||{id,kind:"day",date};
     d[t.dataset.day]=t.dataset.day==="note"?t.value.slice(0,500):num(t.value);put(d);toast("Saved");
     const card=t.closest(".card").nextElementSibling;if(card)card.innerHTML=macroBars(d,settings());return;}
   if(t.dataset.set!==undefined){const s=Object.assign(settings(),{id:"settings",kind:"settings"});s[t.dataset.set]=num(t.value);put(s);toast("Saved");return;}
   if(t.id==="bodyDate"){bodyDate=t.value||null;render();return;}
-  if(t.dataset.exnote!==undefined){const a=active();if(!a)return;a.exercises[+t.dataset.exnote].note=t.value.slice(0,300);put(a);return;}
-  if(t.dataset.wknote!==undefined){const a=active();if(!a)return;a.note=t.value.slice(0,1000);put(a);return;}
+  if(t.dataset.exnote!==undefined){const a=cur();if(!a)return;a.exercises[+t.dataset.exnote].note=t.value.slice(0,300);put(a);return;}
+  if(t.dataset.wknote!==undefined){const a=cur();if(!a)return;a.note=t.value.slice(0,1000);put(a);return;}
   if(t.dataset.wnote!==undefined){const w=db[t.dataset.wnote];if(!w)return;w.note=t.value.slice(0,1000);put(w);toast("Saved");return;}
 });
 let pickMode="workout",pickGroup="";
@@ -1058,7 +1257,7 @@ $("newEx").addEventListener("submit",e=>{
   const ex={id:"x"+uid(),kind:"exercise",name:f.name.value.trim().slice(0,60),group:f.group.value,type:f.type.value,min:iso?10:6,max:iso?15:10,inc:iso?1:2.5,bw:f.bw.checked};
   if(!ex.name)return;put(ex);f.reset();
   if(pickMode==="tpl"&&tplDraft){tplDraft.items.push({ex:ex.id,sets:3});$("pick").close();render();return;}
-  const a=active();if(a){a.exercises.push({ex:ex.id,sets:[]});const e2=a.exercises[a.exercises.length-1];for(let k=0;k<3;k++)e2.sets.push(newSet(a,e2));put(a);}
+  const a=cur();if(a){a.exercises.push(newExercise(a,ex.id));put(a);}
   $("pick").close();render();
 });
 
@@ -1082,7 +1281,7 @@ function pocketbaseBackend(){
   async function refresh(){if(!ok()||!navigator.onLine)return;try{const j=await api("/api/collections/users/auth-refresh",{method:"POST"});setAuth({...auth,token:j.token});}catch(e){}}
   // records changed since "since", oldest first; more=true if another page follows
   async function list(since,page){
-    const f=since?`&filter=${encodeURIComponent(`changed>='${since}'`)}`:"";
+    const f=since?`&filter=${encodeURIComponent(`changed>='${since.replace("T"," ")}'`)}`:"";
     const j=await api(`/api/collections/records/records?sort=changed&perPage=200&skipTotal=1&page=${page}${f}`);
     return {items:j.items,more:j.items.length===200};
   }
@@ -1162,59 +1361,80 @@ const SK="hema-sync-v1";
 let sst;try{sst=JSON.parse(localStorage.getItem(SK)||"null");}catch(e){}
 if(!sst||typeof sst!=="object")sst={last:"",pushed:{},ids:{},dels:{}};
 const saveSst=()=>{try{localStorage.setItem(SK,JSON.stringify(sst));}catch(e){}};
-const hsh=s=>{let x=0;for(let i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))|0;return x.toString(36)+":"+s.length;};
+const ver=r=>String(r.updated||0); // put() raises it with every change
+const unsynced=()=>Object.keys(sst.dels).length+Object.keys(db).filter(k=>okKey(k)&&db[k]&&sst.pushed[k]!==ver(db[k])).length;
 const okKey=k=>/^[a-z0-9]{1,64}$/.test(k||"");
-function noteDeletes(){for(const k in sst.pushed)if(sst.pushed[k]!=="del"&&!db[k]&&!sst.dels[k])sst.dels[k]=Date.now();}
+// Only remove() deletes. If a synced entry is missing here for any other reason (storage lost, second tab), load everything again.
+function healMissing(){let gone=false;for(const k in sst.pushed)if(sst.pushed[k]!=="del"&&!db[k]&&!sst.dels[k]){delete sst.pushed[k];gone=true;}if(gone)sst.full=0;}
 async function pull(){
-  let changed=false,page=1,newest=sst.last;
+  // once a day everything, otherwise what changed; 10 s overlap for writes that were still under way
+  const full=!sst.last||Date.now()-(sst.full||0)>864e5;
+  let changed=false,page=1,newest=sst.last,since=full?"":new Date(Date.parse(sst.last)-10e3).toISOString();
   for(;;){
-    const j=await PB.list(sst.last,page);
+    const j=await PB.list(since,page);
     for(const r of j.items){
       if(r.id)sst.ids[r.key]=r.id;if(r.changed>newest)newest=r.changed;
       const loc=db[r.key],ru=r.cupdated||0;
       if(r.deleted){
+        if(r.data&&r.data.id===r.key&&!(loc&&(loc.updated||0)>ru))trash[r.key]={rec:r.data,at:ru};
         if(loc&&(loc.updated||0)<=ru){delete db[r.key];changed=true;}
         if(!loc||(loc.updated||0)<=ru)sst.pushed[r.key]="del";
         delete sst.dels[r.key];
       }else if(sst.dels[r.key]&&sst.dels[r.key]>=ru){/* deleted here later: deletion wins */}
       else if(!loc||(loc.updated||0)<ru){
         const d=r.data;if(!d||d.id!==r.key)continue;
-        db[r.key]=d;delete sst.dels[r.key];sst.pushed[r.key]=hsh(JSON.stringify(d));changed=true;
-      }
+        db[r.key]=d;delete sst.dels[r.key];delete trash[r.key];sst.pushed[r.key]=ver(d);changed=true;
+      }else if((loc.updated||0)===ru)sst.pushed[r.key]=ver(loc);
     }
-    if(!j.more)break;page++;
+    if(!j.more)break;
+    // continue after the last row by time, so rows changing meanwhile cannot shift others off the page
+    const lc=j.items[j.items.length-1].changed;if(lc!==since){since=lc;page=1;}else page++;
   }
-  sst.last=newest;return changed;
+  sst.last=newest;if(full)sst.full=Date.now();saveTrash();return changed;
 }
 async function push(){
+  let bad=null; // one rejected entry must not hold back the others
+  const send=async(k,body,v)=>{
+    try{await PB.upsert(k,body,sst.ids);sst.pushed[k]=v;saveSst();return true;}
+    catch(e){if(!e.status||e.status===401||e.status===429||e.status>=500)throw e;bad=e;return false;}
+  };
   for(const k of Object.keys(db)){
     const rec=db[k];if(!okKey(k)||!rec)continue;
-    const s=JSON.stringify(rec),h=hsh(s);if(sst.pushed[k]===h)continue;
-    await PB.upsert(k,{key:k,kind:rec.kind||"",data:rec,cupdated:rec.updated||Date.now(),deleted:false},sst.ids);
-    sst.pushed[k]=h;saveSst();
+    const v=ver(rec);if(sst.pushed[k]!==v)await send(k,{key:k,kind:rec.kind||"",data:rec,cupdated:rec.updated||0,deleted:false},v);
   }
   for(const k of Object.keys(sst.dels)){
     if(!okKey(k)){delete sst.dels[k];continue;}
-    await PB.upsert(k,{key:k,kind:"",data:null,cupdated:sst.dels[k],deleted:true},sst.ids);
-    sst.pushed[k]="del";delete sst.dels[k];saveSst();
+    const at=sst.dels[k],t=trash[k];
+    if(await send(k,{key:k,kind:t?t.rec.kind||"":"",data:t?t.rec:null,cupdated:at,deleted:true},"del")&&sst.dels[k]===at){delete sst.dels[k];saveSst();}
   }
+  if(bad)throw bad;
 }
 let syncing=false,syncAgain=false,syncT=null;
 const setSync=t=>{$("syncStatus").textContent=t;};
 async function syncNow(){
   if(!PB.ok()||!navigator.onLine){setSync(PB.ok()?"Offline – saved on device":"");return;}
+  flushLazy();
   if(syncing){syncAgain=true;return;}
   syncing=true;
   try{
-    noteDeletes();const changed=await pull();await push();saveSst();
-    if(changed){persist();if(!document.activeElement||!document.activeElement.matches("input,textarea"))render();}
+    healMissing();
+    // save right after loading, before sending: a failed upload must not cost what just arrived
+    if(await pull()){persist();if(!document.activeElement||!document.activeElement.matches("input,textarea,select"))render();}
+    saveSst();await push();
     setSync("Synced "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}));
-  }catch(e){console.warn("sync:",e);setSync("Sync failed – retrying");}
+  }catch(e){console.warn("sync:",e);const n=unsynced();setSync(n?`${n} waiting – saved on device`:"Sync failed – retrying");}
   finally{syncing=false;if(syncAgain){syncAgain=false;syncSoon();}}
 }
 function syncSoon(){clearTimeout(syncT);syncT=setTimeout(syncNow,1200);}
 window.addEventListener("online",syncNow);
-document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncNow();});
+document.addEventListener("visibilitychange",()=>{flushLazy();syncNow();}); // also when leaving: do not wait for the delay
+window.addEventListener("pagehide",flushLazy);
+// second tab: take over its newer entries instead of overwriting them with an old copy
+window.addEventListener("storage",e=>{
+  if(e.key!==KEY||!e.newValue)return;let o;try{o=JSON.parse(e.newValue);}catch(_){return;}
+  let n=0;for(const k in o)if(o[k]&&!sst.dels[k]&&(!db[k]||(db[k].updated||0)<(o[k].updated||0))){db[k]=o[k];n++;}
+  if(n){rev++;if(!document.activeElement||!document.activeElement.matches("input,textarea,select"))render();}
+});
 setInterval(()=>{if(!document.hidden)syncNow();},15000);
 setInterval(PB.refresh,3600e3);
 
@@ -1230,17 +1450,25 @@ $("loginForm").addEventListener("submit",async e=>{
   finally{b.disabled=false;}
 });
 // someone else signs in on this device: drop the previous person's local copy first
+/* unsynced entries of a person who leaves this device wait here until they sign in again */
+const PK="hema-parked";
+const parked=()=>{try{return JSON.parse(localStorage.getItem(PK)||"{}")||{};}catch(e){return {};}};
+function park(u){if(!u||!unsynced())return true;const p=parked();p[u]={db,dels:sst.dels,trash};try{localStorage.setItem(PK,JSON.stringify(p));return true;}catch(e){return false;}}
 function ownDevice(){
-  const UK="hema-user",u=localStorage.getItem(UK);
-  if(u&&u!==PB.id()){db={};persist();sst={last:"",pushed:{},ids:{},dels:{}};saveSst();}
-  localStorage.setItem(UK,PB.id());
+  const UK="hema-user",u=localStorage.getItem(UK),id=PB.id();
+  if(u&&u!==id){park(u);db={};trash={};saveTrash();persist();sst={last:"",pushed:{},ids:{},dels:{}};saveSst();}
+  localStorage.setItem(UK,id);
+  const p=parked(),m=p[id];if(!m)return;
+  for(const k in m.db)if(!db[k]||(db[k].updated||0)<(m.db[k].updated||0))db[k]=m.db[k];
+  Object.assign(sst.dels,m.dels);Object.assign(trash,m.trash);for(const k in m.dels)delete db[k];
+  persist();saveTrash();saveSst();delete p[id];localStorage.setItem(PK,JSON.stringify(p));
 }
 window.addEventListener("pb-logout",()=>showLogin("Please sign in again."));
 async function logout(){
   if(PB.ok()&&navigator.onLine){try{await syncNow();}catch(e){}}
-  const unsynced=Object.keys(sst.dels).length||Object.keys(db).some(k=>okKey(k)&&sst.pushed[k]!==hsh(JSON.stringify(db[k])));
-  if(unsynced&&!confirm("Some changes are not synced yet and will be lost. Sign out anyway?"))return;
-  PB.logout();localStorage.removeItem(KEY);localStorage.removeItem(SK);location.reload();
+  if(unsynced()&&!confirm("Some changes are not synced yet. They stay on this device until you sign in here again. Sign out?"))return;
+  if(!park(PB.id())){toast("Could not set aside your unsynced changes – save a backup first");return;}
+  PB.logout();for(const k of [KEY,SK,TK])localStorage.removeItem(k);location.reload();
 }
 
 /* ========== start ========== */
@@ -1249,7 +1477,9 @@ document.querySelector(".brand").addEventListener("click",()=>{progEx=null;openW
 render();catIdle();
 if(PB.ok()){hideLogin();syncNow();PB.refresh();}
 else showLogin(Object.keys(db).length?"Your session expired. Please sign in again.":"");
-if(active())setInterval(()=>{const el=$("elapsed"),a=active();if(el&&a)el.textContent=fmtDur(Date.now()-a.start);},30000);
+setInterval(tickElapsed,10000);
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{}); // opens without signal in the gym
 </script>
 </body>
 </html>
