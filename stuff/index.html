@@ -313,8 +313,8 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
   #dlg .dlg-body{gap:12px}
   .wrap{padding-bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 }
-/* iPhone Duo aufgeklappt (~890×626), Tablets & Handy quer: zwei Spalten, Mitte frei für den Knick */
-@media (pointer:coarse) and (min-width:761px) and (max-width:1024px), (min-width:761px) and (max-width:1024px) and (max-height:720px) and (pointer:coarse){
+/* Tablets hochkant: zwei Spalten */
+@media (pointer:coarse) and (min-width:761px) and (max-width:1024px) and (min-height:721px){
   :root{--hinge:44px}
   .list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:var(--hinge)}
   .bottombar{grid-template-columns:1fr 1fr 1fr var(--hinge) 1fr 96px 1fr;align-items:end}
@@ -334,13 +334,81 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
   .guide{max-width:none;column-count:2;column-gap:var(--hinge)}
   .guide details,.guide > *{break-inside:avoid}
 }
-/* Chrome/Android-Faltgeräte: echte Knickbreite verwenden */
-@media (horizontal-viewport-segments:2){
-  :root{--hinge:calc(env(viewport-segment-left 1 0) - env(viewport-segment-right 0 0) + 24px)}
-}
 @media (hover:hover){.mtile:hover{filter:brightness(1.05)}}
 
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* ---------- iPhone Duo und andere Falthandys ----------
+   Maße in Safari 27.1 laut WebKit: zu 382×580 (quer 594×368), offen 951×585 (hochkant 669×867),
+   zwei Apps nebeneinander je 385×571. Safari verrät den Knick noch nicht von selbst, er liegt in der Mitte. */
+@media (pointer:coarse) and (max-width:1024px){
+  .wrap{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+  .row.sel{background:var(--surface);box-shadow:inset 4px 0 0 var(--ink)}
+}
+/* Offen hochkant: Dinge als Foto-Kacheln */
+@media (pointer:coarse) and (min-width:620px) and (max-width:760px) and (min-height:700px){
+  .list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px;margin-top:12px}
+  .list .empty{grid-column:1/-1}
+  .row{display:flex;flex-direction:column;align-items:stretch;gap:8px;padding:0 0 12px;border:1px solid var(--rule);border-radius:14px;background:var(--surface);overflow:hidden}
+  .row .thumb{width:100%;height:auto;aspect-ratio:4/3;border:0;border-radius:0;background-color:var(--paper);font-size:2rem}
+  .row > div:not(.thumb){padding:0 12px}
+  .row .right{display:flex;justify-content:space-between;align-items:center;margin-top:auto}
+  .mgrid{grid-template-columns:repeat(4,1fr)}
+}
+/* Offen quer: wie ein aufgeschlagenes Buch. Links die Liste, rechts das Ding. (gleiche Bedingung wie "book" im Script) */
+@media (pointer:coarse) and (min-width:880px) and (max-width:1024px) and (min-height:480px) and (max-height:720px){
+  :root{--hinge:32px;--page:calc(50vw - var(--hinge)/2);--right:calc(50vw + var(--hinge)/2)}
+  body{height:100dvh;overflow:hidden}
+  body::before{content:"";position:fixed;top:0;bottom:0;left:calc(50vw - var(--hinge)/2);width:var(--hinge);background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--ink) 14%,transparent) 50%,transparent);pointer-events:none}
+  #inventory,#guide{position:fixed;top:0;bottom:0;left:0;width:var(--page);overflow-y:auto;overscroll-behavior:contain;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(100px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
+  .toolbar{margin-top:0}
+  .bottombar{right:auto;width:var(--page);padding-left:max(6px,env(safe-area-inset-left,0px))}
+  header{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:var(--right);right:max(20px,env(safe-area-inset-right,0px));height:142px;align-content:start;border:0;padding:0}
+  header h1{font-size:1.5rem;width:100%}
+  .ledger b{font-size:1.5rem}
+  .due{position:fixed;top:calc(170px + env(safe-area-inset-top,0px));left:var(--right);right:max(20px,env(safe-area-inset-right,0px));max-height:calc(100dvh - 250px);overflow-y:auto;margin:0}
+  .wrap::after{content:"Tippe links auf ein Ding, dann öffnet es sich auf dieser Seite.";position:fixed;left:var(--right);right:20px;bottom:calc(18px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:.88rem;text-align:center}
+  .toast{left:calc(var(--page)/2);max-width:calc(var(--page) - 28px)}
+
+  dialog#dlg{position:fixed;inset:0 0 0 auto;width:var(--page);max-width:none;height:100dvh;border-left:1px solid var(--rule);box-shadow:-12px 0 30px rgba(0,0,0,.12);z-index:9;padding-right:env(safe-area-inset-right,0px)}
+  .dlg-foot{padding-bottom:calc(10px + env(safe-area-inset-bottom,0px))}
+
+  /* Ratgeber: links die Kapitel, rechts der Text */
+  .reading header,.reading .due{display:none}
+  .reading .wrap::after{content:none}
+  .guide summary{list-style:none;padding:12px 10px;border-radius:8px;font-size:1.02rem}
+  .guide summary::-webkit-details-marker{display:none}
+  .guide details{padding:0}
+  .guide details[open] summary{background:var(--surface);box-shadow:inset 4px 0 0 var(--ink)}
+  .guide .page{position:fixed;top:0;bottom:0;left:var(--right);right:0;overflow-y:auto;overscroll-behavior:contain;padding:calc(18px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) 28px 4px}
+  .guide .page ul{padding-left:20px}
+}
+/* Handy quer (auch Duo zu): Leiste an die Seite, damit in der geringen Höhe Platz bleibt */
+@media (pointer:coarse) and (orientation:landscape) and (max-width:1024px) and (max-height:479px){
+  .wrap{padding:8px max(14px,env(safe-area-inset-right,0px)) 16px calc(82px + env(safe-area-inset-left,0px))}
+  header{flex-wrap:nowrap;border-bottom-width:1px;padding-bottom:6px}
+  header h1{display:none}
+  .ledger b{font-size:1rem}
+  .toolbar{flex-wrap:nowrap;margin:8px 0}
+  .filters{order:1;flex:0 1 46%!important}
+  .bottombar{top:0;bottom:0;right:auto;width:calc(68px + env(safe-area-inset-left,0px));grid-template-columns:1fr;grid-template-rows:repeat(5,1fr);align-items:center;border-top:0;border-right:1px solid var(--rule);padding:6px 4px 6px calc(4px + env(safe-area-inset-left,0px))}
+  .bottombar button,.bottombar label{font-size:.66rem;min-height:44px;padding:2px 0}
+  .bottombar .fab{order:-1;width:54px;height:54px;margin:0;border-width:2px!important}
+  .toast{bottom:16px}
+  .tabs{margin-right:0;margin-left:0;padding:0}
+  .dlg-head{min-height:0;padding-top:4px;padding-bottom:4px}
+  .dlg-foot{padding-top:5px;padding-bottom:calc(5px + env(safe-area-inset-bottom,0px))}
+  .dlg-foot .btn{min-height:44px}
+  #dlg .dlg-body{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
+  .mgrid{grid-template-columns:repeat(5,1fr)}
+}
+@media (pointer:coarse) and (orientation:landscape) and (min-width:761px) and (max-width:1024px) and (max-height:479px){
+  .list{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);column-gap:24px}
+  .list .empty{grid-column:1/-1}
+}
+/* Wo der Browser den Knick meldet (Chrome; Safari vorerst nur mit Entwickler-Schalter): echte Breite verwenden */
+@media (horizontal-viewport-segments:2){
+  :root{--hinge:calc(env(viewport-segment-left 1 0,0px) - env(viewport-segment-right 0 0,0px) + 24px)}
+}
 .login{display:grid;place-items:center;min-height:100vh;min-height:100svh;padding:20px}
 body.signedout>:not(.login):not(.toast):not(script){display:none!important}
 .login input{min-height:50px;font-size:16px}
@@ -924,13 +992,26 @@ function renderList(){
       <div><h3>${esc(i.name)}${mc}</h3>
         <div class="meta">${esc([i.room,i.category,i.condition].filter(Boolean).join(", "))}${n?` · ${n} Vergleich${n>1?"e":""}, Median ${eur(med)}`:""}</div>${flag}</div>
       <div class="right"><div class="price${pl==="—"?" none":""}">${pl}</div><span class="pill s-${i.status}">${label[i.status]}</span></div></li>`;}).join("");
+  markOpen();
   rows.forEach(i=>{const m=(i.media||[])[0];if(m)paintThumb(i.id,m,document.querySelector(`.thumb[data-tid="${i.id}"]`));});
 }
 function render(){renderStats();renderDue();renderTabs();renderFilters();renderList();renderMeter();}
 
+/* Aufgeklapptes Falthandy quer: Liste links, Ding oder Ratgeber-Kapitel rechts */
+const book=matchMedia("(pointer:coarse) and (min-width:880px) and (max-width:1024px) and (min-height:480px) and (max-height:720px)");
+const chapters=[...document.querySelectorAll("#guide > details")];
+chapters.forEach(d=>{ // Kapiteltext in einen eigenen Kasten, damit er auf der rechten Seite stehen kann
+  const page=document.createElement("div");page.className="page";page.append(...[...d.childNodes].filter(n=>n.nodeName!=="SUMMARY"));d.append(page);
+  d.querySelector("summary").addEventListener("click",e=>{if(!book.matches)return;e.preventDefault();showChapter(d);});
+});
+function showChapter(d){chapters.forEach(x=>{x.open=x===d;});d.querySelector(".page").scrollTop=0;}
+function bookGuide(){if(book.matches&&!$("guide").hidden)showChapter(chapters.find(d=>d.open)||chapters[0]);}
+
 /* Ansicht wechseln */
-function setView(g){$("guide").hidden=!g;$("inventory").hidden=g;
-  [["vGuide",g],["vInv",!g],["bGuide",g],["bInv",!g]].forEach(([id,v])=>$(id).setAttribute("aria-pressed",v));window.scrollTo({top:0});}
+function setView(g){
+  if(book.matches&&$("dlg").open){if(!mayLeave())return;$("dlg").close();}
+  document.body.classList.toggle("reading",g);$("guide").hidden=!g;$("inventory").hidden=g;
+  [["vGuide",g],["vInv",!g],["bGuide",g],["bInv",!g]].forEach(([id,v])=>$(id).setAttribute("aria-pressed",v));window.scrollTo({top:0});bookGuide();}
 $("vInv").onclick=()=>setView(false);$("vGuide").onclick=()=>setView(true);
 $("bInv").onclick=()=>setView(false);$("bGuide").onclick=()=>setView(true);
 document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=async()=>{
@@ -985,7 +1066,19 @@ function fill(it){
   draftComps=JSON.parse(JSON.stringify(it.comps||[]));
   initDraftMedia(it);renderComps();updateWh();onStatus();$("priceHint").textContent="";
 }
+// Aufgeklappt bleibt die Liste daneben bedienbar, sonst liegt das Formular über allem
+function showForm(){if(book.matches)$("dlg").show();else $("dlg").showModal();markOpen();}
+function markOpen(){document.querySelectorAll(".row").forEach(r=>r.classList.toggle("sel",book.matches&&$("dlg").open&&r.dataset.id===draftId));}
+// Auf- oder Zuklappen mitten im Eintippen: Formular umhängen, Eingaben, Position und Tastatur behalten
+book.addEventListener("change",()=>{
+  bookGuide();
+  if(!$("dlg").open)return;
+  const body=$("dlg").querySelector(".dlg-body"),y=body.scrollTop,f=document.activeElement;
+  $("dlg").close();showForm();body.scrollTop=y;
+  if(f&&$("dlg").contains(f))f.focus({preventScroll:true});
+});
 function openEditor(id,carry){
+  if(!$("guide").hidden)setView(false);
   editing=id?items.find(i=>i.id===id):null;
   form.reset();moreSell=false;
   fill(editing||{status:"unsorted",...(carry||{})});
@@ -994,8 +1087,8 @@ function openEditor(id,carry){
   $("delBtn").hidden=!editing;$("delBtn").querySelector(".t").textContent="Löschen";$("delBtn").dataset.armed="";
   $("cPrice").value=$("cTitle").value=$("cUrl").value="";
   openState=snapshot();
-  if(!$("dlg").open)$("dlg").showModal();
-  if(!matchMedia("(pointer:coarse)").matches||editing)form.name.focus({preventScroll:true});
+  if(!$("dlg").open)showForm();else markOpen();
+  if(!matchMedia("(pointer:coarse)").matches)form.name.focus({preventScroll:true});
 }
 function collect(){
   const checks={};CHECKS.forEach(([k])=>checks[k]=form["chk_"+k].checked);
@@ -1009,7 +1102,13 @@ function collect(){
 const snapshot=()=>JSON.stringify({...collect(),updated:0,media:draftMedia.map(m=>m.id)})+["cPrice","cTitle","cUrl"].map(k=>$(k).value).join("|");
 let openState="";
 const dirty=()=>$("dlg").open&&(snapshot()!==openState||!!mediaBusy);
-function closeForm(){if(!dirty()||confirm("Deine Änderungen sind noch nicht gespeichert. Trotzdem schließen?"))$("dlg").close();}
+const mayLeave=()=>!dirty()||confirm("Deine Änderungen sind noch nicht gespeichert. Trotzdem schließen?");
+function closeForm(){if(mayLeave())$("dlg").close();}
+// Von Liste und Leiste aus öffnen: aufgeklappt kann rechts noch ein anderes Ding offen sein
+function switchTo(id){
+  if($("dlg").open){if(!mayLeave())return false;dropDraft();}
+  openEditor(id);return true;
+}
 $("closeBtn").onclick=closeForm;
 // Auch Datei-Auswahlfelder melden "cancel": nur auf den Dialog selbst reagieren
 $("dlg").addEventListener("cancel",e=>{if(e.target===$("dlg")){e.preventDefault();closeForm();}});
@@ -1507,10 +1606,8 @@ function initDraftMedia(it){
   }
   renderMedia();
 }
-$("dlg").addEventListener("close",()=>{
-  if(!savedFlag)newDraftIds.forEach(id=>discardLocal(id));
-  newDraftIds=new Set();
-});
+function dropDraft(){if(!savedFlag)newDraftIds.forEach(id=>discardLocal(id));newDraftIds=new Set();}
+$("dlg").addEventListener("close",()=>{if($("dlg").open)return;dropDraft();markOpen();}); // beim Umhängen ist es schon wieder offen
 window.addEventListener("kassa-ready",()=>{processQueue();render();});
 window.addEventListener("online",processQueue);
 setInterval(processQueue,20000);
@@ -1544,13 +1641,12 @@ if(PB.ok())setTimeout(repairMedia,6000);
 
 
 /* Liste */
-$("addBtn").onclick=()=>openEditor(null);
-$("bAdd").onclick=()=>openEditor(null);
-["quickCam","quickGal"].forEach(id=>$(id).onchange=e=>{const f=[...e.target.files];e.target.value="";if(!f.length)return;openEditor(null);addFiles(f);});
+$("addBtn").onclick=$("bAdd").onclick=()=>switchTo(null);
+["quickCam","quickGal"].forEach(id=>$(id).onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length&&switchTo(null))addFiles(f);});
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(b){tab=b.dataset.k;renderTabs();renderList();}};
-$("list").onclick=e=>{const r=e.target.closest(".row");if(r)openEditor(r.dataset.id);};
-$("list").onkeydown=e=>{if(e.key==="Enter"){const r=e.target.closest(".row");if(r)openEditor(r.dataset.id);}};
-$("due").onclick=e=>{const id=e.target.dataset.open;if(id)openEditor(id);};
+$("list").onclick=e=>{const r=e.target.closest(".row");if(r)switchTo(r.dataset.id);};
+$("list").onkeydown=e=>{if(e.key==="Enter"){const r=e.target.closest(".row");if(r)switchTo(r.dataset.id);}};
+$("due").onclick=e=>{const id=e.target.dataset.open;if(id)switchTo(id);};
 document.addEventListener("click",e=>{const m=document.querySelector("details.more[open]");if(m&&(!m.contains(e.target)||e.target.closest(".menu button")))m.open=false;});
 ["q","roomFilter","sort"].forEach(id=>$(id).addEventListener("input",renderList));
 
