@@ -74,6 +74,8 @@ details.more .menu{position:absolute;right:0;top:110%;background:var(--surface);
 .due h2{font-size:1.05rem;margin-bottom:6px}
 .due ul{margin:0;padding-left:18px}
 .due button{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;color:inherit}
+.due a{color:inherit;font-weight:700}
+.due li{margin:4px 0}
 .meter{font-size:.85rem;color:var(--muted);margin:-4px 0 10px}
 
 .tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--rule);margin-bottom:8px}
@@ -116,7 +118,8 @@ legend{font-family:var(--font-head);font-weight:700;padding:0 6px}
 .comp{display:grid;grid-template-columns:1fr 90px 120px auto;gap:8px;align-items:center;padding:6px 0;border-bottom:1px dashed var(--rule)}
 .comp a,.comp span.t{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .comp .date{color:var(--muted);font-size:.8rem}
-.addcomp{display:grid;grid-template-columns:1fr 1fr 90px auto;gap:8px;margin-top:10px}
+.addcomp{display:grid;grid-template-columns:90px 1fr 1fr auto;gap:8px;margin-top:10px}
+.searches{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
 .dlg-foot{display:flex;flex-wrap:wrap;gap:10px;justify-content:space-between;padding:14px 20px;border-top:1px solid var(--rule);position:sticky;bottom:0;background:var(--surface)}
 .dlg-foot .r{display:flex;gap:10px;flex-wrap:wrap}
 
@@ -253,7 +256,8 @@ fieldset{min-width:0}
   .vw-nav{display:none}
   .comp{grid-template-columns:1fr auto;}
   .comp .date{grid-column:1}
-  .addcomp{grid-template-columns:1fr 90px}
+  .addcomp{grid-template-columns:104px 1fr}
+  .searches .btn{flex:1 1 auto;min-height:46px;display:flex;align-items:center;justify-content:center}
   .addcomp #cUrl{grid-column:1/-1;order:3}
   .addcomp #cAdd{grid-column:1/-1;order:4;min-height:44px}
 }
@@ -496,7 +500,7 @@ body.signedout>:not(.login):not(.toast):not(script){display:none!important}
       <ul>
         <li><b>Klein anfangen.</b> Verkaufe zuerst ein paar einfache, gefragte Dinge (Markenware, Spielzeug, Werkzeug, Elektronik die funktioniert) eher günstig. Jede abgeschlossene Transaktion bringt dir Bewertungen, und Bewertungen machen jede weitere Anzeige glaubwürdiger.</li>
         <li><b>Schnell antworten.</b> Wer innerhalb von ein, zwei Stunden antwortet, verkauft deutlich öfter. Schalte Push-Nachrichten in der willhaben-App ein.</li>
-        <li><b>Profil vollständig.</b> Ein echtes Profilfoto hast du schon – gut. Ein kurzer, freundlicher Profiltext und ein ungefährer Abholort helfen zusätzlich.</li>
+        <li><b>Profil vollständig.</b> Profilfoto, ein kurzer, freundlicher Profiltext und ein ungefährer Abholort schaffen Vertrauen.</li>
         <li><b>Pro Abend 3–5 Anzeigen.</b> Lieber regelmäßig ein paar gute Anzeigen als einmal dreißig schnelle. In dieser Seite: Status „Verkaufen“ setzen, Checkliste abarbeiten, dann „Online“.</li>
       </ul>
     </details>
@@ -526,7 +530,8 @@ body.signedout>:not(.login):not(.toast):not(script){display:none!important}
     <details>
       <summary>Preis finden</summary>
       <ul>
-        <li>Öffne über das Formular die willhaben-Suche und trag 3–6 wirklich vergleichbare Anzeigen ein (gleiches Modell, ähnlicher Zustand).</li>
+        <li>Tippe im Ding auf „Auf willhaben suchen“. Der Name ist dort schon eingetragen. Dann die Preise von 3–6 wirklich vergleichbaren Anzeigen eintragen (gleiches Modell, ähnlicher Zustand).</li>
+        <li>„eBay: verkaufte Artikel“ zeigt, was Leute tatsächlich bezahlt haben. Hilft vor allem bei Sammlerstücken, Spielen und Technik.</li>
         <li><b>Achtung:</b> Was du siehst, sind <i>Angebotspreise</i>, nicht Verkaufspreise. Teure Ladenhüter bleiben lange online und verzerren nach oben. Realistisch landet man oft etwas unter dem Median – die Seite zeigt dir dafür ein „realistisches Ziel“ (ca. 85 % vom Median) als Faustregel.</li>
         <li>Lege deine <b>Schmerzgrenze</b> vorher fest und setz den Anzeigenpreis 10–15 % darüber. Dann kannst du nachgeben, ohne zu verlieren.</li>
         <li>„VB“ (Verhandlungsbasis) lädt zum Feilschen ein. Bei billigen Dingen lieber einen fairen Fixpreis.</li>
@@ -600,6 +605,31 @@ body.signedout>:not(.login):not(.toast):not(script){display:none!important}
         <li>Im Zweifel beim Finanzamt oder einer Steuerberatung nachfragen. Keine Steuerberatung.</li>
       </ul>
     </details>
+
+    <details id="elsewhere">
+      <summary>Abseits von willhaben: was wo besser geht</summary>
+      <p>Für das meiste reicht willhaben: Möbel, Haushalt, Werkzeug, Kinderkram. Eine andere Plattform lohnt sich, wenn sie die passenden Käufer hat. Gebühren: Stand Dezember 2026, vor dem Einstellen kurz prüfen.</p>
+      <ul>
+        <li><b>Videospiele und Konsolen.</b> Einzelne gesuchte Titel und Retro mit Schachtel und Anleitung: <a href="https://www.ebay.de" target="_blank" rel="noopener noreferrer">eBay</a>, dort suchen Sammler aus ganz Europa. Schnell und ohne Einzelverkauf: Ankauf in Wien, z. B. <a href="https://www.videogamepalace.at/" target="_blank" rel="noopener noreferrer">VideoGamePalace</a> (Angebot nach Fotos), <a href="https://videogamestore.at/de/products/wir-kaufen-deine-gebrauchten-spiele-und-konsolen" target="_blank" rel="noopener noreferrer">Video Game Store</a> oder <a href="https://www.playhero.at/" target="_blank" rel="noopener noreferrer">Playhero</a>. Ein Händler zahlt weniger, weil er selbst noch verdienen muss. Zwei Angebote einholen.</li>
+        <li><b>Seltenes und Sammlerstücke allgemein.</b> <a href="https://www.ebay.de" target="_blank" rel="noopener noreferrer">eBay</a> als Auktion, wenn du den Wert nicht kennst und es mehrere Interessenten gibt. Sonst Fixpreis. Mindestens so viel verlangen, wie du brauchst, denn eine Auktion mit einem Bieter endet beim Startpreis. Die Gebühr hängt vom Land ab, eBay zeigt sie vor dem Einstellen.</li>
+        <li><b>Kleidung, Schuhe, Taschen, Kindersachen.</b> <a href="https://www.vinted.at" target="_blank" rel="noopener noreferrer">Vinted</a>: keine Gebühr für Verkäufer, den Käuferschutz zahlt der Käufer. Seit Juni 2026 sehen auch Käufer in Deutschland deine Anzeigen. Elektronik und Haushaltssachen gehen dort inzwischen auch.</li>
+        <li><b>Pokémon-, Magic- und andere Sammelkarten.</b> <a href="https://www.cardmarket.com" target="_blank" rel="noopener noreferrer">Cardmarket</a>, für Private rund 5 % Gebühr. Lohnt sich für einzelne Karten mit Wert. Den Rest als Paket auf willhaben.</li>
+        <li><b>LEGO.</b> Ganze Sets auf willhaben oder eBay. Einzelne Figuren und Teile auf <a href="https://www.bricklink.com" target="_blank" rel="noopener noreferrer">BrickLink</a>: rund 3 % plus Zahlungsgebühr. Verkaufen geht erst, wenn du dort einmal gekauft und eine positive Bewertung hast. Für eine einzelne Kiste ist das zu viel Aufwand.</li>
+        <li><b>Schallplatten und CDs für Sammler.</b> <a href="https://www.discogs.com/de/" target="_blank" rel="noopener noreferrer">Discogs</a>, 9 % Gebühr, auch auf den Versand. Dort steht zu fast jeder Pressung, um wie viel sie zuletzt verkauft wurde.</li>
+        <li><b>Uhren, Münzen, Kunst, Antikes, Design.</b> <a href="https://www.catawiki.com/de/" target="_blank" rel="noopener noreferrer">Catawiki</a> (Online-Auktion, ab etwa 50 € Wert, 12,5 % plus 1 bis 10 €) oder <a href="https://www.dorotheum.com" target="_blank" rel="noopener noreferrer">Dorotheum</a>. Dort ist die erste Einschätzung gratis und unverbindlich, die Provision steht im Vertrag. Bei Erbstücken zuerst schätzen lassen, dann verkaufen.</li>
+        <li><b>Handys, Tablets, Laptops.</b> Privat bringt meist mehr. Ankauf ist bequemer und ohne Käufer-Diskussion: Angebote von <a href="https://www.refurbed.at" target="_blank" rel="noopener noreferrer">refurbed</a> und <a href="https://www.rebuy.de/verkaufen" target="_blank" rel="noopener noreferrer">rebuy</a> vergleichen. Vorher: Daten sichern, bei iPhones „Wo ist?“ und Apple-Konto abmelden, dann zurücksetzen.</li>
+        <li><b>Bücher, DVDs, normale CDs und Spiele.</b> <a href="https://www.momox.at" target="_blank" rel="noopener noreferrer">momox</a>: Strichcode scannen, gratis einschicken, Geld aufs Konto. Pro Stück oft nur Centbeträge. Gut für ganze Kisten, schlecht für Raritäten.</li>
+        <li><b>Der Rest.</b> Einen Flohmarkt-Tag machen, als Paket verkaufen oder verschenken.</li>
+      </ul>
+      <p><b>So gehst du vor</b></p>
+      <ul>
+        <li>Zuerst die fünf wertvollsten Dinge. Die bringen oft mehr als fünfzig kleine.</li>
+        <li>Rechne ehrlich: Preis minus Gebühr, Versand und Material. Unter etwa 10 € bleibt mit Versand wenig übrig.</li>
+        <li>Mit einer Plattform zusätzlich zu willhaben anfangen, nicht mit fünf.</li>
+        <li>Ein Ding darf auf zwei Plattformen stehen. Sobald es verkauft ist, sofort überall löschen.</li>
+        <li>Die Betrugsregeln oben gelten überall: im Chat der Plattform bleiben, nie über zugeschickte Links „Geld empfangen“.</li>
+      </ul>
+    </details>
   </section>
 </div>
 
@@ -607,7 +637,7 @@ body.signedout>:not(.login):not(.toast):not(script){display:none!important}
   <form method="dialog" id="form">
     <div class="dlg-head">
       <h2 id="dlgTitle">Ding erfassen</h2>
-      <button class="btn small icobtn" id="closeBtn" value="cancel" formnovalidate aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="t">Schließen</span></button>
+      <button class="btn small icobtn" id="closeBtn" type="button" aria-label="Schließen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg><span class="t">Schließen</span></button>
     </div>
     <div class="dlg-body">
       <div class="col-a">
@@ -648,17 +678,19 @@ body.signedout>:not(.login):not(.toast):not(script){display:none!important}
       </div>
       <div class="col-b">
       <fieldset id="sellBlock">
-        <legend>Vergleichsanzeigen auf willhaben</legend>
-        <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:end">
-          <label style="flex:1 1 240px">Suchbegriffe<input name="keywords" placeholder="Leer = Name wird verwendet"></label>
-          <a class="btn small" id="whLink" target="_blank" rel="noopener">willhaben-Suche öffnen</a>
+        <legend>Preisvergleich</legend>
+        <label>Suchbegriffe<input name="keywords" placeholder="Leer = Name wird verwendet" autocomplete="off"></label>
+        <div class="searches">
+          <a class="btn primary" id="whLink" target="_blank" rel="noopener noreferrer">Auf willhaben suchen</a>
+          <a class="btn" id="ebLink" target="_blank" rel="noopener noreferrer">eBay: verkaufte Artikel</a>
         </div>
+        <p class="hint" id="searchHint"></p>
         <div class="compstats" id="compStats"></div>
         <div id="compList"></div>
         <div class="addcomp">
-          <input id="cTitle" placeholder="Titel der Anzeige">
-          <input id="cUrl" placeholder="Link zur Anzeige" type="url">
-          <input id="cPrice" placeholder="€" inputmode="decimal">
+          <input id="cPrice" placeholder="Preis €" aria-label="Preis der Vergleichsanzeige" inputmode="decimal" autocomplete="off">
+          <input id="cTitle" placeholder="Titel (optional)" aria-label="Titel der Vergleichsanzeige" autocomplete="off">
+          <input id="cUrl" placeholder="Link (optional)" aria-label="Link zur Vergleichsanzeige" type="url" autocomplete="off">
           <button type="button" class="btn small" id="cAdd">Hinzufügen</button>
         </div>
         <p class="hint">Nur wirklich vergleichbare Anzeigen: gleiches Modell, ähnlicher Zustand. 3–6 reichen.</p>
@@ -706,7 +738,7 @@ body.signedout>:not(.login):not(.toast):not(script){display:none!important}
       <button type="button" class="btn danger icobtn" id="delBtn" aria-label="Löschen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg><span class="t">Löschen</span></button>
       <div class="r">
         <button class="btn" value="next" id="nextBtn"><span class="d">Speichern &amp; nächstes</span><span class="m">Speichern &amp; neu</span></button>
-        <button class="btn primary" value="save">Speichern</button>
+        <button class="btn primary" id="saveBtn" value="save">Speichern</button>
       </div>
     </div>
   </form>
@@ -765,7 +797,8 @@ const ONLINE=CFG.backend==="supabase";
 // Liste vorfinden, hielte sie alle Einträge für gelöscht und würde das an den Server melden.
 const KEY=ONLINE?"stuff-v1":"entruempeln-v1",MEDIADB=ONLINE?"stuff-media":"entruempeln-media";
 const DAY=864e5;
-const eur=n=>new Intl.NumberFormat("de-AT",{style:"currency",currency:"EUR",maximumFractionDigits:0}).format(n||0);
+// Cent nur zeigen, wenn es welche gibt
+const eur=n=>{const d=Number.isInteger(n||0)?0:2;return new Intl.NumberFormat("de-AT",{style:"currency",currency:"EUR",minimumFractionDigits:d,maximumFractionDigits:d}).format(n||0);};
 const num=v=>{const n=parseFloat(String(v??"").replace(/\s|€/g,"").replace(",","."));return isNaN(n)?null:n};
 // Geldbeträge: Punkt vor genau drei Ziffern ist ein Tausenderpunkt ("1.200" = 1200, "1.200,50" = 1200.5)
 const money=v=>{let s=String(v??"").replace(/\s|€/g,"");
@@ -777,22 +810,36 @@ const safeUrl=u=>{try{const x=new URL(String(u||"").trim());return /^https?:$/.t
 // Altes Einzelfoto: nur Bild-Data-URLs als CSS-Hintergrund zulassen
 const safePhoto=p=>/^data:image\/(jpeg|png|webp|gif);base64,[A-Za-z0-9+\/=]+$/.test(p||"")?p:"";
 const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,7);
-const today=()=>new Date().toISOString().slice(0,10);
+// Lokales Datum (toISOString wäre UTC und kurz nach Mitternacht noch der Vortag)
+const today=()=>new Date().toLocaleDateString("sv-SE");
 const daysSince=d=>d?Math.floor((Date.now()-new Date(d).getTime())/DAY):0;
 const $=id=>document.getElementById(id);
+
+// Einträge aus Browser, Sicherung und Server vereinheitlichen, damit ein kaputter Eintrag nicht die ganze Liste lahmlegt
+const okId=k=>typeof k==="string"&&/^[a-z0-9]{1,64}$/.test(k);
+function clean(i){
+  if(!i||typeof i!=="object"||!okId(i.id))return null;
+  if(typeof i.name!=="string"||!i.name)i.name="Ohne Namen";
+  if(!STATUSES.some(([k])=>k===i.status))i.status="unsorted";
+  if(i.handover&&!["beides","abholung","versand"].includes(i.handover))i.handover="beides";
+  if(i.comps&&!Array.isArray(i.comps))i.comps=[];
+  if(i.media&&!(Array.isArray(i.media)&&i.media.every(m=>m&&okId(m.id)&&okId(m.ext))))
+    i.media=Array.isArray(i.media)?i.media.filter(m=>m&&okId(m.id)&&okId(m.ext)):[];
+  return i;
+}
 
 let items=[],tab="all",editing=null,draftComps=[],draftPhoto=null,canSave=true;
 
 function load(){
-  try{const raw=localStorage.getItem(KEY);items=raw?JSON.parse(raw):[];}
+  try{const raw=localStorage.getItem(KEY);items=(raw?JSON.parse(raw):[]).map(clean).filter(Boolean);}
   catch(e){items=[];canSave=false;
-    $("storageWarn").innerHTML='<div class="warn">Dieser Browser erlaubt hier kein Speichern. Datei direkt vom Computer öffnen (Doppelklick) oder regelmäßig „Sicherung herunterladen“.</div>';}
+    $("storageWarn").innerHTML='<div class="warn">Dieser Browser erlaubt hier kein Speichern. Bitte den privaten Modus beenden oder einen anderen Browser verwenden.</div>';}
 }
 function save(fromSync){
   if(!canSave)return;
   if(!fromSync&&typeof syncSoon==="function")syncSoon();
   try{localStorage.setItem(KEY,JSON.stringify(items));}
-  catch(e){toast("Speicher voll – ein paar Fotos entfernen und eine Sicherung herunterladen.");}
+  catch(e){toast("Browser-Speicher voll. Bitte eine Sicherung herunterladen.");}
   renderMeter();
 }
 function renderMeter(){
@@ -806,7 +853,10 @@ function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");cle
 function median(a){if(!a.length)return null;const s=[...a].sort((x,y)=>x-y),m=Math.floor(s.length/2);return s.length%2?s[m]:(s[m-1]+s[m])/2;}
 const compPrices=it=>(it.comps||[]).map(c=>c.price).filter(p=>p!=null);
 const valueOf=it=>it.askPrice??median(compPrices(it))??it.minPrice??0;
-const whUrl=w=>"https://www.willhaben.at/iad/kaufen-und-verkaufen/marketplace?keyword="+encodeURIComponent(w||"");
+const whUrl=w=>"https://www.willhaben.at/iad/kaufen-und-verkaufen/marktplatz?keyword="+encodeURIComponent(w);
+// eBay zeigt als einzige große Plattform, was wirklich bezahlt wurde
+const ebayUrl=w=>"https://www.ebay.de/sch/i.html?LH_Sold=1&LH_Complete=1&_nkw="+encodeURIComponent(w);
+const searchTerm=it=>(it.keywords||it.name||"").trim();
 const staleDays=it=>it.status==="listed"?daysSince(it.lastPriceChange||it.listedDate):0;
 
 function renderStats(){
@@ -820,9 +870,15 @@ function renderDue(){
   const noComps=items.filter(i=>i.status==="sell"&&!compPrices(i).length);
   const year=new Date().getFullYear();
   const soldYear=items.filter(i=>i.status==="sold"&&(i.soldDate||"").startsWith(year));
-  const lines=[];
-  stale.forEach(i=>lines.push(`<li><button data-open="${i.id}">${esc(i.name)}</button> ist seit ${staleDays(i)} Tagen unverändert online – Preis um ca. 10 % senken oder Fotos verbessern.</li>`));
-  if(noComps.length)lines.push(`<li>${noComps.length} Ding${noComps.length>1?"e":""} auf „Verkaufen“ ohne Vergleichspreis – erst recherchieren, dann online stellen.</li>`);
+  const noPrice=items.filter(i=>i.status==="sold"&&i.soldPrice==null);
+  const lines=[],MAX=3;
+  // Höchstens drei Dinge je Hinweis, der Rest wird nur gezählt
+  const add=(list,line)=>{list.slice(0,MAX).forEach(i=>lines.push(`<li>${line(i)}</li>`));
+    if(list.length>MAX)lines.push(`<li>und ${list.length-MAX} weitere</li>`);};
+  const open=i=>`<button data-open="${i.id}">${esc(i.name)}</button>`;
+  add(stale,i=>`${open(i)} ist seit ${staleDays(i)} Tagen unverändert online. Preis um ca. 10 % senken oder Fotos verbessern.`);
+  add(noComps,i=>`${open(i)} braucht einen Vergleichspreis: <a href="${esc(whUrl(searchTerm(i)))}" target="_blank" rel="noopener noreferrer">auf willhaben suchen</a>`);
+  add(noPrice,i=>`${open(i)} ist verkauft, der Verkaufspreis fehlt noch.`);
   const soldSum=soldYear.reduce((a,i)=>a+(i.soldPrice||0),0);
   if(soldYear.length>=25||soldSum>=1700)lines.push(`<li>${soldYear.length} ${soldYear.length===1?"Verkauf":"Verkäufe"} um ${eur(soldSum)} in ${year}. Ab 30 Verkäufen oder 2.000 € Umsatz meldet die Plattform an die Finanzbehörde (siehe Ratgeber).</li>`);
   $("due").hidden=!lines.length;
@@ -858,8 +914,8 @@ function renderList(){
   const label=Object.fromEntries(STATUSES);
   $("list").innerHTML=rows.map(i=>{
     const n=(i.comps||[]).length,med=median(compPrices(i)),sd=staleDays(i);
-    const pl=i.status==="sold"?eur(i.soldPrice):(valueOf(i)?eur(valueOf(i)):"—");
-    const flag=sd>=14?`<div class="flag">${sd} Tage ohne Änderung</div>`:"";
+    const pl=i.status==="sold"?(i.soldPrice==null?"—":eur(i.soldPrice)):(valueOf(i)?eur(valueOf(i)):"—");
+    const flag=sd>=14?`<div class="flag">${sd} Tage ohne Änderung</div>`:i.status==="sold"&&i.soldPrice==null?`<div class="flag">Verkaufspreis fehlt</div>`:"";
     const md=i.media||[],nv=md.filter(m=>m.type==="video").length,np=md.length-nv;
     const mc=md.length?`<span class="mc">${[np?`${np} Foto${np>1?"s":""}`:"",nv?`${nv} Video${nv>1?"s":""}`:""].filter(Boolean).join(", ")}</span>`:"";
     const legacy=!md.length&&safePhoto(i.photo);
@@ -905,15 +961,19 @@ form.addEventListener("change",e=>{if(e.target.name==="status")onStatus();});
 function renderComps(){
   const p=draftComps.map(c=>c.price).filter(x=>x!=null);
   $("compStats").textContent=p.length
-    ?`${p.length} Vergleichsanzeige${p.length>1?"n":""}: Median ${eur(median(p))}, Spanne ${eur(Math.min(...p))}–${eur(Math.max(...p))}. Realistisches Ziel: ca. ${eur(median(p)*0.85)}.`
-    :"Noch keine Vergleiche. willhaben-Suche öffnen und 3–6 ähnliche Anzeigen eintragen.";
+    ?`${p.length} Vergleichsanzeige${p.length>1?"n":""}: Median ${eur(median(p))}, Spanne ${eur(Math.min(...p))}–${eur(Math.max(...p))}. Realistisches Ziel: ca. ${eur(Math.round(median(p)*0.85))}.`
+    :"Noch keine Vergleiche. Suche öffnen, dann die Preise von 3–6 ähnlichen Anzeigen eintragen.";
   $("compList").innerHTML=draftComps.map(c=>{const u=safeUrl(c.url);return `<div class="comp">
-    ${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(c.title||"Anzeige")}</a>`:`<span class="t">${esc(c.title||c.url)}</span>`}
+    ${u?`<a href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(c.title||"Anzeige ansehen")}</a>`:`<span class="t">${esc(c.title||c.url||"Vergleich")}</span>`}
     <span class="price">${c.price!=null?eur(c.price):"—"}</span>
     <span class="date">geprüft ${new Date(c.checked).toLocaleDateString("de-AT")}</span>
-    <button type="button" class="btn small" data-rm="${esc(c.id)}">Entfernen</button></div>`;}).join("");
+    <button type="button" class="btn small" data-rm="${esc(c.id)}" aria-label="Vergleich entfernen">Entfernen</button></div>`;}).join("");
 }
-const updateWh=()=>{$("whLink").href=whUrl(form.keywords.value||form.name.value);};
+function updateWh(){
+  const w=searchTerm({keywords:form.keywords.value.trim(),name:form.name.value});
+  [["whLink",whUrl],["ebLink",ebayUrl]].forEach(([id,url])=>{if(w)$(id).href=url(w);else $(id).removeAttribute("href");});
+  $("searchHint").textContent=w?`Sucht nach „${w}“. Auf willhaben siehst du Wunschpreise, bei eBay bezahlte Preise.`:"Zuerst oben einen Namen eintragen.";
+}
 
 function fill(it){
   ["name","category","room","keywords","notes","soldDate","size","pickup"].forEach(f=>form[f].value=it[f]??"");
@@ -932,6 +992,8 @@ function openEditor(id,carry){
   $("dlgTitle").textContent=editing?editing.name:"Ding erfassen";
   $("dlg").querySelector(".dlg-body").scrollTop=0;
   $("delBtn").hidden=!editing;$("delBtn").querySelector(".t").textContent="Löschen";$("delBtn").dataset.armed="";
+  $("cPrice").value=$("cTitle").value=$("cUrl").value="";
+  openState=snapshot();
   if(!$("dlg").open)$("dlg").showModal();
   if(!matchMedia("(pointer:coarse)").matches||editing)form.name.focus({preventScroll:true});
 }
@@ -943,39 +1005,74 @@ function collect(){
     handover:form.handover.value,size:form.size.value.trim(),weight:num(form.weight.value),pickup:form.pickup.value.trim(),
     checks,comps:draftComps,media:draftMedia.map(m=>({...m})),photo:draftMedia.length?null:draftPhoto,updated:Date.now()};
 }
-form.addEventListener("submit",e=>{
-  const act=e.submitter?.value;
-  if(act!=="save"&&act!=="next")return;
-  if(!form.name.value.trim()){e.preventDefault();form.name.focus();return;}
-  const d=collect(),prev=editing?{...editing}:null;
-  if(d.status==="listed"&&!(prev&&prev.listedDate))d.listedDate=today();
+// Stand beim Öffnen merken, um beim Schließen vor verlorenen Änderungen zu warnen
+const snapshot=()=>JSON.stringify({...collect(),updated:0,media:draftMedia.map(m=>m.id)})+["cPrice","cTitle","cUrl"].map(k=>$(k).value).join("|");
+let openState="";
+const dirty=()=>$("dlg").open&&(snapshot()!==openState||!!mediaBusy);
+function closeForm(){if(!dirty()||confirm("Deine Änderungen sind noch nicht gespeichert. Trotzdem schließen?"))$("dlg").close();}
+$("closeBtn").onclick=closeForm;
+// Auch Datei-Auswahlfelder melden "cancel": nur auf den Dialog selbst reagieren
+$("dlg").addEventListener("cancel",e=>{if(e.target===$("dlg")){e.preventDefault();closeForm();}});
+// Enter: im Preisvergleich hinzufügen, am PC speichern, am Handy nur die Tastatur schließen
+form.addEventListener("keydown",e=>{
+  if(e.key!=="Enter"||e.isComposing||e.target.tagName!=="INPUT")return;
+  e.preventDefault();
+  if(e.target.closest(".addcomp"))$("cAdd").click();
+  else if(pcView.matches)form.requestSubmit($("saveBtn"));
+  else e.target.blur();
+});
+function saveForm(){
+  addComp();
+  const d=collect();d.name=d.name||"Ohne Namen";
+  // Der Abgleich kann den Eintrag ersetzt haben, während das Formular offen war: immer den aktuellen nehmen
+  const cur=items.find(i=>i.id===draftId),prev=cur||editing;
+  if(d.status==="listed"&&(!prev||prev.status!=="listed")){d.listedDate=today();d.lastPriceChange="";}
   if(d.status==="listed"&&prev&&prev.status==="listed"&&prev.askPrice!==d.askPrice)d.lastPriceChange=today();
   if(d.status==="sold"&&!d.soldDate)d.soldDate=today();
-  const keep=new Set(d.media.map(m=>m.id));
-  if(prev)(prev.media||[]).filter(m=>!keep.has(m.id)).forEach(m=>removeMedia(prev.id,m));
-  if(editing)Object.assign(editing,d);else items.push({id:draftId,created:Date.now(),...d});
+  const kept=new Set(d.media.map(m=>m.id)),others=(cur&&cur.media)||[];
+  for(const m of others){
+    if(m.remote&&kept.has(m.id))d.media.find(x=>x.id===m.id).remote=true;
+    if(!kept.has(m.id)&&!openedMedia.some(x=>x.id===m.id))d.media.push(m); // inzwischen am anderen Gerät dazugekommen
+  }
+  openedMedia.filter(m=>!kept.has(m.id)).forEach(m=>removeMedia(draftId,m));
+  if(cur)Object.assign(cur,d);else items.push({created:Date.now(),...editing,id:draftId,...d});
   savedFlag=true;newDraftIds=new Set();
   save();render();setTimeout(processQueue,300);
-  if(act==="next"){e.preventDefault();toast("Gespeichert – nächstes Ding");
+  return d;
+}
+let waiting=false;
+form.addEventListener("submit",e=>{
+  const btn=e.submitter,act=btn?.value;
+  e.preventDefault();
+  if(!form.name.value.trim()){form.name.focus();return;}
+  if(mediaBusy){ // sonst landen noch nicht fertige Fotos beim nächsten Ding
+    if(!waiting){waiting=true;toast("Fotos werden noch verarbeitet, dann wird gespeichert");
+      mediaBusy.finally(()=>{waiting=false;if($("dlg").open)form.requestSubmit(btn);});}
+    return;
+  }
+  const d=saveForm();
+  if(act==="next"){toast("Gespeichert. Nächstes Ding");
     const cam=d.media.length&&matchMedia("(pointer:coarse)").matches;
     openEditor(null,{room:d.room,category:d.category});
     if(cam)$("camIn").click();}
-  else toast("Gespeichert");
+  else{$("dlg").close();toast("Gespeichert");}
 });
 $("delBtn").onclick=()=>{
   const b=$("delBtn");
   if(!b.dataset.armed){b.dataset.armed="1";b.querySelector(".t").textContent="Wirklich löschen?";return;}
-  (editing.media||[]).forEach(m=>removeMedia(editing.id,m));
-  items=items.filter(i=>i!==editing);save();render();$("dlg").close();toast("Gelöscht");setTimeout(processQueue,300);
+  const cur=items.find(i=>i.id===draftId);
+  ((cur||editing).media||[]).forEach(m=>removeMedia(draftId,m));
+  items=items.filter(i=>i.id!==draftId);save();render();$("dlg").close();toast("Gelöscht");setTimeout(processQueue,300);
 };
 form.name.addEventListener("input",updateWh);form.keywords.addEventListener("input",updateWh);
 
-$("cAdd").onclick=()=>{
+function addComp(){
   const title=$("cTitle").value.trim(),url=$("cUrl").value.trim(),price=money($("cPrice").value);
-  if(!title&&!url){$("cTitle").focus();return;}
+  if(price==null)return false;
   draftComps.push({id:uid(),title,url,price,checked:today()});
-  $("cTitle").value=$("cUrl").value=$("cPrice").value="";renderComps();$("cTitle").focus();
-};
+  $("cTitle").value=$("cUrl").value=$("cPrice").value="";renderComps();return true;
+}
+$("cAdd").onclick=()=>{if(!addComp())toast("Bitte einen Preis eintragen");$("cPrice").focus();};
 $("compList").onclick=e=>{const id=e.target.dataset.rm;if(id){draftComps=draftComps.filter(c=>c.id!==id);renderComps();}};
 $("suggestPrice").onclick=()=>{
   const m=median(draftComps.map(c=>c.price).filter(p=>p!=null)),min=money(form.minPrice.value);
@@ -984,7 +1081,7 @@ $("suggestPrice").onclick=()=>{
   if(min!=null&&ask<min*1.1)ask=min*1.1;
   ask=ask>=20?Math.round(ask/5)*5:Math.round(ask);
   form.askPrice.value=ask;
-  $("priceHint").textContent=`Vorschlag ${eur(ask)}${m!=null?` (Median der Vergleiche)`:""}${min!=null?`, mit Spielraum über deiner Schmerzgrenze von ${eur(min)}`:""}. Realistisch einplanen: ca. ${eur((m??ask)*0.85)}.`;
+  $("priceHint").textContent=`Vorschlag ${eur(ask)}${m!=null?` (Median der Vergleiche)`:""}${min!=null?`, mit Spielraum über deiner Schmerzgrenze von ${eur(min)}`:""}. Realistisch einplanen: ca. ${eur(Math.round((m??ask)*0.85))}.`;
 };
 $("copyAd").onclick=async()=>{
   const ho={beides:"Abholung oder Versand mit willhaben PayLivery möglich.",abholung:"Nur Selbstabholung.",versand:"Versand mit willhaben PayLivery."}[form.handover.value];
@@ -1007,7 +1104,7 @@ const idb=(()=>{let p=null;
     del:(s,k)=>tx(s,"readwrite",o=>o.delete(k)).catch(()=>{}),all:s=>tx(s,"readonly",o=>o.getAll()).catch(()=>[]),
     keys:s=>tx(s,"readonly",o=>o.getAllKeys()).catch(()=>[])};})();
 const memBlobs=new Map(), urls=new Map(), progress=new Map(), pendingIds=new Set();
-let draftMedia=[], draftId=null, newDraftIds=new Set(), savedFlag=false, prepared=null;
+let draftMedia=[], openedMedia=[], mediaBusy=null, draftId=null, newDraftIds=new Set(), savedFlag=false, prepared=null;
 const mPath=(itemId,m,thumb)=>`${itemId}/${m.id}${thumb?"_t.jpg":"."+m.ext}`;
 const objUrl=(k,b)=>{if(!urls.has(k))urls.set(k,URL.createObjectURL(b));return urls.get(k);};
 /* ===== Server: Anmeldung, Abgleich und Fotos/Videos =====
@@ -1023,7 +1120,7 @@ function pocketbaseBackend(){
     const h={};if(auth&&auth.token)h.Authorization=auth.token;
     let body=o.body;if(o.json!==undefined){h["Content-Type"]="application/json";body=JSON.stringify(o.json);}
     const r=await fetch(path,{method:o.method||"GET",headers:h,body});
-    if(r.status===401&&!o.noLogout){setAuth(null);window.dispatchEvent(new Event("pb-logout"));}
+    if(r.status===401&&!o.noLogout){setAuth(null);window.dispatchEvent(new Event("kassa-logout"));}
     if(!r.ok){const e=new Error(r.status+" "+(await r.text().catch(()=>"")).slice(0,200));e.status=r.status;throw e;}
     return r.status===204?null:r.json();
   }
@@ -1095,7 +1192,7 @@ function supabaseBackend(cfg){
   // Andere Tabs erneuern die Sitzung auch: immer die neueste verwenden
   window.addEventListener("storage",e=>{if(e.key===AK)auth=load();});
   const ok=()=>!!(auth&&auth.refresh);
-  const drop=()=>{setAuth(null);window.dispatchEvent(new Event("pb-logout"));};
+  const drop=()=>{setAuth(null);window.dispatchEvent(new Event("kassa-logout"));};
   async function call(path,o={}){
     const h={apikey:cfg.key,...o.headers};if(o.token)h.Authorization="Bearer "+o.token;
     let body;if(o.json!==undefined){h["Content-Type"]="application/json";body=JSON.stringify(o.json);}
@@ -1178,20 +1275,17 @@ function supabaseBackend(cfg){
 }
 const PB=ONLINE?supabaseBackend(CFG):pocketbaseBackend();
 
-const sbOk=()=>PB.ok();
 const fmtDur=s=>`${Math.floor(s/60)}:${String(Math.round(s%60)).padStart(2,"0")}`;
 const mb=n=>(n/1048576).toLocaleString("de-AT",{maximumFractionDigits:n<1048576*10?1:0})+" MB";
 const slug=s=>(s||"foto").toLowerCase().normalize("NFKD").replace(/[^\w]+/g,"-").replace(/^-|-$/g,"").slice(0,40)||"foto";
 idb.keys("queue").then(k=>{k.forEach(x=>pendingIds.add(x));renderMediaStat();});
 
-const remoteGet=path=>PB.getFile(path);
-const signedUrl=path=>PB.fileUrl(path);
 async function localBlob(k){if(memBlobs.has(k))return memBlobs.get(k);const b=await idb.get("blobs",k);if(b)memBlobs.set(k,b);return b||null;}
 async function getBlob(itemId,m,thumb){
   const k=m.id+(thumb?"_t":"");
   const l=await localBlob(k);if(l)return l;
   if(!m.remote)return null;
-  const b=await remoteGet(mPath(itemId,m,thumb));
+  const b=await PB.getFile(mPath(itemId,m,thumb));
   if(b&&(thumb||b.size<KEEP_LOCAL)){memBlobs.set(k,b);idb.put("blobs",k,b).catch(()=>{});}
   return b;
 }
@@ -1224,7 +1318,8 @@ async function processImage(f){
 const waitEv=(el,ev,ms)=>new Promise((res,rej)=>{const t=setTimeout(()=>rej(new Error("timeout")),ms);el.addEventListener(ev,()=>{clearTimeout(t);res();},{once:true});});
 async function processVideo(f){
   if(f.size>MAXV)throw new Error(`Video hat ${mb(f.size)} – maximal 50 MB. Kürzer aufnehmen (ca. 30 s) oder in 1080p statt 4K.`);
-  const mime=f.type||"video/mp4",ext={"video/quicktime":"mov","video/webm":"webm","video/3gpp":"3gp"}[mime]||"mp4";
+  // Der Server nimmt nur diese Formate an; alles andere (z. B. m4v) ist praktisch immer MP4
+  const ext={"video/quicktime":"mov","video/webm":"webm","video/3gpp":"3gp"}[f.type]||"mp4",mime=ext==="mp4"?"video/mp4":f.type;
   let thumb=null,dur=0,w=0,h=0;
   const v=document.createElement("video");v.muted=true;v.playsInline=true;v.setAttribute("playsinline","");v.preload="auto";
   const u=URL.createObjectURL(f);v.src=u;
@@ -1236,8 +1331,14 @@ async function processVideo(f){
   URL.revokeObjectURL(u);
   return{meta:{id:uid(),type:"video",ext,mime,w,h,dur:Math.round(dur),size:f.size,created:Date.now()},full:new Blob([f],{type:mime}),thumb};
 }
-async function addFiles(list){
-  const files=[...list];if(!files.length)return;
+function addFiles(list){
+  const files=[...list],itemId=draftId;if(!files.length)return Promise.resolve();
+  const run=(mediaBusy||Promise.resolve()).then(()=>processFiles(files,itemId));
+  mediaBusy=run;
+  return run.finally(()=>{if(mediaBusy===run)mediaBusy=null;});
+}
+async function processFiles(files,itemId){
+  const current=()=>draftId===itemId&&$("dlg").open; // Formular inzwischen geschlossen?
   const hint=$("mediaHint"),old=hint.textContent;
   let n=0;
   for(const f of files){
@@ -1245,9 +1346,10 @@ async function addFiles(list){
     try{
       const isV=(f.type||"").startsWith("video/")||/\.(mov|mp4|m4v|webm|3gp)$/i.test(f.name||"");
       const r=isV?await processVideo(f):await processImage(f);
+      if(!current())break;
       memBlobs.set(r.meta.id,r.full);if(r.thumb)memBlobs.set(r.meta.id+"_t",r.thumb);
       try{await idb.put("blobs",r.meta.id,r.full);if(r.thumb)await idb.put("blobs",r.meta.id+"_t",r.thumb);
-        await idb.put("queue",r.meta.id,{itemId:draftId,mediaId:r.meta.id});}catch(e){toast("Lokaler Speicher voll – bitte Seite neu laden");}
+        await idb.put("queue",r.meta.id,{itemId,mediaId:r.meta.id});}catch(e){toast("Lokaler Speicher voll – bitte Seite neu laden");}
       pendingIds.add(r.meta.id);newDraftIds.add(r.meta.id);
       draftMedia.push(r.meta);renderMedia();
     }catch(e){toast(e.message||"Datei konnte nicht gelesen werden");}
@@ -1265,40 +1367,48 @@ async function removeMedia(itemId,m){
 }
 
 /* Upload-Warteschlange */
-const xhrUpload=(path,blob,onp)=>PB.upload(path,blob,onp);
 function paintProgress(mid){const el=document.querySelector(`.mtile[data-mid="${mid}"] .up i`);if(el)el.style.width=Math.round((progress.get(mid)||0)*100)+"%";}
 let qRunning=false;
+const retryAt=new Map(); // fehlgeschlagene Uploads: frühestens nach einer Minute erneut, ohne die anderen aufzuhalten
 async function processQueue(){
-  if(qRunning||!sbOk()||!navigator.onLine)return;qRunning=true;
+  if(qRunning||!PB.ok()||!navigator.onLine)return;qRunning=true;
   try{
     const dels=(await idb.keys("dels")).map(String);
     if(dels.length){await PB.remove(dels);for(const k of dels)await idb.del("dels",k);}
     for(const e of await idb.all("queue")){
-      const it=items.find(i=>i.id===e.itemId),m=it&&(it.media||[]).find(x=>x.id===e.mediaId);
-      if(!m){if($("dlg").open&&draftMedia.some(x=>x.id===e.mediaId))continue;await discardLocal(e.mediaId);continue;}
-      const full=await localBlob(m.id),th=await localBlob(m.id+"_t");
-      if(!full){await discardLocal(m.id);continue;}
-      if(th)await xhrUpload(mPath(it.id,m,true),th);
-      await xhrUpload(mPath(it.id,m,false),full,p=>{progress.set(m.id,p);paintProgress(m.id);});
-      progress.delete(m.id);await idb.del("queue",m.id);pendingIds.delete(m.id);
-      if(m.type==="video"&&full.size>KEEP_LOCAL){memBlobs.delete(m.id);idb.del("blobs",m.id);}
-      // Objekte neu suchen: der Abgleich kann items inzwischen ersetzt haben
-      const it2=items.find(i=>i.id===e.itemId),m2=it2&&(it2.media||[]).find(x=>x.id===e.mediaId);
-      if(m2){m2.remote=true;it2.updated=Date.now();}
-      if(editing&&editing.id===e.itemId){const m3=(editing.media||[]).find(x=>x.id===e.mediaId);if(m3)m3.remote=true;}
-      const d=draftMedia.find(x=>x.id===m.id);if(d)d.remote=true;
-      save();
-      const tile=document.querySelector(`.mtile[data-mid="${m.id}"]`);if(tile){tile.querySelector(".pend")?.remove();tile.querySelector(".up")?.remove();}
-      renderMediaStat();
+      if((retryAt.get(e.mediaId)||0)>Date.now())continue;
+      try{await uploadOne(e);retryAt.delete(e.mediaId);}
+      catch(err){
+        console.warn("Upload:",err);progress.delete(e.mediaId);
+        if(err.message==="net"||!navigator.onLine)break;
+        retryAt.set(e.mediaId,Date.now()+60e3);
+      }
     }
   }catch(e){console.warn("Upload:",e);}
   finally{qRunning=false;renderMediaStat();}
 }
+async function uploadOne(e){
+  const it=items.find(i=>i.id===e.itemId),m=it&&(it.media||[]).find(x=>x.id===e.mediaId);
+  if(!m){if(!($("dlg").open&&draftMedia.some(x=>x.id===e.mediaId)))await discardLocal(e.mediaId);return;}
+  const full=await localBlob(m.id),th=await localBlob(m.id+"_t");
+  if(!full){await discardLocal(m.id);return;}
+  if(th)await PB.upload(mPath(it.id,m,true),th);
+  await PB.upload(mPath(it.id,m,false),full,p=>{progress.set(m.id,p);paintProgress(m.id);});
+  progress.delete(m.id);await idb.del("queue",m.id);pendingIds.delete(m.id);
+  if(m.type==="video"&&full.size>KEEP_LOCAL){memBlobs.delete(m.id);idb.del("blobs",m.id);}
+  // Objekte neu suchen: der Abgleich kann items inzwischen ersetzt haben
+  const it2=items.find(i=>i.id===e.itemId),m2=it2&&(it2.media||[]).find(x=>x.id===e.mediaId);
+  if(m2){m2.remote=true;it2.updated=Date.now();}
+  for(const list of [draftMedia,openedMedia]){const d=list.find(x=>x.id===m.id);if(d)d.remote=true;}
+  save();
+  const tile=document.querySelector(`.mtile[data-mid="${m.id}"]`);if(tile){tile.querySelector(".pend")?.remove();tile.querySelector(".up")?.remove();}
+  renderMediaStat();
+}
 function renderMediaStat(){
   const all=items.flatMap(i=>i.media||[]),size=all.reduce((a,m)=>a+(m.size||0),0);
   const parts=[];
-  if(all.length)parts.push(`${all.length} Foto${all.length===1?"":"s"}/Videos · ${mb(size)} am Server`);
-  if(pendingIds.size)parts.push(`${pendingIds.size} Upload${pendingIds.size>1?"s":""} offen${sbOk()?"":" (nicht angemeldet)"}`);
+  if(all.length)parts.push(`${all.length} ${all.length===1?"Datei":"Fotos und Videos"} · ${mb(size)}`);
+  if(pendingIds.size)parts.push(`${pendingIds.size} Upload${pendingIds.size>1?"s":""} offen${PB.ok()?"":" (nicht angemeldet)"}`);
   const el=$("mediaStat");if(el)el.textContent=parts.join(" · ");
 }
 async function gcLocal(){
@@ -1340,7 +1450,7 @@ async function loadSlide(j){
     el.innerHTML=b?`<img alt="Foto ${j+1}" src="${objUrl(m.id,b)}">`:(el.innerHTML||`<p>Noch nicht verfügbar – wird vom anderen Gerät hochgeladen.</p>`);
   }else{
     let src=null;const l=await localBlob(m.id);
-    if(l)src=objUrl(m.id,l);else if(m.remote&&sbOk())src=await signedUrl(mPath(draftId,m,false)).catch(()=>null);
+    if(l)src=objUrl(m.id,l);else if(m.remote&&PB.ok())src=await PB.fileUrl(mPath(draftId,m,false)).catch(()=>null);
     el.innerHTML=src?`<video src="${src}" controls playsinline preload="metadata"></video>`:`<p>Video ist noch nicht verfügbar – wird hochgeladen.</p>`;
   }
 }
@@ -1389,7 +1499,7 @@ $("vwShare").onclick=e=>shareFlow([draftMedia[vIdx]],e.currentTarget);
 /* Formular-Lebenszyklus */
 function initDraftMedia(it){
   draftId=it&&it.id?it.id:uid();
-  draftMedia=JSON.parse(JSON.stringify((it&&it.media)||[]));
+  draftMedia=JSON.parse(JSON.stringify((it&&it.media)||[]));openedMedia=draftMedia.map(m=>({...m}));
   newDraftIds=new Set();savedFlag=false;prepared=null;
   draftPhoto=(it&&it.photo)||null;
   if(draftPhoto&&!draftMedia.length){ // altes Einzelfoto übernehmen
@@ -1401,14 +1511,14 @@ $("dlg").addEventListener("close",()=>{
   if(!savedFlag)newDraftIds.forEach(id=>discardLocal(id));
   newDraftIds=new Set();
 });
-window.addEventListener("sb-ready",()=>{processQueue();render();});
+window.addEventListener("kassa-ready",()=>{processQueue();render();});
 window.addEventListener("online",processQueue);
 setInterval(processQueue,20000);
 setTimeout(gcLocal,15000);
 /* Reparatur: Fotos/Videos, die am Server fehlen, aus der lokalen Kopie neu hochladen */
 let repairDone=false;
 async function repairMedia(){
-  if(repairDone||!sbOk()||!navigator.onLine)return;repairDone=true;
+  if(repairDone||!PB.ok()||!navigator.onLine||sst.repaired===today())return;repairDone=true; // einmal pro Tag
   let fixed=0,lost=0;
   try{
     for(const it of items){
@@ -1420,17 +1530,17 @@ async function repairMedia(){
         let full=await localBlob(m.id);const th=await localBlob(m.id+"_t");
         if(!full&&th&&m.type==="image"){full=th;memBlobs.set(m.id,th);await idb.put("blobs",m.id,th).catch(()=>{});}
         if(full){await idb.put("queue",m.id,{itemId:it.id,mediaId:m.id}).catch(()=>{});pendingIds.add(m.id);fixed++;}
-        else if(th){try{await xhrUpload(mPath(it.id,m,true),th);}catch(e){}lost++;}
+        else if(th){try{await PB.upload(mPath(it.id,m,true),th);}catch(e){}lost++;}
         else lost++;
       }
     }
+    sst.repaired=today();saveSst();
   }catch(e){console.warn("Reparatur:",e);repairDone=false;}
   if(fixed){toast(fixed===1?"1 Foto/Video wird wieder hochgeladen":`${fixed} Fotos/Videos werden wieder hochgeladen`);renderMediaStat();processQueue();}
   if(lost)console.warn("Ohne lokale Kopie:",lost);
 }
-window.addEventListener("sb-ready",()=>setTimeout(repairMedia,4000));
-window.addEventListener("sb-restored",()=>setTimeout(()=>{repairDone=false;repairMedia();},1500));
-if(sbOk())setTimeout(repairMedia,6000);
+window.addEventListener("kassa-ready",()=>setTimeout(repairMedia,4000));
+if(PB.ok())setTimeout(repairMedia,6000);
 
 
 /* Liste */
@@ -1441,6 +1551,7 @@ $("tabs").onclick=e=>{const b=e.target.closest("button");if(b){tab=b.dataset.k;r
 $("list").onclick=e=>{const r=e.target.closest(".row");if(r)openEditor(r.dataset.id);};
 $("list").onkeydown=e=>{if(e.key==="Enter"){const r=e.target.closest(".row");if(r)openEditor(r.dataset.id);}};
 $("due").onclick=e=>{const id=e.target.dataset.open;if(id)openEditor(id);};
+document.addEventListener("click",e=>{const m=document.querySelector("details.more[open]");if(m&&(!m.contains(e.target)||e.target.closest(".menu button")))m.open=false;});
 ["q","roomFilter","sort"].forEach(id=>$(id).addEventListener("input",renderList));
 
 /* Sichern */
@@ -1458,8 +1569,8 @@ $("importFile").onchange=e=>{
   f.text().then(t=>{
     const data=JSON.parse(t);if(!Array.isArray(data))throw 0;
     const map=new Map(items.map(i=>[i.id,i]));let n=0;
-    data.forEach(i=>{if(i&&i.id&&i.name){const cur=map.get(i.id);if(!cur||(i.updated||0)>(cur.updated||0)){map.set(i.id,i);n++;}}});
-    items=[...map.values()];save();render();toast(`${n} Einträge eingespielt`);
+    data.forEach(i=>{if(i&&i.name&&clean(i)){const cur=map.get(i.id);if(!cur||(i.updated||0)>(cur.updated||0)){map.set(i.id,i);n++;}}});
+    items=[...map.values()];save();render();toast(n===1?"1 Eintrag eingespielt":`${n} Einträge eingespielt`);
   }).catch(()=>toast("Das ist keine Sicherung von dieser Seite"));
   e.target.value="";
 };
@@ -1471,7 +1582,6 @@ let sst;try{sst=JSON.parse(localStorage.getItem(SK)||"null");}catch(e){}
 if(!sst||typeof sst!=="object")sst={last:"",pushed:{},ids:{},dels:{}};
 const saveSst=()=>{try{localStorage.setItem(SK,JSON.stringify(sst));}catch(e){}};
 const hsh=s=>{let x=0;for(let i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))|0;return x.toString(36)+":"+s.length;};
-const okKey=k=>/^[a-z0-9]{1,64}$/.test(k||"");
 function noteDeletes(){
   const have=new Set(items.map(i=>i.id));
   for(const k in sst.pushed)if(sst.pushed[k]!=="del"&&!have.has(k)&&!sst.dels[k])sst.dels[k]=Date.now();
@@ -1491,7 +1601,7 @@ async function pull(){
       }else if(sst.dels[r.key]&&sst.dels[r.key]>=ru){
         // hier gelöscht, nachdem es dort zuletzt geändert wurde: Löschung gewinnt
       }else if(!loc||(loc.updated||0)<ru){
-        const d=r.data;if(!d||!d.id)continue;
+        const d=clean(r.data);if(!d||d.id!==r.key)continue;
         if(loc)items[i]=d;else items.push(d);
         delete sst.dels[r.key];sst.pushed[r.key]=hsh(JSON.stringify(d));changed=true;
       }
@@ -1504,22 +1614,22 @@ async function pull(){
 async function push(){
   let n=0;
   for(const it of items){
-    if(!okKey(it.id)){console.warn("Eintrag mit ungewöhnlicher ID wird nicht abgeglichen:",it.id);continue;}
+    if(!okId(it.id)){console.warn("Eintrag mit ungewöhnlicher ID wird nicht abgeglichen:",it.id);continue;}
     const s=JSON.stringify(it),h=hsh(s);if(sst.pushed[it.id]===h)continue;
     await PB.upsert(it.id,{key:it.id,data:it,cupdated:it.updated||Date.now(),deleted:false},sst.ids);
     sst.pushed[it.id]=h;n++;saveSst();
   }
   for(const k of Object.keys(sst.dels)){
-    if(!okKey(k)){delete sst.dels[k];continue;}
+    if(!okId(k)){delete sst.dels[k];continue;}
     await PB.upsert(k,{key:k,data:null,cupdated:sst.dels[k],deleted:true},sst.ids);
     sst.pushed[k]="del";delete sst.dels[k];n++;saveSst();
   }
   return n;
 }
 let syncing=false,syncAgain=false,syncT=null,firstSync=true;
-function syncStatus(t){const el=$("syncStatus");if(el)el.textContent=t;}
+function syncStatus(t,state){$("syncStatus").textContent=t;$("syncStatus").dataset.state=state||"";}
 async function syncNow(){
-  if(!PB.ok()||!navigator.onLine){syncStatus(PB.ok()?"Offline – Änderungen bleiben am Gerät":"");return;}
+  if(!PB.ok()||!navigator.onLine){syncStatus(PB.ok()?"Offline. Änderungen bleiben am Gerät":"","warn");return;}
   if(syncing){syncAgain=true;return;}
   syncing=true;
   try{
@@ -1528,13 +1638,13 @@ async function syncNow(){
     await push();
     saveSst();
     if(changed){save(true);render();}
-    syncStatus("Abgeglichen "+new Date().toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit"}));
-    if(firstSync){firstSync=false;window.dispatchEvent(new Event("sb-ready"));}
-  }catch(e){console.warn("Abgleich:",e);syncStatus("Abgleich fehlgeschlagen – neuer Versuch gleich");}
+    syncStatus("Abgeglichen "+new Date().toLocaleTimeString("de-AT",{hour:"2-digit",minute:"2-digit"}),"ok");
+    if(firstSync){firstSync=false;window.dispatchEvent(new Event("kassa-ready"));}
+  }catch(e){console.warn("Abgleich:",e);syncStatus("Abgleich fehlgeschlagen, neuer Versuch gleich","warn");}
   finally{syncing=false;if(syncAgain){syncAgain=false;syncSoon();}}
 }
 function syncSoon(){clearTimeout(syncT);syncT=setTimeout(syncNow,1200);}
-window.addEventListener("online",syncNow);
+window.addEventListener("online",syncNow);window.addEventListener("offline",syncNow);
 document.addEventListener("visibilitychange",()=>{if(!document.hidden)syncNow();});
 setInterval(()=>{if(!document.hidden)syncNow();},15000);
 setInterval(PB.refresh,3600e3);
@@ -1542,6 +1652,7 @@ setInterval(PB.refresh,3600e3);
 /* Anmeldemaske */
 if(ONLINE){$("loginLabel").textContent="Benutzername";$("loginEmail").inputMode="text";}
 function showLogin(msg){
+  if(dirty())saveForm(); // abgelaufene Anmeldung darf keine Eingaben kosten
   document.querySelectorAll("dialog[open]").forEach(d=>d.close());
   $("loginMsg").textContent=msg||"";
   $("login").hidden=false;document.body.classList.add("signedout");window.scrollTo(0,0);
@@ -1559,11 +1670,11 @@ $("loginForm").addEventListener("submit",async e=>{
   catch(err){$("loginMsg").textContent=err.status===400?(ONLINE?"Benutzername":"E-Mail")+" oder Passwort stimmt nicht.":err.status===429?"Zu viele Versuche. Bitte eine Minute warten.":ONLINE?"Server nicht erreichbar. Bitte gleich nochmal versuchen.":"Server nicht erreichbar. Läuft PocketBase?";}
   finally{b.disabled=false;}
 });
-window.addEventListener("pb-logout",()=>showLogin("Bitte neu anmelden."));
+window.addEventListener("kassa-logout",()=>showLogin("Bitte neu anmelden."));
 document.querySelectorAll("[data-logout]").forEach(b=>b.addEventListener("click",async()=>{
   if(PB.ok()&&navigator.onLine){try{await syncNow();}catch(e){}}
-  if(Object.keys(sst.dels).length||items.some(i=>okKey(i.id)&&sst.pushed[i.id]!==hsh(JSON.stringify(i)))){
-    if(!confirm("Es gibt noch nicht abgeglichene Änderungen. Trotzdem abmelden? Sie gehen dann verloren."))return;
+  if(pendingIds.size||Object.keys(sst.dels).length||items.some(i=>okId(i.id)&&sst.pushed[i.id]!==hsh(JSON.stringify(i)))){
+    if(!confirm("Es sind noch nicht alle Änderungen und Fotos übertragen. Trotzdem abmelden? Sie gehen dann verloren."))return;
   }
   PB.logout();
   // Daten dieses Geräts entfernen, damit nach dem Abmelden nichts mehr lesbar ist
