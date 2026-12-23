@@ -266,6 +266,12 @@ body:has(#timer:not([hidden])) main{padding-bottom:calc(170px + env(safe-area-in
 @media (prefers-reduced-motion:reduce){main>section:not([hidden]),.seg~*,.tabs button[aria-current=page] svg{animation:none}.hbub{transition:opacity .2s}}
 
 .actfoot{position:sticky;bottom:0;background:var(--surface);padding:8px 0}
+.pain{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+.pain .chip{padding:6px 0;min-height:40px;font-size:.9rem}
+.road{border-color:var(--gold)}
+.duo b{font-family:var(--display);font-weight:400;font-size:1.05rem}
+.duo.win{border-color:var(--lime)}
+summary{cursor:pointer}
 .lab{margin:0 0 6px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .btn:disabled{opacity:.4}
 .news li{margin:8px 0;list-style:none}
@@ -428,6 +434,11 @@ body:has(#timer:not([hidden])) main{padding-bottom:calc(170px + env(safe-area-in
   <h2 id="newsTitle" style="margin:0;text-align:center"></h2>
   <div id="newsBody"></div>
   <div id="newsBtns" class="dlg" style="padding:0"></div>
+</div></dialog>
+
+<dialog id="road"><div class="dlg">
+  <div class="row between"><h3>Comeback plan</h3><button class="btn small ghost" data-act="road-close">Close</button></div>
+  <div id="roadBody" class="dlg" style="padding:0"></div>
 </div></dialog>
 
 <dialog id="fuel"><div class="dlg">
@@ -738,13 +749,16 @@ function secToBeat(p,sets){const l=sets.flatMap(parts).filter(x=>x.sec>0),same=l
 const fmtVol=(v,kg)=>kg?`${Math.round(v).toLocaleString("en-GB")} kg`:`${Math.round(v)} reps`;
 const lastNote=(exId,exceptId,until)=>{for(const w of finished()){if(w.id===exceptId||(until&&w.start>=until))continue;const e=(w.exercises||[]).find(x=>x.ex===exId&&x.note);if(e)return {note:e.note,date:w.date};}return null;};
 const bestE1=sets=>Math.max(0,...sets.flatMap(s=>parts(s).map(p=>e1rm(p.w||0,p.r))));
+const easyNow=()=>{const x=roadStep();return x&&(x.easy||x.rest)?"Easy step: light, 10–15 reps, stop with 3–4 left. No records today.":"";};
 function goalSec(ex,last){
+  if(easyNow())return "Easy step: short, relaxed holds. No records today.";
   if(!last)return "First time: hold as long as your form stays clean.";
   const w=Math.max(...last.sets.map(s=>s.w||0)),top=last.sets.filter(s=>(s.w||0)===w),kg=w?` with +${fmtKg(w)} kg`:"";
   if(top.every(s=>s.sec>=ex.max))return `All sets hit ${ex.max} s → add a little weight or hold ${bestSec(top)+5} s`;
   return `Beat it: ${bestSec(top)+1} s${kg} on at least one set`;
 }
 function goalFor(ex,last){
+  if(easyNow())return easyNow();
   if(!last&&ex.bw)return "First time: see how many clean reps you get.";
   if(!last)return "First time: pick a weight you can do for "+ex.max+" clean reps.";
   const sets=last.sets,w=Math.max(...sets.map(s=>s.w||0));
@@ -772,6 +786,7 @@ function recentPRs(n){
 }
 function nextTemplate(){
   const ts=templates(),last=finished()[0];if(!ts.length)return null;
+  const rs=roadStep(),own=rs&&rs.tpl&&ts.find(t=>t.id===rs.tpl);if(own)return own;
   const nxt={tfba:"tfbb",tfbb:"tfba",tupp:"tlow",tlow:"tupb",tupb:"tlob",tlob:"tupp"};
   const want=last?(nxt[last.tpl]||last.tpl):"tfba";
   return ts.find(t=>t.id===want)||ts[0];
@@ -787,9 +802,10 @@ function renderToday(){setTimeout(()=>{if(view==="today"){flexMascots();if(!hema
   <div class="hero">
     <button class="hemabtn" data-act="hema" aria-label="Mr. Hema – tap for a pep talk">${MASCOT()}</button><div class="hbub" id="hemaBub" role="status"></div>
     ${a?`<div class="kicker">${a.start?"Workout in progress":"Planned · timer not started"}</div><div class="big">${esc(a.name)}</div><div class="row"><button class="btn primary" data-act="go-train">Continue</button></div>`
-      :`<div class="kicker">${nt?"Next up · "+esc(nt.name):"Let's go"}</div><div class="big">${healing()?"Heal first. Lift later.":"Go harder than last time"}</div>
-        <div class="row">${nt?`<button class="btn primary" data-act="start" data-tpl="${esc(nt.id)}">Start ${esc(nt.name)}</button>`:""}<button class="btn" data-act="go-train" style="background:#0B0A09;border-color:#0B0A09;color:#fff">Other</button></div>`}
+      :`<div class="kicker">${healing()?"Recovery":nt?"Next up · "+esc(nt.name):"Let's go"}</div><div class="big">${healing()?"Heal first. Lift later.":roadStep()&&roadStep().easy?"Easy does it. On purpose.":"Go harder than last time"}</div>
+        <div class="row">${healing()?`<button class="btn primary" data-act="act-new">Log a walk</button>`:nt?`<button class="btn primary" data-act="start" data-tpl="${esc(nt.id)}">Start ${esc(nt.name)}</button>`:""}<button class="btn" data-act="go-train" style="background:#0B0A09;border-color:#0B0A09;color:#fff">Other</button></div>`}
   </div>
+  ${roadCard()}${duoCard()}
   <div class="grid2">
     <div class="card stat"><b>${week}</b><span>this week</span></div>
     <div class="card stat fire"><b>${streak?"🔥"+streak:"0"}</b><span>week streak</span></div>
@@ -801,6 +817,7 @@ function renderToday(){setTimeout(()=>{if(view==="today"){flexMascots();if(!hema
     ${macroBars(d,s)}${movedRow(today())}
     <button class="btn small" style="margin-top:12px" data-act="act-new">🚶 + Activity</button>
   </div>
+  ${weekCard()}
   <div class="card"><h3>Latest PRs</h3>
     ${prs.length?`<div class="list" style="margin-top:8px">${prs.map(p=>`<div class="row between"><span>🏆 ${esc(exById(p.e.ex).name)}</span><span class="muted small">${timed(p.e)?secTxt(bestPart(p.s)):`${fmtKg(bestPart(p.s).w)} kg × ${bestPart(p.s).r}`} · ${fmtDate(p.w.date)}</span></div>`).join("")}</div>`:`<p class="empty">No PRs yet. They show up here automatically.</p>`}
   </div>`;
@@ -1269,7 +1286,7 @@ const PHASES={
   cut:{n:"Cut",i:"✂️",k:.85,p:2.2,t:"Slow and steady keeps the muscle. Keep lifting heavy."},
   hold:{n:"Maintain",i:"⚖️",k:1,p:1.8,t:"Same weight, better lifts."},
   bulk:{n:"Lean bulk",i:"🍗",k:1.1,p:1.8,t:"A small surplus. More food than this mostly adds fat."},
-  heal:{n:"Recovery",i:"🩹",k:1,p:2.2,t:"Injured or after surgery: no deficit now, plenty of protein. Your doctor's advice comes first."},
+  heal:{n:"Recovery",i:"🩹",k:1,p:1.8,t:"Injured or after surgery: no deficit now, steady protein. Your doctor's advice comes first."},
 };
 const bmrOf=d=>10*d.kg+6.25*d.height-5*d.age+(d.sex===2?5:-161);
 // maintenance from your own log, last 28 days: average intake minus the energy in the weight change (7,700 kcal per kg)
@@ -1292,7 +1309,7 @@ function fuelCalc(d){
   else if(ph==="cut"&&bmi<20){ph="hold";msg="You're already light for your height. No cut from me, here is maintenance.";}
   const P=PHASES[ph],r=x=>Math.round(x/10)*10;let kcal=maint*P.k;
   if(ph==="cut"&&kcal<bmr){kcal=Math.min(bmr,maint);msg="Capped at your resting burn. Lower is not a good idea.";}
-  kcal=r(kcal);const p=Math.round(d.kg*P.p),f=Math.round(Math.max(d.kg*.8,kcal*.25/9)),c=Math.max(0,Math.round((kcal-4*p-9*f)/4));
+  kcal=r(kcal);const p=Math.round(Math.min(d.kg,25*(d.height/100)**2)*P.p),f=Math.round(Math.max(d.kg*.8,kcal*.25/9)),c=Math.max(0,Math.round((kcal-4*p-9*f)/4));
   return {ph,msg,bmr,formula,maint:r(maint),kcal,p,f,c,wk:(kcal-maint)*7/7700};
 }
 let fuel=null;
@@ -1326,7 +1343,7 @@ function saveFuel(){
     if(s.phase!==r.ph)s.phaseStart=today();
     Object.assign(s,{height:d.height,age:d.age,sex:d.sex,days:d.days,phase:r.ph,kcal:r.kcal,p:r.p,c:r.c,f:r.f});});
 }
-const healing=()=>settings().phase==="heal";
+const healing=()=>roadStep()?!!roadStep().rest:settings().phase==="heal";
 function phasePill(){
   const s=settings(),P=PHASES[s.phase];if(!P)return `<button class="btn small ghost" data-act="fuel">Find my calories</button>`;
   const n=s.phaseStart?Math.floor((new Date(today()+"T12:00:00")-new Date(s.phaseStart+"T12:00:00"))/6048e5)+1:0;
@@ -1380,6 +1397,105 @@ async function importGarmin(file){
   toast(`⌚ ${ids.length} imported${extra?` (${extra})`:""}`,ids.length?()=>{for(const id of ids)remove(id);render();}:undefined);
 }
 
+/* ----- comeback plan: steps with dates, stored with the person (kind "road"), never in the code -----
+   A step opens when its date is reached AND recent daily check-ins were easy. "auto" steps start by date alone (surgery day). */
+const road=()=>db.road&&Array.isArray(db.road.steps)&&db.road.steps.length?db.road:null;
+function roadAt(r){
+  let k=Math.min(Math.max(0,r.at||0),r.steps.length-1);
+  for(let j=k+1;j<r.steps.length;j++)if(r.steps[j].auto&&r.steps[j].from&&r.steps[j].from<=today())k=j;
+  return k;
+}
+const roadStep=()=>{const r=road();return r?r.steps[roadAt(r)]:null;};
+const dayId=d=>"d"+d.replace(/-/g,"");
+// easy check-ins (0-2) in the last 5 days; one higher value starts the count again
+function easyDays(){
+  let n=0;const t=new Date();t.setHours(12,0,0,0);
+  for(let k=0;k<5;k++){const d=db[dayId(dstr(t))],v=d?d.pain:null;if(v!=null){if(v>2)break;n++;}t.setDate(t.getDate()-1);}
+  return n;
+}
+let painEdit=false;
+function roadCard(){
+  const r=road();if(!r)return "";
+  const k=roadAt(r),x=r.steps[k],nx=r.steps[k+1],d=db[dayId(today())]||{},v=d.pain,n=easyDays();
+  const due=nx&&nx.from&&nx.from<=today()&&!nx.auto;
+  const msg=v==null?"":v<=2?"🟢 Easy. Stick to this step.":v<=4?"🟡 Halve the load today. Tomorrow is another day.":"🔴 Stop training today and call your doctor.";
+  return `<div class="card road"><div class="row between"><span class="lab" style="margin:0">Comeback · step ${k+1} of ${r.steps.length}</span><button class="btn small ghost" data-act="road">Plan</button></div>
+    <h3 style="margin:2px 0 6px">${esc(x.t)}</h3>
+    ${x.do?`<p class="small" style="margin:0 0 6px">✅ ${esc(x.do)}</p>`:""}${x.no?`<p class="small muted" style="margin:0 0 10px">🚫 ${esc(x.no)}</p>`:""}
+    ${v==null||painEdit?`<p class="lab">Pain or pulling today? 0 = nothing</p><div class="pain">${[...Array(11).keys()].map(i=>`<button class="chip" data-act="pain" data-k="${i}" aria-pressed="${v===i}">${i}</button>`).join("")}</div>`
+      :`<div class="row between"><span class="small"><b>${v}/10</b> ${msg}</span><button class="btn small ghost" data-act="pain-edit">Change</button></div>`}
+    ${v>2?`<p class="note" style="margin:10px 0 0">Sudden strong pain, a bulge that stays out, vomiting or fever: get medical help right away.</p>`:""}
+    ${due?(n>=3?`<button class="btn primary block" style="margin-top:12px" data-act="road-next">Next step: ${esc(nx.t)}</button>`:`<p class="small muted" style="margin:10px 0 0">The date for “${esc(nx.t)}” is here. It opens after 3 easy check-ins (0–2) in 5 days: ${n}/3.</p>`)
+      :nx&&nx.from?`<p class="small muted" style="margin:10px 0 0">Next: ${esc(nx.t)}, ${nx.auto?"":"earliest "}${fmtDate(nx.from)}</p>`:""}
+    ${r.goal?`<p class="small" style="margin:6px 0 0">🏁 ${esc(r.goal)}</p>`:""}</div>`;
+}
+function openRoad(){drawRoad();if(!$("road").open)$("road").showModal();}
+function drawRoad(){
+  const r=road(),k=roadAt(r);
+  $("roadBody").innerHTML=`<p class="note">${esc(r.note||"Your doctor's advice always comes first.")}</p><label>Goal<input data-rg maxlength="80" value="${esc(r.goal||"")}"></label>
+    ${r.steps.map((x,i)=>`<details class="card" style="margin:0" ${i===k?"open":""}><summary><b>${i<k?"✓":i===k?"▶":"○"} ${esc(x.t)}</b><br><span class="small muted">${x.from?fmtDate(x.from):"no date"}</span></summary>
+      <div class="dlg" style="padding:10px 0 0"><label>${x.auto?"Starts on":"Not before"}<input type="date" data-rd="${i}" data-k="from" value="${esc(x.from||"")}"></label>
+      <label>Do<textarea rows="3" maxlength="400" data-rd="${i}" data-k="do">${esc(x.do||"")}</textarea></label><label>Not yet<textarea rows="2" maxlength="300" data-rd="${i}" data-k="no">${esc(x.no||"")}</textarea></label></div></details>`).join("")}
+    ${k>0&&!r.steps[k].auto?`<button class="btn small" data-act="road-back">One step back</button>`:""}`;
+}
+
+/* ----- the week at a glance: WHO minimum for adults (150 min moderate or 75 min hard, strength on 2 days), sleep, protein ----- */
+const weekDate=()=>dstr(new Date(weekStart()));
+function weekSum(){
+  const a=weekDate(),w=finished().filter(x=>x.date>=a),c=activities().filter(x=>x.date>=a),days=all("day").filter(d=>d.date>=a);
+  const calm=["yoga","stretch"];let min=0;for(const x of c)if(!calm.includes(x.type))min+=x.min*(actMet(x)>=6?2:1);
+  const sl=days.filter(d=>num(d.sleep)>0),g=num(settings().p);
+  return {lift:new Set(w.map(x=>x.date)).size,min:Math.round(min),active:new Set([...w.map(x=>x.date),...c.filter(x=>x.min>=20).map(x=>x.date)]).size,w:w.length,
+    pr:w.reduce((n,x)=>n+x.exercises.reduce((m,e)=>m+e.sets.filter(q=>q.pr).length,0),0),
+    sleep:sl.length?sl.reduce((n,d)=>n+num(d.sleep),0)/sl.length:null,prot:g?days.filter(d=>num(d.p)>=g*.9).length:null};
+}
+function weekCard(){
+  const w=weekSum(),row=(l,v,g,t)=>{const p=Math.min(100,Math.round((v||0)/g*100));return `<div style="margin-top:8px"><div class="row between small"><span>${l}</span><span class="muted">${t}</span></div><div class="bar ${p>=100?"ok":""}"><i style="width:${p}%"></i></div></div>`;};
+  return `<div class="card"><h3>This week, for the long run</h3>${healing()?"":row("🏋️ Strength days",w.lift,2,`${w.lift} / 2`)}${row("🫀 Cardio, hard minutes count double",w.min,150,`${w.min} / 150 min`)}${row("😴 Sleep, average",w.sleep,7,w.sleep==null?"– / 7 h":`${fmtKg(w.sleep)} / 7 h`)}${w.prot==null?"":row("🥩 Protein days",w.prot,7,`${w.prot} / 7`)}</div>`;
+}
+
+/* ----- partner card: everyone decides alone what the other one sees. A small summary goes to its own table, never the entries ----- */
+const PK2="hema-partner";
+let partner=null,partnerT=0;try{partner=JSON.parse(localStorage.getItem(PK2)||"null");}catch(e){}
+const CHEER={ // [greeting, text] by who sends it
+  hi:"sends a high five 🙌",
+  1:["says: in my day we lifted uphill. Both ways.","says: nice PR. I did that in 1987.","asks if you have seen his glasses. And his gains.","is not napping. He is “recovering”."],
+  2:["says: move it, grandpa. The bar is getting dusty.","says: cute warm-up. Now the real set.","says: skill issue. Respectfully.","says: hydrate, stretch, slay. In that order."],
+  0:["says: your turn.","says: no excuses today."]};
+const whoName=w=>w===1?"The elderly guy":w===2?"The feisty one":"Your partner";
+const pledge=()=>Math.min(7,Math.max(1,num(settings().pledge)||3));
+function weightTrend(){const a=avgOf("weight",0,6),b=avgOf("weight",7,13);return a.n<2||b.n<2?0:a.v-b.v>=.4?1:a.v-b.v<=-.4?-1:0;}
+function mySummary(){
+  const s=settings(),w=weekSum(),l=finished()[0];
+  return {who:s.who||0,week:weekDate(),active:w.active,pledge:pledge(),workouts:w.w,pr:w.pr,min:w.min,streak:streakWeeks(),last:l?{n:String(l.name).slice(0,40),d:l.date}:null,now:!!(active()&&active().start&&Date.now()-active().start<3*36e5),
+    heal:healing(),wt:s.share===2?weightTrend():null,hi:s.hi&&Date.now()-s.hi.at<2*864e5?s.hi:null};
+}
+async function syncPartner(){
+  if(!PB.shared)return;const s=settings();
+  if(s.share){const j=JSON.stringify(mySummary());if(sst.shared!==j){await PB.shared.save(JSON.parse(j));sst.shared=j;saveSst();}}
+  else if(sst.shared){await PB.shared.remove();delete sst.shared;saveSst();}
+  if(Date.now()-partnerT<60e3)return;
+  const l=(await PB.shared.list()).filter(x=>x.owner!==PB.id()&&x.data&&typeof x.data==="object"),o=JSON.stringify(partner);
+  partnerT=Date.now();partner=l[0]?l[0].data:null;
+  if(JSON.stringify(partner)===o)return;
+  try{if(partner)localStorage.setItem(PK2,JSON.stringify(partner));else localStorage.removeItem(PK2);}catch(e){}
+  const h=partner&&partner.hi;
+  if(h&&h.at>(sst.hiSeen||0)){sst.hiSeen=h.at;saveSst();toast(`${whoName(partner.who)} ${cheerTxt(partner)}`);}
+  if(view==="today"&&!document.querySelector("dialog[open]")&&!(document.activeElement&&document.activeElement.matches("input,textarea,select"))){const y=scrollY;render();scrollTo(0,y);}
+}
+const cheerTxt=p=>p.hi.k==="hi"?CHEER.hi:(CHEER[p.who]||CHEER[0])[num(p.hi.k)]||CHEER.hi;
+function duoCard(){
+  if(!PB.shared)return "";const s=settings(),p=partner;
+  if(!p)return s.share?`<div class="card"><h3>Team</h3><p class="small muted" style="margin:6px 0 0">You share your week. As soon as your partner switches it on in More, you both show up here.</p></div>`:"";
+  const me=weekSum().active,same=p.week===weekDate(),a=same?num(p.active)||0:0,g=pledge()+(num(p.pledge)||3),sum=me+a,pc=Math.min(100,Math.round(sum/g*100)),n=esc(whoName(p.who));
+  const wt=p.wt===1&&p.who===1?"The elderly guy is gaining weight again..!":p.wt===-1&&p.who===1?"The elderly guy is shrinking. Feed him.":"";
+  return `<div class="card duo ${pc>=100?"win":""}"><div class="row between"><h3>Team week</h3><b>${sum} / ${g} active days</b></div><div class="bar ${pc>=100?"ok":""}" style="margin:8px 0"><i style="width:${pc}%"></i></div>
+    <p class="small" style="margin:0">You ${me} · ${n} ${a}${pc>=100?" · Queen M is impressed. Date night approved.":""}</p>
+    <p class="small muted" style="margin:6px 0 0">${p.now?`🔥 ${n} is training right now.`:p.last&&p.last.d?`${n}: ${esc(p.last.n)}, ${fmtDate(String(p.last.d).slice(0,10))}${same&&num(p.pr)?` · ${num(p.pr)} PR${num(p.pr)>1?"s":""} this week 🏆`:""}`:`${n} has no workout yet.`}${p.heal?" Recovery mode, be nice. Ish.":""}</p>
+    ${wt?`<p class="small" style="margin:6px 0 0">⚖️ ${wt}</p>`:""}${p.hi?`<p class="small" style="margin:6px 0 0">💬 ${n} ${cheerTxt(p)}</p>`:""}
+    ${s.share?`<div class="row" style="margin-top:10px;gap:8px"><button class="btn small" data-act="cheer" data-k="hi">🙌 High five</button><button class="btn small" data-act="cheer" data-k="roast">🔥 Roast</button></div>`:`<button class="btn small primary" style="margin-top:10px" data-act="share-on">Share my week too</button>`}</div>`;
+}
+
 /* ----- household banter: who is who is picked once and stored with the account ----- */
 const BANTER={
   1:["Warm-up first, elderly guy.","The elderly guy opened an app. By himself. Proud.","Glasses on? Good. Read the plan.","Back in your day plates were made of stone. I know.","The elderly guy needs his nap. I respect that.","Vintage muscle. Handle with care.",
@@ -1398,6 +1514,10 @@ function weightJoke(){
 
 /* ----- version & "what's new" (shown once per person) ----- newest first, add an entry with every release */
 const NEWS=[
+  {v:"1.8",d:"2026-12-23",t:"Team up",l:[
+    ["🤝 Team week","Switch it on in More: one shared goal for both of you, plus high fives and roasts. You decide what your partner sees."],
+    ["🌱 For the long run","Strength, cardio, sleep and protein for the week at a glance."],
+    ["🩹 Comeback plans","Step by step after an injury. The next step opens when the date fits and it feels easy."]]},
   {v:"1.7",d:"2026-12-23",t:"Eat, move, hold",l:[
     ["🔥 Calories & phases","Find your maintenance, then pick Cut, Maintain, Lean bulk or Recovery."],
     ["🚶 Walks & cardio","Log walks, bike, yoga and more, with a calorie estimate based on your weight."],
@@ -1408,18 +1528,20 @@ const NEWS=[
     ["⤵ Drop sets & 🔗 supersets","Pyramids count as one set. Supersets rest after the last exercise."],
     ["↩ Undo","Deleted something? Tap Undo, or find it in More under Recently deleted."]]},
 ];
+let newsSeen="";
 const newsHTML=n=>`<p class="small muted" style="margin:0">Version ${n.v} · ${fmtDate(n.d)}</p><ul>${n.l.map(([h,t])=>`<li><b>${h}</b><br><span class="small">${t}</span></li>`).join("")}</ul>`;
 function openNews(every){
   $("newsTitle").textContent=every?"What's new":NEWS[0].t;
-  $("newsBody").innerHTML=(every?NEWS:NEWS.slice(0,1)).map(newsHTML).join("");
+  $("newsBody").innerHTML=(every?NEWS:NEWS.slice(0,Math.min(2,Math.max(1,NEWS.findIndex(n=>n.v===newsSeen)<0?1:NEWS.findIndex(n=>n.v===newsSeen))))).map(newsHTML).join("");
   $("newsBtns").innerHTML=every||settings().who?`<button class="btn primary" data-act="news-close">Let's go</button>`
     :`<p class="lab" style="text-align:center">Quick question: who is this?</p><div class="row" style="justify-content:center;flex-wrap:wrap"><button class="btn primary" data-act="news-close" data-who="1">👴 The elderly one</button><button class="btn primary" data-act="news-close" data-who="2">💅 The feisty one</button></div>`;
   if(!$("news").open)$("news").showModal();
+  $("news").scrollTop=0; // the browser jumps to the first button
 }
 // after a sync, so a message read on the phone does not come again on the iPad; never during a workout
 function maybeNews(){
   if(!PB.ok()||(db.meta&&db.meta.news===NEWS[0].v)||(active()&&active().start)||document.querySelector("dialog[open]")||(document.activeElement&&document.activeElement.matches("input,textarea,select")))return;
-  put(Object.assign({id:"meta",kind:"meta",seen:[]},db.meta||{},{news:NEWS[0].v}));openNews();setTimeout(flexMascots,300);
+  newsSeen=(db.meta||{}).news||"1.6";put(Object.assign({id:"meta",kind:"meta",seen:[]},db.meta||{},{news:NEWS[0].v}));openNews();setTimeout(flexMascots,300);
 }
 
 /* ----- body ----- */
@@ -1457,7 +1579,7 @@ async function importBackup(file){
   if(!Array.isArray(list)){toast("That is not a hematogenas backup");return;}
   let n=0;
   for(const r of list){
-    if(!r||typeof r!=="object"||!okKey(r.id)||!["workout","template","exercise","activity","day","settings","meta","flag"].includes(r.kind))continue;
+    if(!r||typeof r!=="object"||!okKey(r.id)||!["workout","template","exercise","activity","day","settings","meta","flag","road"].includes(r.kind))continue;
     if(db[r.id]&&(db[r.id].updated||0)>=(r.updated||0))continue;
     if(trash[r.id]){r.updated=Math.max(r.updated||0,trash[r.id].at);delete trash[r.id];}
     delete sst.dels[r.id];put(r);n++;
@@ -1480,6 +1602,9 @@ function renderMore(){
     ${s.watch?`<p class="small" style="margin:12px 0 8px">Import your Garmin activities: on a computer open Garmin Connect, go to Activities, scroll to the oldest one you want and tap Export CSV. Then load the file here. Strength sessions are skipped, you log those here. Importing twice is fine.</p><label class="btn small filebtn">⌚ Import Garmin CSV<input type="file" accept=".csv,text/csv" data-garmin></label>`:""}</div>
   <h2>House rules</h2>
   <div class="card"><label>Who are you?<select data-set="who"><option value="0">Not telling</option><option value="1" ${s.who===1?"selected":""}>The elderly one</option><option value="2" ${s.who===2?"selected":""}>The feisty one</option></select></label><p class="small muted" style="margin:8px 0 0">Decides how rude Mr. Hema and Queen M are allowed to be.</p></div>
+  ${PB.shared?`<h2>Team</h2>
+  <div class="card"><div class="grid2"><label>My partner may see<select data-set="share"><option value="0">Nothing</option><option value="1" ${s.share===1?"selected":""}>My training week</option><option value="2" ${s.share===2?"selected":""}>Week + weight trend</option></select></label><label>My active days per week<input inputmode="numeric" data-set="pledge" value="${pledge()}"></label></div>
+    <p class="small muted" style="margin:8px 0 0">Training week: active days, workouts, PRs, cardio minutes and whether you are in recovery. Weight trend: only up or down, never kg. Food, sleep, notes, pain and your comeback plan stay private. “Nothing” removes it from the server.</p></div>`:""}
   <h2>Rest timer</h2>
   <div class="card"><div class="grid2">${f("rest","Compound (seconds)")}${f("restIso","Isolation (seconds)")}</div></div>
   <h2>Plans</h2>
@@ -1581,6 +1706,14 @@ document.addEventListener("click",e=>{
     case "cal-log":bodyDate=b.dataset.d;show("body");break;
     case "prog-back":progEx=null;render();break;
     case "news-close":$("news").close();if(b.dataset.who){put(Object.assign(settings(),{id:"settings",kind:"settings",who:+b.dataset.who}));render();hemaSay(b.dataset.who==="1"?"Welcome, elderly guy. Mind the step.":"Feisty one detected. Bar is nervous.");}break;
+    case "road":openRoad();break;
+    case "road-close":$("road").close();render();break;
+    case "road-next":{const r=road(),k=roadAt(r);if(easyDays()<3||!r.steps[k+1])break;undoable(r,`Next step: ${r.steps[k+1].t}`,()=>{r.at=k+1;});confetti();break;}
+    case "road-back":{const r=road(),k=roadAt(r);r.at=Math.max(0,k-1);put(r);drawRoad();toast("One step back. Smart.");break;}
+    case "pain":{const id=dayId(today()),d=db[id]||{id,kind:"day",date:today()};d.pain=+b.dataset.k;painEdit=false;put(d);const y=scrollY;render();scrollTo(0,y);break;}
+    case "pain-edit":{painEdit=true;const y=scrollY;render();scrollTo(0,y);break;}
+    case "share-on":put(Object.assign(settings(),{id:"settings",kind:"settings",share:1}));render();toast("Your partner sees your training week now");break;
+    case "cheer":{const s=Object.assign(settings(),{id:"settings",kind:"settings"}),L=CHEER[s.who]||CHEER[0];s.hi={at:Date.now(),k:b.dataset.k==="hi"?"hi":Math.floor(Math.random()*L.length)};put(s);toast(s.hi.k==="hi"?"🙌 Sent":`🔥 Sent: “${L[s.hi.k].replace("says: ","")}”`);break;}
     case "fuel":openFuel();break;
     case "fuel-close":$("fuel").close();break;
     case "fuel-save":saveFuel();break;
@@ -1634,6 +1767,7 @@ document.addEventListener("change",e=>{
   const t=e.target;
   if(t.dataset.garmin!==undefined){if(t.files[0])importGarmin(t.files[0]);t.value="";return;}
   if(t.dataset.ff){fuel[t.dataset.ff]=num(t.value);calcFuel();return;}
+  if(t.dataset.rg!==undefined||t.dataset.rd!==undefined){const r=road();if(!r)return;if(t.dataset.rd===undefined)r.goal=t.value.trim().slice(0,80);else if(t.dataset.k==="from"&&!t.value){t.value=r.steps[+t.dataset.rd].from||"";return;}else r.steps[+t.dataset.rd][t.dataset.k]=t.value.trim().slice(0,400);put(r);toast("Saved");return;}
   if(t.dataset.import!==undefined){if(t.files[0])importBackup(t.files[0]);t.value="";return;}
   if(t.dataset.f){const row=t.closest(".set"),a=cur();if(!row||!a)return;const i=+row.dataset.i,j=+row.dataset.j,p=+row.dataset.p,x=rowSet(row,a);if(!x)return;
     readRow(row,x);
@@ -1776,7 +1910,11 @@ function supabaseBackend(cfg){
     if(auth)call("/auth/v1/logout?scope=local",{method:"POST",token:auth.token,keepalive:true}).catch(()=>{});
     setAuth(null);
   }
-  return {ok,login,refresh,list,upsert,logout,email:()=>auth&&auth.email,id:()=>auth&&auth.id};
+  const shared={
+    list:()=>api("/rest/v1/shared?select=owner,data"),
+    save:data=>api("/rest/v1/shared?on_conflict=owner",{method:"POST",json:{owner:auth.id,data},headers:{Prefer:"resolution=merge-duplicates,return=minimal"}}),
+    remove:()=>api("/rest/v1/shared?owner=eq."+auth.id,{method:"DELETE"})};
+  return {ok,login,refresh,list,upsert,shared,logout,email:()=>auth&&auth.email,id:()=>auth&&auth.id};
 }
 
 const CFG=window.HEMA||{backend:"pocketbase"};
@@ -1845,7 +1983,7 @@ async function syncNow(){
     healMissing();
     // save right after loading, before sending: a failed upload must not cost what just arrived
     if(await pull()){persist();if(!document.activeElement||!document.activeElement.matches("input,textarea,select"))render();}
-    saveSst();await push();maybeNews();
+    saveSst();await push();maybeNews();syncPartner().catch(e=>console.warn("team:",e));
     setSync("Synced "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}));
   }catch(e){console.warn("sync:",e);const n=unsynced();setSync(n?`${n} waiting – saved on device`:"Sync failed – retrying");}
   finally{syncing=false;if(syncAgain){syncAgain=false;syncSoon();}}
@@ -1881,7 +2019,7 @@ const parked=()=>{try{return JSON.parse(localStorage.getItem(PK)||"{}")||{};}cat
 function park(u){if(!u||!unsynced())return true;const p=parked();p[u]={db,dels:sst.dels,trash};try{localStorage.setItem(PK,JSON.stringify(p));return true;}catch(e){return false;}}
 function ownDevice(){
   const UK="hema-user",u=localStorage.getItem(UK),id=PB.id();
-  if(u&&u!==id){park(u);db={};trash={};saveTrash();persist();sst={last:"",pushed:{},ids:{},dels:{}};saveSst();}
+  if(u&&u!==id){partner=null;partnerT=0;localStorage.removeItem(PK2);park(u);db={};trash={};saveTrash();persist();sst={last:"",pushed:{},ids:{},dels:{}};saveSst();}
   localStorage.setItem(UK,id);
   const p=parked(),m=p[id];if(!m)return;
   for(const k in m.db)if(!db[k]||(db[k].updated||0)<(m.db[k].updated||0))db[k]=m.db[k];
@@ -1893,7 +2031,7 @@ async function logout(){
   if(PB.ok()&&navigator.onLine){try{await syncNow();}catch(e){}}
   if(unsynced()&&!confirm("Some changes are not synced yet. They stay on this device until you sign in here again. Sign out?"))return;
   if(!park(PB.id())){toast("Could not set aside your unsynced changes – save a backup first");return;}
-  PB.logout();for(const k of [KEY,SK,TK])localStorage.removeItem(k);location.reload();
+  PB.logout();for(const k of [KEY,SK,TK,PK2])localStorage.removeItem(k);location.reload();
 }
 
 /* ========== start ========== */
