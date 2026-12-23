@@ -272,6 +272,15 @@ body:has(#timer:not([hidden])) main{padding-bottom:calc(170px + env(safe-area-in
 .duo b{font-family:var(--display);font-weight:400;font-size:1.05rem}
 .duo.win{border-color:var(--lime)}
 summary{cursor:pointer}
+/* phone keyboard open: iOS puts it over the page without making the page smaller, so everything reserved for the
+   bottom bar would show up as empty space. --vvt/--vvh = top and height of the part that is really visible (set in the script) */
+body.kbd .app,body.kbd:has(#timer:not([hidden])) main{padding-bottom:20px}
+body.kbd .tabs,body.kbd .timer,body.kbd .peek{display:none}
+body.kbd .toast{top:calc(10px + var(--vvt,0px));bottom:auto}
+body.kbd dialog[open]{margin:calc(6px + var(--vvt,0px)) auto auto;max-height:calc(var(--vvh,88vh) - 12px)}
+@media (pointer:coarse){html:has(dialog[open]){overflow:hidden}}
+dialog{overscroll-behavior:contain}
+textarea{resize:none;max-height:38vh}
 .lab{margin:0 0 6px;font-size:.72rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted)}
 .btn:disabled{opacity:.4}
 .news li{margin:8px 0;list-style:none}
@@ -777,7 +786,7 @@ function show(v){view=v;
   render();window.scrollTo(0,0);
 }
 function render(){
-  ({today:renderToday,train:renderTrain,progress:renderProgress,body:renderBody,more:renderMore})[view]();
+  ({today:renderToday,train:renderTrain,progress:renderProgress,body:renderBody,more:renderMore})[view]();growAll();
 }
 function weekStart(){const d=new Date();const day=(d.getDay()+6)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-day);return d.getTime();}
 function recentPRs(n){
@@ -1532,7 +1541,7 @@ const NEWS=[
     ["↩ Undo","Deleted something? Tap Undo, or find it in More under Recently deleted."]]},
 ];
 let newsSeen="";
-const APP="1.8.1"; // small fixes raise only this; a new NEWS entry shows the message again
+const APP="1.8.2"; // small fixes raise only this; a new NEWS entry shows the message again
 const newsHTML=n=>`<p class="small muted" style="margin:0">Version ${n.v} · ${fmtDate(n.d)}</p><ul>${n.l.map(([h,t])=>`<li><b>${h}</b><br><span class="small">${t}</span></li>`).join("")}</ul>`;
 function openNews(every){
   $("newsTitle").textContent=every?"What's new":NEWS[0].t;
@@ -2042,6 +2051,34 @@ async function logout(){
   if(!park(PB.id())){toast("Could not set aside your unsynced changes – save a backup first");return;}
   PB.logout();for(const k of [KEY,SK,TK,PK2])localStorage.removeItem(k);location.reload();
 }
+
+/* ========== phone keyboard ========== */
+const vv=window.visualViewport,FIELD="input:not([type=date]):not([type=time]):not([type=checkbox]):not([type=file]),textarea";
+const typing=()=>{const e=document.activeElement;return e&&e.matches(FIELD)&&!e.readOnly?e:null;};
+// text boxes grow with the text instead of scrolling inside two lines; never smaller while typing, that would make the page jump
+function grow(t){if(t.scrollHeight>t.clientHeight)t.style.height=t.scrollHeight+t.offsetHeight-t.clientHeight+"px";}
+const growAll=()=>document.querySelectorAll("main textarea").forEach(grow);
+// brings the field into the free area between sticky header and keyboard, only if it is not there already
+function reveal(e){
+  if(!vv||!document.body.classList.contains("kbd"))return;
+  const r=e.getBoundingClientRect(),box=e.closest("dialog"),head=box?null:document.querySelector("main>section:not([hidden]) :is(.whead,.seg)");
+  const top=vv.offsetTop+8+(head?Math.max(0,head.getBoundingClientRect().bottom-vv.offsetTop):0),low=vv.offsetTop+vv.height-14;
+  const d=r.bottom>low?Math.min(r.bottom-low,Math.max(0,r.top-top)):r.top<top?r.top-top:0;
+  if(Math.abs(d)>1)(box||window).scrollBy(0,d);
+}
+let kbT=null;
+function keyboard(){
+  if(!vv)return;
+  const e=typing(),b=document.body,on=!!e&&vv.scale<1.1&&Math.max(innerHeight,document.documentElement.clientHeight)-vv.height>140,was=b.classList.contains("kbd");
+  if(on){b.style.setProperty("--vvt",Math.max(0,Math.round(vv.offsetTop))+"px");b.style.setProperty("--vvh",Math.round(vv.height)+"px");}
+  if(on===was)return;
+  b.classList.toggle("kbd",on);
+  if(on){clearTimeout(kbT);kbT=setTimeout(()=>{const x=typing();if(x)reveal(x);},120);}
+}
+if(vv){vv.addEventListener("resize",keyboard);vv.addEventListener("scroll",keyboard);}
+document.addEventListener("focusin",e=>{if(e.target.matches("textarea"))grow(e.target);keyboard();if(e.target.matches(FIELD)){clearTimeout(kbT);kbT=setTimeout(()=>{if(typing()===e.target)reveal(e.target);},250);}});
+document.addEventListener("focusout",()=>setTimeout(keyboard,120)); // not at once: going from field to field keeps it open
+document.addEventListener("input",e=>{const t=e.target;if(!t.matches("textarea"))return;grow(t);if(t.selectionEnd===t.value.length)reveal(t);});
 
 /* ========== start ========== */
 inlineHema();
