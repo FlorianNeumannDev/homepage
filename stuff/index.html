@@ -105,6 +105,9 @@ dialog::backdrop{background:rgba(20,24,30,.55)}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
 label{display:grid;gap:4px;font-size:.9rem;color:var(--muted)}
 label > *{color:var(--ink)}
+.hint.openpts{color:var(--sell);font-weight:700;margin:-8px 0 0}
+#dlg textarea{field-sizing:content;max-height:60vh}
+#closeBtn{flex:none}
 .hint{font-size:.85rem;color:var(--muted);margin:6px 0 0}
 .photo{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
 .photo .thumb{width:110px;height:110px}
@@ -547,7 +550,7 @@ body.signedout>:not(.login):not(.toast):not(script){display:none!important}
         <summary class="btn">Mehr …</summary>
         <div class="menu">
           <button class="btn small" id="exportBtn">Sicherung herunterladen (JSON)</button>
-          <label class="btn small" style="color:var(--ink)">Sicherung einspielen<input type="file" id="importFile" accept="application/json" hidden></label>
+          <label class="btn small" style="color:var(--ink)">Sicherung oder Fotos einspielen<input type="file" id="importFile" accept="application/json,.json" hidden></label>
           <button class="btn small" id="csvBtn">Liste für Excel (CSV)</button>
           <button class="btn small" type="button" data-logout>Abmelden <span id="who" class="hint"></span></button>
         </div>
@@ -799,7 +802,9 @@ body.signedout>:not(.login):not(.toast):not(script){display:none!important}
       </fieldset>
 
       <label id="notesBlock">Beschreibung, Mängel, Zubehör<textarea name="notes" rows="4" placeholder="Was dabei ist, was fehlt, getestet ja/nein, Mängel …"></textarea></label>
+      <p class="hint openpts" id="openHint" hidden></p>
       <button type="button" class="btn sx" id="copyAd" style="justify-self:start">Anzeigentext kopieren</button>
+      <label id="internalBlock">Interne Notizen (kommen nie in den Anzeigentext)<textarea name="internal" rows="3" placeholder="Was noch zu suchen oder zu testen ist, womit bündeln, Preis-Recherche …"></textarea></label>
       </div>
     </div>
     <div class="dlg-foot">
@@ -889,12 +894,20 @@ function clean(i){
   if(!i||typeof i!=="object"||!okId(i.id))return null;
   if(typeof i.name!=="string"||!i.name)i.name="Ohne Namen";
   if(!STATUSES.some(([k])=>k===i.status))i.status="unsorted";
+  if(typeof i.notes==="string"){ // Block "[INTERN …]" gehört ins interne Feld, nicht in den Anzeigentext
+    const m=i.notes.match(/\n*\[INTERN[^\]]*\]\s*([\s\S]*)$/);
+    if(m){i.notes=i.notes.slice(0,m.index).trimEnd();i.internal=[i.internal,m[1].trim()].filter(Boolean).join("\n");}
+  }
   if(i.handover&&!["beides","abholung","versand"].includes(i.handover))i.handover="beides";
   if(i.comps&&!Array.isArray(i.comps))i.comps=[];
   if(i.media&&!(Array.isArray(i.media)&&i.media.every(m=>m&&okId(m.id)&&okId(m.ext))))
     i.media=Array.isArray(i.media)?i.media.filter(m=>m&&okId(m.id)&&okId(m.ext)):[];
   return i;
 }
+
+// Platzhalter in GROSSBUCHSTABEN wie [NOCH TESTEN] sind offene Punkte
+const openPoints=t=>(String(t||"").match(/\[[^\]\n]{2,}\]/g)||[]).filter(x=>x===x.toUpperCase()&&/[A-ZÄÖÜ]{2}/.test(x));
+const dataBlob=d=>{const b=atob(d.split(",")[1]),a=new Uint8Array(b.length);for(let i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return new Blob([a],{type:d.slice(5,d.indexOf(";"))});};
 
 let items=[],tab="all",editing=null,draftComps=[],draftPhoto=null,canSave=true;
 
@@ -935,9 +948,10 @@ function renderStats(){
 }
 function renderDue(){
   const stale=items.filter(i=>staleDays(i)>=14);
-  const noComps=items.filter(i=>i.status==="sell"&&!compPrices(i).length);
+  const noComps=items.filter(i=>i.status==="sell"&&!compPrices(i).length&&!(i.checks||{}).priced);
   const year=new Date().getFullYear();
   const soldYear=items.filter(i=>i.status==="sold"&&(i.soldDate||"").startsWith(year));
+  const unclear=items.filter(i=>["sell","listed"].includes(i.status)&&openPoints(i.notes).length).sort((a,b)=>valueOf(b)-valueOf(a));
   const noPrice=items.filter(i=>i.status==="sold"&&i.soldPrice==null);
   const lines=[],MAX=3;
   // Höchstens drei Dinge je Hinweis, der Rest wird nur gezählt
@@ -946,6 +960,7 @@ function renderDue(){
   const open=i=>`<button data-open="${i.id}">${esc(i.name)}</button>`;
   add(stale,i=>`${open(i)} ist seit ${staleDays(i)} Tagen unverändert online. Preis um ca. 10 % senken oder Fotos verbessern.`);
   add(noComps,i=>`${open(i)} braucht einen Vergleichspreis: <a href="${esc(whUrl(searchTerm(i)))}" target="_blank" rel="noopener noreferrer">auf willhaben suchen</a>`);
+  add(unclear,i=>`${open(i)} hat noch ${openPoints(i.notes).length===1?"1 offenen Punkt":openPoints(i.notes).length+" offene Punkte"}.`);
   add(noPrice,i=>`${open(i)} ist verkauft, der Verkaufspreis fehlt noch.`);
   const soldSum=soldYear.reduce((a,i)=>a+(i.soldPrice||0),0);
   if(soldYear.length>=25||soldSum>=1700)lines.push(`<li>${soldYear.length} ${soldYear.length===1?"Verkauf":"Verkäufe"} um ${eur(soldSum)} in ${year}. Ab 30 Verkäufen oder 2.000 € Umsatz meldet die Plattform an die Finanzbehörde (siehe Ratgeber).</li>`);
@@ -968,7 +983,7 @@ function renderFilters(){
 function renderList(){
   const q=$("q").value.trim().toLowerCase(),room=$("roomFilter").value,sort=$("sort").value;
   let rows=items.filter(i=>(tab==="all"||i.status===tab)&&(!room||i.room===room)&&
-    (!q||[i.name,i.room,i.category,i.notes].join(" ").toLowerCase().includes(q)));
+    (!q||[i.name,i.room,i.category,i.notes,i.internal].join(" ").toLowerCase().includes(q)));
   rows.sort({recent:(a,b)=>b.updated-a.updated,name:(a,b)=>a.name.localeCompare(b.name,"de"),
     value:(a,b)=>valueOf(b)-valueOf(a),age:(a,b)=>staleDays(b)-staleDays(a)}[sort]);
   if(!items.length){
@@ -983,7 +998,8 @@ function renderList(){
   $("list").innerHTML=rows.map(i=>{
     const n=(i.comps||[]).length,med=median(compPrices(i)),sd=staleDays(i);
     const pl=i.status==="sold"?(i.soldPrice==null?"—":eur(i.soldPrice)):(valueOf(i)?eur(valueOf(i)):"—");
-    const flag=sd>=14?`<div class="flag">${sd} Tage ohne Änderung</div>`:i.status==="sold"&&i.soldPrice==null?`<div class="flag">Verkaufspreis fehlt</div>`:"";
+    const op=openPoints(i.notes).length;
+    const flag=sd>=14?`<div class="flag">${sd} Tage ohne Änderung</div>`:i.status==="sold"&&i.soldPrice==null?`<div class="flag">Verkaufspreis fehlt</div>`:op&&["sell","listed"].includes(i.status)?`<div class="flag">${op} ${op===1?"Punkt":"Punkte"} offen</div>`:"";
     const md=i.media||[],nv=md.filter(m=>m.type==="video").length,np=md.length-nv;
     const mc=md.length?`<span class="mc">${[np?`${np} Foto${np>1?"s":""}`:"",nv?`${nv} Video${nv>1?"s":""}`:""].filter(Boolean).join(", ")}</span>`:"";
     const legacy=!md.length&&safePhoto(i.photo);
@@ -1033,7 +1049,7 @@ function simpleForm(on){$("dlg").classList.toggle("simple",on);$("moreSell").hid
 $("moreSell").onclick=()=>{moreSell=true;onStatus();};
 // PC: Beschreibung steht links bei den Grunddaten, sonst am Ende des Formulars
 const pcView=matchMedia("(min-width:1025px), (min-width:761px) and (pointer:fine)");
-function placeNotes(){const to=$("dlg").querySelector(pcView.matches?".col-a":".col-b");to.append($("notesBlock"),$("copyAd"));
+function placeNotes(){const to=$("dlg").querySelector(pcView.matches?".col-a":".col-b");to.append($("notesBlock"),$("openHint"),$("copyAd"),$("internalBlock"));
   $("mediaHint").textContent=pcView.matches?"Oder Dateien hierher ziehen bzw. mit Strg+V einfügen. Erstes Foto = Titelbild. Videos bis 50 MB.":touchHint;}
 const touchHint=$("mediaHint").textContent;
 pcView.addEventListener("change",placeNotes);placeNotes();
@@ -1057,14 +1073,14 @@ function updateWh(){
 }
 
 function fill(it){
-  ["name","category","room","keywords","notes","soldDate","size","pickup"].forEach(f=>form[f].value=it[f]??"");
+  ["name","category","room","keywords","notes","internal","soldDate","size","pickup"].forEach(f=>form[f].value=it[f]??"");
   ["minPrice","askPrice","soldPrice","weight"].forEach(f=>form[f].value=it[f]??"");
   form.condition.value=it.condition||"Gut";
   form.querySelector(`input[name=status][value=${it.status||"unsorted"}]`).checked=true;
   form.querySelector(`input[name=handover][value=${it.handover||"beides"}]`).checked=true;
   CHECKS.forEach(([k])=>form["chk_"+k].checked=!!(it.checks||{})[k]);
   draftComps=JSON.parse(JSON.stringify(it.comps||[]));
-  initDraftMedia(it);renderComps();updateWh();onStatus();$("priceHint").textContent="";
+  initDraftMedia(it);renderComps();updateWh();renderOpen();onStatus();$("priceHint").textContent="";
 }
 // Aufgeklappt bleibt die Liste daneben bedienbar, sonst liegt das Formular über allem
 function showForm(){if(book.matches)$("dlg").show();else $("dlg").showModal();markOpen();}
@@ -1093,7 +1109,7 @@ function openEditor(id,carry){
 function collect(){
   const checks={};CHECKS.forEach(([k])=>checks[k]=form["chk_"+k].checked);
   return{name:form.name.value.trim(),category:form.category.value.trim(),room:form.room.value.trim(),
-    condition:form.condition.value,status:form.status.value,keywords:form.keywords.value.trim(),notes:form.notes.value,
+    condition:form.condition.value,status:form.status.value,keywords:form.keywords.value.trim(),notes:form.notes.value,internal:form.internal.value.trim(),
     minPrice:money(form.minPrice.value),askPrice:money(form.askPrice.value),soldPrice:money(form.soldPrice.value),soldDate:form.soldDate.value,
     handover:form.handover.value,size:form.size.value.trim(),weight:num(form.weight.value),pickup:form.pickup.value.trim(),
     checks,comps:draftComps,media:draftMedia.map(m=>({...m})),photo:draftMedia.length?null:draftPhoto,updated:Date.now()};
@@ -1182,14 +1198,16 @@ $("suggestPrice").onclick=()=>{
   form.askPrice.value=ask;
   $("priceHint").textContent=`Vorschlag ${eur(ask)}${m!=null?` (Median der Vergleiche)`:""}${min!=null?`, mit Spielraum über deiner Schmerzgrenze von ${eur(min)}`:""}. Realistisch einplanen: ca. ${eur(Math.round((m??ask)*0.85))}.`;
 };
+function renderOpen(){const o=openPoints(form.notes.value);$("openHint").hidden=!o.length;$("openHint").textContent=o.length?`Noch zu klären: ${o.join(", ")}`:"";}
+form.notes.addEventListener("input",renderOpen);
 $("copyAd").onclick=async()=>{
   const ho={beides:"Abholung oder Versand mit willhaben PayLivery möglich.",abholung:"Nur Selbstabholung.",versand:"Versand mit willhaben PayLivery."}[form.handover.value];
-  const lines=[form.name.value.trim(),"",`Zustand: ${form.condition.value}`,form.notes.value.trim(),
+  const lines=[form.name.value.trim(),"",/^zustand:/im.test(form.notes.value)?"":`Zustand: ${form.condition.value}`,form.notes.value.trim(),
     form.size.value?`Maße (verpackt): ${form.size.value} cm`:"",
     form.pickup.value&&form.handover.value!=="versand"?`Abholung in ${form.pickup.value}.`:"",
-    ho,"","Privatverkauf – keine Gewährleistung, keine Rücknahme.","Bitte nur über den willhaben-Chat melden."];
+    ho,"",/privatverkauf/i.test(form.notes.value)?"":"Privatverkauf – keine Gewährleistung, keine Rücknahme.","Bitte nur über den willhaben-Chat melden."];
   const t=lines.filter((l,i)=>l!==""||i===1||i===lines.length-3).join("\n");
-  try{await navigator.clipboard.writeText(t);toast("Anzeigentext kopiert");}catch(e){toast("Kopieren blockiert");}
+  try{await navigator.clipboard.writeText(t);const o=openPoints(t).length;toast(o?`Kopiert. Achtung: noch ${o===1?"1 Platzhalter":o+" Platzhalter"} im Text`:"Anzeigentext kopiert");}catch(e){toast("Kopieren blockiert");}
 };
 /* ---------- Fotos & Videos ---------- */
 const MAXV=50*1024*1024, KEEP_LOCAL=15e6;
@@ -1465,6 +1483,21 @@ async function removeMedia(itemId,m){
   if(m.remote){for(const t of [false,true])await idb.put("dels",mPath(itemId,m,t),1).catch(()=>{});}
 }
 
+/* Eingebettete Fotos (aus einer eingespielten Datei) zu normalen Fotos machen. Die Kennung ergibt sich aus dem Bild:
+   Zweimal einspielen oder zwei Geräte gleichzeitig erzeugen so keine Doppelten. */
+async function attachPhoto(id,data){
+  if(!safePhoto(data))return false;
+  const mid="p"+hsh(data).replace(/[^a-z0-9]/g,""),has=it=>(it.media||[]).some(m=>m.id===mid);
+  let it=items.find(i=>i.id===id);if(!it||has(it))return false;
+  const p=await processImage(dataBlob(data));p.meta.id=mid;
+  memBlobs.set(mid,p.full);memBlobs.set(mid+"_t",p.thumb);
+  await idb.put("blobs",mid,p.full);await idb.put("blobs",mid+"_t",p.thumb);await idb.put("queue",mid,{itemId:id,mediaId:mid});
+  pendingIds.add(mid);
+  it=items.find(i=>i.id===id);if(!it||has(it))return false; // der Abgleich kann ihn inzwischen ersetzt haben
+  it.media=[...(it.media||[]),p.meta];it.photo=null;it.updated=Date.now();
+  return true;
+}
+
 /* Upload-Warteschlange */
 function paintProgress(mid){const el=document.querySelector(`.mtile[data-mid="${mid}"] .up i`);if(el)el.style.width=Math.round((progress.get(mid)||0)*100)+"%";}
 let qRunning=false;
@@ -1602,7 +1635,7 @@ function initDraftMedia(it){
   newDraftIds=new Set();savedFlag=false;prepared=null;
   draftPhoto=(it&&it.photo)||null;
   if(draftPhoto&&!draftMedia.length){ // altes Einzelfoto übernehmen
-    fetch(draftPhoto).then(r=>r.blob()).then(b=>addFiles([new File([b],"foto.jpg",{type:"image/jpeg"})])).then(()=>{draftPhoto=null;}).catch(()=>{});
+    if(safePhoto(draftPhoto))addFiles([new File([dataBlob(draftPhoto)],"foto.jpg",{type:"image/jpeg"})]).then(()=>{draftPhoto=null;});
   }
   renderMedia();
 }
@@ -1654,21 +1687,44 @@ document.addEventListener("click",e=>{const m=document.querySelector("details.mo
 function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 $("exportBtn").onclick=()=>download(`entruempeln-sicherung-${today()}.json`,JSON.stringify(items),"application/json");
 $("csvBtn").onclick=()=>{
-  const cols=[["name","Name"],["category","Kategorie"],["room","Raum"],["condition","Zustand"],["status","Status"],["minPrice","Schmerzgrenze"],["askPrice","Anzeigenpreis"],["soldPrice","Verkauft um"],["soldDate","Verkauft am"],["notes","Beschreibung"]];
+  const cols=[["name","Name"],["category","Kategorie"],["room","Raum"],["condition","Zustand"],["status","Status"],["minPrice","Schmerzgrenze"],["askPrice","Anzeigenpreis"],["soldPrice","Verkauft um"],["soldDate","Verkauft am"],["notes","Beschreibung"],["internal","Interne Notizen"]];
   const lab=Object.fromEntries(STATUSES),q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
   const out=[[...cols.map(c=>c[1]),"Vergleiche","Median"].join(";"),
     ...items.map(i=>[...cols.map(([k])=>q(k==="status"?lab[i.status]:i[k])),(i.comps||[]).length,median(compPrices(i))??""].join(";"))];
   download("entruempeln.csv","\ufeff"+out.join("\n"),"text/csv");
 };
-$("importFile").onchange=e=>{
-  const f=e.target.files[0];if(!f)return;
-  f.text().then(t=>{
-    const data=JSON.parse(t);if(!Array.isArray(data))throw 0;
-    const map=new Map(items.map(i=>[i.id,i]));let n=0;
-    data.forEach(i=>{if(i&&i.name&&clean(i)){const cur=map.get(i.id);if(!cur||(i.updated||0)>(cur.updated||0)){map.set(i.id,i);n++;}}});
-    items=[...map.values()];save();render();toast(n===1?"1 Eintrag eingespielt":`${n} Einträge eingespielt`);
-  }).catch(()=>toast("Das ist keine Sicherung von dieser Seite"));
-  e.target.value="";
+// Nimmt eine Sicherung (Liste von Einträgen) oder eine Fotodatei: {"fotos":{"<eintrag-id>":["data:image/jpeg;base64,…"]}}
+$("importFile").onchange=async e=>{
+  const f=e.target.files[0];e.target.value="";if(!f)return;
+  if($("dlg").open){if(!mayLeave())return;$("dlg").close();}
+  let data;
+  try{data=JSON.parse(await f.text());if(!Array.isArray(data)&&typeof data?.fotos!=="object")throw 0;}
+  catch(err){alert("Diese Datei passt nicht zum Kassabuch. Erwartet wird eine Sicherung oder eine Fotodatei (.json).");return;}
+  toast("Wird eingespielt …");
+  let n=0;const photos=[];
+  if(Array.isArray(data)){
+    const map=new Map(items.map(i=>[i.id,i])),valid=data.filter(i=>i&&i.name&&clean(i));
+    const gone=valid.filter(i=>!map.has(i.id)&&(sst.pushed[i.id]==="del"||sst.dels[i.id]));
+    const revive=gone.length>0&&confirm(`${gone.length===1?`„${gone[0].name}“ wurde`:`${gone.length} Einträge aus der Datei wurden`} inzwischen gelöscht. Wieder anlegen?`);
+    for(const i of valid){
+      if(gone.includes(i)){if(!revive)continue;i.updated=Date.now();delete sst.dels[i.id];}
+      if(i.photo&&!(i.media||[]).length)photos.push([i.id,i.photo]);
+      const cur=map.get(i.id);
+      if(!cur||(i.updated||0)>(cur.updated||0)){map.set(i.id,{...i,photo:null,media:(i.media||[]).length?i.media:(cur&&cur.media)||[]});n++;}
+    }
+    items=[...map.values()];
+  }else for(const [id,list] of Object.entries(data.fotos||{}))for(const p of [].concat(list))photos.push([id,p]);
+  save();render();
+  let ok=0,bad=0,unknown=0;
+  for(const [id,p] of photos){
+    if(!items.some(i=>i.id===id)){unknown++;continue;}
+    try{if(await attachPhoto(id,p))ok++;}catch(err){console.warn("Foto:",err);bad++;}
+  }
+  save();render();processQueue();
+  const already=photos.length-ok-bad-unknown,z=(k,a,b)=>k?`${k} ${k===1?a:b}`:"";
+  alert([z(n,"Eintrag übernommen","Einträge übernommen"),z(ok,"Foto ergänzt","Fotos ergänzt"),z(already,"Foto war schon da","Fotos waren schon da"),
+    z(unknown,"Foto ohne passenden Eintrag","Fotos ohne passenden Eintrag"),z(bad,"Foto konnte nicht gelesen werden","Fotos konnten nicht gelesen werden")].filter(Boolean).join("\n")
+    +(ok?"\n\nDie Fotos werden jetzt hochgeladen. Lass die Seite kurz offen.":"")||"In der Datei war nichts Neues.");
 };
 
 /* Abgleich der Einträge: pro Ding ein Datensatz. Wer zuletzt geändert hat, gewinnt.
