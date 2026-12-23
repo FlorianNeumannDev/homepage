@@ -487,7 +487,7 @@ const num=v=>{const n=parseFloat(String(v??"").replace(",","."));return isFinite
 const pad=n=>String(n).padStart(2,"0");
 const dstr=d=>`${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
 const today=()=>dstr(new Date());
-const fmtDate=s=>{const d=new Date(s+"T12:00:00");return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short"});};
+const fmtDate=s=>{const d=new Date(s+"T12:00:00");return d.toLocaleDateString("en-GB",{weekday:"short",day:"numeric",month:"short",...(d.getFullYear()===new Date().getFullYear()?{}:{year:"numeric"})});};
 const fmtKg=n=>n==null?"–":(Math.round(n*10)/10).toLocaleString("en-GB");
 const fmtDur=ms=>{const m=Math.round(ms/60000);return m>=60?`${Math.floor(m/60)}h ${m%60}m`:`${m} min`;};
 const e1rm=(w,r)=>(w>0&&r>0)?(r===1?w:w*(1+Math.min(r,12)/30)):0;
@@ -582,7 +582,7 @@ function stickerData(){
   const fin=finished(),s=settings(),pt=num(s.p);
   let sets=0,prs=0,maxVol=0,legs=false,owl=false,bird=false;
   for(const w of fin){let vol=0;const h=new Date(w.start).getHours();if(h>=21)owl=true;if(h<7)bird=true;
-    for(const e of w.exercises||[]){if(["xbsq","xfsq","xlp","xbss"].includes(e.ex))legs=true;for(const x of e.sets||[]){if(!x.done)continue;sets++;if(x.pr)prs++;}vol+=volE(e).kg;}
+    for(const e of w.exercises||[]){if(["xbsq","xfsq","xhsq","xssq","xgsq","xlp","xbss","xwl"].includes(e.ex))legs=true;for(const x of e.sets||[]){if(!x.done)continue;sets++;if(x.pr)prs++;}vol+=volE(e).kg;}
     maxVol=Math.max(maxVol,vol);}
   const protein=pt?all("day").filter(d=>num(d.p)>=pt).length:0;
   return {fin,sets,prs,maxVol,legs,owl,bird,protein,streak:streakWeeks(),chaos:!!(db.meta&&db.meta.chaos)};
@@ -607,7 +607,7 @@ const GROUPS=["Legs","Glutes","Back","Chest","Shoulders","Arms","Core","Full bod
 const DEFAULT_EX=[
   // id, name, group, type, rep min, rep max, weight step, bodyweight (kg = extra weight), unit ("sec" = held for seconds, min/max are seconds)
   ["bsq","Back Squat","Legs","compound",5,8,2.5],["fsq","Front Squat","Legs","compound",5,8,2.5],["hsq","Hack Squat","Legs","compound",8,12,5],
-  ["ssq","Smith Machine Squat","Legs","compound",8,12,2.5],["gsq","Goblin Squat","Legs","compound",8,12,2],["lp","Leg Press","Legs","compound",8,12,5],
+  ["ssq","Smith Machine Squat","Legs","compound",8,12,2.5],["gsq","Goblet Squat","Legs","compound",8,12,2],["lp","Leg Press","Legs","compound",8,12,5],
   ["bss","Bulgarian Split Squat","Legs","compound",8,12,2],["wl","Walking Lunge","Legs","compound",8,12,2],["lc","Leg Curl","Legs","iso",10,15,2.5],
   ["le","Leg Extension","Legs","iso",10,15,2.5],["cal","Calf Raise","Legs","iso",10,15,5],["scal","Seated Calf Raise","Legs","iso",12,20,5],
   ["dl","Deadlift","Back","compound",3,6,5],["sdl","Sumo Deadlift","Glutes","compound",3,6,5],["rdl","Romanian Deadlift","Glutes","compound",6,10,2.5],
@@ -649,7 +649,8 @@ let db={};
 try{db=JSON.parse(localStorage.getItem(KEY)||"{}")||{};}
 catch(e){try{localStorage.setItem(KEY+"-broken",localStorage.getItem(KEY));}catch(_){}db={};} // keep the raw text; the server copy is loaded again
 let rev=0; // goes up with every change; caches below depend on it
-function persist(){rev++;try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){toast("Phone storage is full – download a backup in More");}}
+let bulk=false; // while a backup is loaded: one write at the end
+function persist(){rev++;if(bulk)return;try{localStorage.setItem(KEY,JSON.stringify(db));}catch(e){toast("Phone storage is full – download a backup in More");}}
 // never older than the version it replaces, even if a device clock is wrong
 function put(rec){const old=db[rec.id];rec.updated=Math.max(Date.now(),(rec.updated||0)+1,((old&&old.updated)||0)+1);db[rec.id]=rec;if(undoFn)hideToast();persist();syncSoon();} // an undo is only offered until the next change
 
@@ -681,7 +682,7 @@ function removeUndo(id,msg){remove(id);toast(msg,()=>{restore(id);render();});}
 let lazyRec=null,lazyT=null;
 function lazyPut(rec){if(lazyRec&&lazyRec!==rec)flushLazy();lazyRec=rec;clearTimeout(lazyT);lazyT=setTimeout(flushLazy,600);}
 function flushLazy(){clearTimeout(lazyT);const r=lazyRec;lazyRec=null;if(r&&db[r.id]===r)put(r);}
-const all=kind=>Object.values(db).filter(r=>r&&r.kind===kind);
+const all=kind=>Object.values(db).filter(r=>r&&r.kind===kind&&(kind!=="workout"||Array.isArray(r.exercises)));
 const settings=()=>Object.assign({rest:120,restIso:75,kcal:"",p:"",c:"",f:"",goalWeight:""},db.settings||{});
 const exercises=()=>[...DEFAULT_EX,...all("exercise")];
 const exById=id=>exercises().find(e=>e.id===id)||{id,name:"(deleted exercise)",group:"",type:"compound",min:6,max:10,inc:2.5};
@@ -1015,7 +1016,7 @@ function finishWorkout(){
   if(!keep.length){toast("Tick at least one set first");return;}
   // forgot to tap Finish: end with the last set, not hours later
   const lastT=Math.max(0,...keep.flatMap(e=>e.sets.map(s=>s.t||0))),late=lastT&&Date.now()-lastT>30*60e3;
-  a.exercises=keep;a.end=late?lastT+60e3:Date.now();if(!a.start)a.start=a.end;put(a);stopRest();
+  a.exercises=keep;a.end=late?lastT+60e3:Date.now();if(!a.start||a.start>a.end)a.start=Math.min(a.end,...keep.flatMap(e=>e.sets.map(s=>s.t||a.end)));put(a);stopRest();
   let beat=0;for(const e of a.exercises){const l=histFor(e,a.id)[0];if(!l)continue;const es=setsOf(e);if(timed(e)){if(bestSec(es)>bestSec(l.sets)||totSec(es)>totSec(l.sets)||Math.max(0,...es.map(topW))>Math.max(0,...l.sets.map(topW)))beat++;}else if(bestE1(e.sets)>bestE1(l.sets)+0.01||volOf(e.sets).kg>volOf(l.sets).kg||(volOf(l.sets).kg===0&&volOf(e.sets).reps>volOf(l.sets).reps))beat++;}
   const prs=a.exercises.reduce((n,e)=>n+e.sets.filter(s=>s.pr).length,0);
   const sets=a.exercises.reduce((n,e)=>n+e.sets.length,0),vol=a.exercises.reduce((n,e)=>n+volE(e).kg,0);
@@ -1114,6 +1115,7 @@ function calHTML(){
     cells+=`<button class="cd ${ws.length?"wk":""} ${pr?"prd":""} ${ds===today()?"tod":""} ${ds===sel?"sel":""}" data-act="cal-day" data-d="${ds}" aria-label="${ds}">${d}${logs.has(ds)?'<i class="lg"></i>':""}</button>`;}
   const mName=first.toLocaleDateString("en-GB",{month:"long",year:"numeric"});
   const dayW=byDate[sel]||[],dl=db["d"+sel.replace(/-/g,"")];
+  const dlTxt=dl?[dl.weight!=null?`⚖️ ${fmtKg(dl.weight)} kg`:"",dl.kcal!=null?`🔥 ${dl.kcal} kcal`:"",dl.p!=null?`🥩 ${dl.p} g protein`:"",dl.sleep!=null?`😴 ${dl.sleep} h`:"",dl.steps!=null?`👟 ${num(dl.steps).toLocaleString("en-GB")} steps`:"",dl.note?`📝 ${esc(dl.note)}`:""].filter(Boolean).join(" · "):"";
   const monthW=finished().filter(w=>w.date.startsWith(m)).length;
   return `<div class="card cal">
     <div class="row between"><button class="btn small ghost" data-act="cal-prev" aria-label="Previous month">‹</button><b class="calm">${mName}</b><button class="btn small ghost" data-act="cal-next" aria-label="Next month">›</button></div>
@@ -1123,7 +1125,7 @@ function calHTML(){
   <h2>${fmtDate(sel)}</h2>
   ${dayW.length?`<div class="list">${dayW.map(workoutItem).join("")}</div>`:`<p class="empty">No workout this day.${sel===today()?" Queen M noticed.":""}</p>`}
   ${dayA.length?`<div class="list" style="margin-top:8px">${dayA.map(actItem).join("")}</div>`:""}
-  ${dl?`<div class="card small" style="margin-top:10px">${[dl.weight!=null?`⚖️ ${fmtKg(dl.weight)} kg`:"",dl.kcal!=null?`🔥 ${dl.kcal} kcal`:"",dl.p!=null?`🥩 ${dl.p} g protein`:"",dl.sleep!=null?`😴 ${dl.sleep} h`:"",dl.note?`📝 ${esc(dl.note)}`:""].filter(Boolean).join(" · ")}</div>`:""}
+  ${dlTxt?`<div class="card small" style="margin-top:10px">${dlTxt}</div>`:""}
   <button class="btn small" data-act="cal-log" data-d="${sel}" style="margin-top:6px">${dl?"Edit":"Add"} daily log</button> <button class="btn small" data-act="act-new" data-d="${sel}" style="margin-top:6px">🚶 + Activity</button>`;
 }
 function statsHTML(){
@@ -1273,7 +1275,9 @@ function calcAct(){
     :`<div class="row between"><span class="small">Extra burned</span><b>≈ ${k5(k)} kcal</b></div><p class="small muted" style="margin:4px 0 0">${warn||`${v?`${fmtKg(v)} km/h · `:""}roughly ${k5(k*.8)}–${k5(k*1.2)}. On top of what you burn at rest.`}</p>`;
 }
 function saveAct(){
-  const a=actDraft;if(!(a.min>0)){toast("Enter the minutes");return;}if(!(a.kg>0)&&!(a.wk>0)){toast("Enter your weight");return;}
+  const a=actDraft;const need=(k,m)=>{toast(m);document.querySelector(`[data-af=${k}]`).focus();}; // the dialog covers the toast, so jump to the field
+  if(!(a.min>0)){need("min","Enter the minutes");return;}if(!(a.kg>0)&&!(a.wk>0)){need("kg","Enter your weight");return;}
+  if(!(a.date>"2000")||a.date>today()){toast("Check the date");document.querySelector("[data-af=date]").focus();return;}
   if(!ACT[a.type].km&&!a.src)a.km=null;if(!ACT[a.type].g)a.grade=null;
   put(a);$("act").close();render();toast(`${ACT[a.type].i} ${a.min} min saved`);
 }
@@ -1467,13 +1471,13 @@ const pledge=()=>Math.min(7,Math.max(1,num(settings().pledge)||3));
 function weightTrend(){const a=avgOf("weight",0,6),b=avgOf("weight",7,13);return a.n<2||b.n<2?0:a.v-b.v>=.4?1:a.v-b.v<=-.4?-1:0;}
 function mySummary(){
   const s=settings(),w=weekSum(),l=finished()[0];
-  return {who:s.who||0,week:weekDate(),active:w.active,pledge:pledge(),workouts:w.w,pr:w.pr,min:w.min,streak:streakWeeks(),last:l?{n:String(l.name).slice(0,40),d:l.date}:null,now:!!(active()&&active().start&&Date.now()-active().start<3*36e5),
+  return {who:s.who||0,week:weekDate(),active:w.active,pledge:pledge(),workouts:w.w,pr:w.pr,min:w.min,streak:streakWeeks(),last:l?{n:String(l.name).slice(0,40),d:l.date}:null,now:active()&&active().start||null,
     heal:healing(),wt:s.share===2?weightTrend():null,hi:s.hi&&Date.now()-s.hi.at<2*864e5?s.hi:null};
 }
 async function syncPartner(){
   if(!PB.shared)return;const s=settings();
   if(s.share){const j=JSON.stringify(mySummary());if(sst.shared!==j){await PB.shared.save(JSON.parse(j));sst.shared=j;saveSst();}}
-  else if(sst.shared){await PB.shared.remove();delete sst.shared;saveSst();}
+  else if(sst.shared!==0){await PB.shared.remove();sst.shared=0;saveSst();} // once per device
   if(Date.now()-partnerT<60e3)return;
   const l=(await PB.shared.list()).filter(x=>x.owner!==PB.id()&&x.data&&typeof x.data==="object"),o=JSON.stringify(partner);
   partnerT=Date.now();partner=l[0]?l[0].data:null;
@@ -1491,8 +1495,8 @@ function duoCard(){
   const wt=p.wt===1&&p.who===1?"The elderly guy is gaining weight again..!":p.wt===-1&&p.who===1?"The elderly guy is shrinking. Feed him.":"";
   return `<div class="card duo ${pc>=100?"win":""}"><div class="row between"><h3>Team week</h3><b>${sum} / ${g} active days</b></div><div class="bar ${pc>=100?"ok":""}" style="margin:8px 0"><i style="width:${pc}%"></i></div>
     <p class="small" style="margin:0">You ${me} · ${n} ${a}${pc>=100?" · Queen M is impressed. Date night approved.":""}</p>
-    <p class="small muted" style="margin:6px 0 0">${p.now?`🔥 ${n} is training right now.`:p.last&&p.last.d?`${n}: ${esc(p.last.n)}, ${fmtDate(String(p.last.d).slice(0,10))}${same&&num(p.pr)?` · ${num(p.pr)} PR${num(p.pr)>1?"s":""} this week 🏆`:""}`:`${n} has no workout yet.`}${p.heal?" Recovery mode, be nice. Ish.":""}</p>
-    ${wt?`<p class="small" style="margin:6px 0 0">⚖️ ${wt}</p>`:""}${p.hi?`<p class="small" style="margin:6px 0 0">💬 ${n} ${cheerTxt(p)}</p>`:""}
+    <p class="small muted" style="margin:6px 0 0">${Math.abs(Date.now()-(num(p.now)||0))<2*36e5?`🔥 ${n} is training right now.`:p.last&&p.last.d?`${n}: ${esc(p.last.n)}, ${fmtDate(String(p.last.d).slice(0,10))}${same&&num(p.pr)?` · ${num(p.pr)} PR${num(p.pr)>1?"s":""} this week 🏆`:""}`:`${n} has no workout yet.`}${p.heal?" Recovery mode, be nice. Ish.":""}</p>
+    ${wt?`<p class="small" style="margin:6px 0 0">⚖️ ${wt}</p>`:""}${p.hi&&Date.now()-num(p.hi.at)<2*864e5?`<p class="small" style="margin:6px 0 0">💬 ${n} ${cheerTxt(p)}</p>`:""}
     ${s.share?`<div class="row" style="margin-top:10px;gap:8px"><button class="btn small" data-act="cheer" data-k="hi">🙌 High five</button><button class="btn small" data-act="cheer" data-k="roast">🔥 Roast</button></div>`:`<button class="btn small primary" style="margin-top:10px" data-act="share-on">Share my week too</button>`}</div>`;
 }
 
@@ -1516,8 +1520,7 @@ function weightJoke(){
 const NEWS=[
   {v:"1.8",d:"2026-12-23",t:"Team up",l:[
     ["🤝 Team week","Switch it on in More: one shared goal for both of you, plus high fives and roasts. You decide what your partner sees."],
-    ["🌱 For the long run","Strength, cardio, sleep and protein for the week at a glance."],
-    ["🩹 Comeback plans","Step by step after an injury. The next step opens when the date fits and it feels easy."]]},
+    ["🌱 For the long run","Strength, cardio, sleep and protein for the week at a glance."]]},
   {v:"1.7",d:"2026-12-23",t:"Eat, move, hold",l:[
     ["🔥 Calories & phases","Find your maintenance, then pick Cut, Maintain, Lean bulk or Recovery."],
     ["🚶 Walks & cardio","Log walks, bike, yoga and more, with a calorie estimate based on your weight."],
@@ -1529,6 +1532,7 @@ const NEWS=[
     ["↩ Undo","Deleted something? Tap Undo, or find it in More under Recently deleted."]]},
 ];
 let newsSeen="";
+const APP="1.8.1"; // small fixes raise only this; a new NEWS entry shows the message again
 const newsHTML=n=>`<p class="small muted" style="margin:0">Version ${n.v} · ${fmtDate(n.d)}</p><ul>${n.l.map(([h,t])=>`<li><b>${h}</b><br><span class="small">${t}</span></li>`).join("")}</ul>`;
 function openNews(every){
   $("newsTitle").textContent=every?"What's new":NEWS[0].t;
@@ -1540,7 +1544,7 @@ function openNews(every){
 }
 // after a sync, so a message read on the phone does not come again on the iPad; never during a workout
 function maybeNews(){
-  if(!PB.ok()||(db.meta&&db.meta.news===NEWS[0].v)||(active()&&active().start)||document.querySelector("dialog[open]")||(document.activeElement&&document.activeElement.matches("input,textarea,select")))return;
+  if(!PB.ok()||(db.meta&&db.meta.news===NEWS[0].v)||view!=="today"||(active()&&active().start)||document.querySelector("dialog[open]")||(document.activeElement&&document.activeElement.matches("input,textarea,select")))return;
   newsSeen=(db.meta||{}).news||"1.6";put(Object.assign({id:"meta",kind:"meta",seen:[]},db.meta||{},{news:NEWS[0].v}));openNews();setTimeout(flexMascots,300);
 }
 
@@ -1577,19 +1581,18 @@ async function exportBackup(){
 async function importBackup(file){
   let list;try{list=JSON.parse(await file.text());}catch(e){}
   if(!Array.isArray(list)){toast("That is not a hematogenas backup");return;}
-  let n=0;
-  for(const r of list){
+  let n=0;bulk=true;
+  try{for(const r of list){
     if(!r||typeof r!=="object"||!okKey(r.id)||!["workout","template","exercise","activity","day","settings","meta","flag","road"].includes(r.kind))continue;
     if(db[r.id]&&(db[r.id].updated||0)>=(r.updated||0))continue;
     if(trash[r.id]){r.updated=Math.max(r.updated||0,trash[r.id].at);delete trash[r.id];}
     delete sst.dels[r.id];put(r);n++;
-  }
+  }}finally{bulk=false;persist();}
   saveTrash();saveSst();render();toast(n?`${n} entries restored`:"Everything in there is already here");
 }
 function renderMore(){
   const s=settings();
   const f=(name,lab)=>`<label>${lab}<input inputmode="decimal" data-set="${name}" value="${esc(s[name]??"")}"></label>`;
-  const own=all("template");
   $("v-more").innerHTML=`
   <h2>Targets</h2>
   <div class="card"><div class="row between" style="margin-bottom:12px"><span class="small">${PHASES[s.phase]?`Phase: <b>${PHASES[s.phase].i} ${PHASES[s.phase].n}</b>`:"Not sure what to eat?"}</span><button class="btn small primary" data-act="fuel">Calorie calculator</button></div><div class="grid2">${f("kcal","Calories / day")}${f("p","Protein g / day")}${f("c","Carbs g / day")}${f("f","Fat g / day")}${f("goalWeight","Goal bodyweight kg")}</div>
@@ -1604,7 +1607,7 @@ function renderMore(){
   <div class="card"><label>Who are you?<select data-set="who"><option value="0">Not telling</option><option value="1" ${s.who===1?"selected":""}>The elderly one</option><option value="2" ${s.who===2?"selected":""}>The feisty one</option></select></label><p class="small muted" style="margin:8px 0 0">Decides how rude Mr. Hema and Queen M are allowed to be.</p></div>
   ${PB.shared?`<h2>Team</h2>
   <div class="card"><div class="grid2"><label>My partner may see<select data-set="share"><option value="0">Nothing</option><option value="1" ${s.share===1?"selected":""}>My training week</option><option value="2" ${s.share===2?"selected":""}>Week + weight trend</option></select></label><label>My active days per week<input inputmode="numeric" data-set="pledge" value="${pledge()}"></label></div>
-    <p class="small muted" style="margin:8px 0 0">Training week: active days, workouts, PRs, cardio minutes and whether you are in recovery. Weight trend: only up or down, never kg. Food, sleep, notes, pain and your comeback plan stay private. “Nothing” removes it from the server.</p></div>`:""}
+    <p class="small muted" style="margin:8px 0 0">Training week: active days, workouts, PRs, cardio minutes and whether you are in recovery. Weight trend: only up or down, never kg. Food, sleep and notes stay private. “Nothing” removes it from the server.</p></div>`:""}
   <h2>Rest timer</h2>
   <div class="card"><div class="grid2">${f("rest","Compound (seconds)")}${f("restIso","Isolation (seconds)")}</div></div>
   <h2>Plans</h2>
@@ -1615,7 +1618,7 @@ function renderMore(){
     <div class="row"><button class="btn small" data-act="export">Save backup</button><label class="btn small filebtn">Load backup<input type="file" accept="application/json,.json" data-import></label><button class="btn small danger" data-act="logout">Sign out</button></div>
     <p class="muted small">Your data is private: only you can see it. Signing out removes it from this device; it stays safe on the server.</p></div>
   ${trashList().length?`<h2>Recently deleted</h2><div class="list">${trashList().map(([id,t])=>`<div class="item" style="cursor:default"><span><b>${esc(t.rec.name||(ACT[t.rec.type]||{}).n||"Workout")}</b><br><small>${({workout:"Workout",template:"Plan",exercise:"Exercise",activity:"Activity"})[t.rec.kind]}${t.rec.date?" · "+fmtDate(t.rec.date):""} · deleted ${fmtDate(dstr(new Date(t.at)))}</small></span><button class="btn small" data-act="restore" data-id="${esc(id)}">Restore</button></div>`).join("")}</div>`:""}
-  <div class="row between" style="margin:18px 0"><span class="muted small">hematogenas version ${NEWS[0].v} · ${fmtDate(NEWS[0].d)}</span><button class="btn small ghost" data-act="news-all">What's new</button></div>
+  <div class="row between" style="margin:18px 0"><span class="muted small">hematogenas version ${APP} · ${fmtDate(NEWS[0].d)}</span><button class="btn small ghost" data-act="news-all">What's new</button></div>
   <p class="note">Training after an injury or surgery: get your doctor's OK first and build back up slowly.</p>`;
 }
 
@@ -1677,7 +1680,7 @@ document.addEventListener("click",e=>{
       // superset: straight to the partner, rest only after the last one of the round
       const g=groupsOf(a.exercises).find(r=>r.includes(i)),nx=g.slice(g.indexOf(i)+1).find(k=>a.exercises[k].sets[j]&&!a.exercises[k].sets[j].done);
       if(nx!==undefined){if(!s.pr)toast(`🔗 No rest. Next: ${exById(a.exercises[nx].ex).name}`);break;}
-      const st=settings(),ex=exById(e.ex);startRest(num(ex.type==="iso"?st.restIso:st.rest)||90);
+      const st=settings(),ex=exById(e.ex);const rs=num(ex.type==="iso"?st.restIso:st.rest)??90;if(rs>0)startRest(rs);
       break;}
     case "pick-open":openPicker(b.dataset.mode);break;
     case "pick-group":pickGroup=b.dataset.g;fillPicker();break;
@@ -1737,7 +1740,6 @@ document.addEventListener("click",e=>{
     case "tpl-restore":DEFAULT_TPL.forEach(t=>{if(db["hide"+t.id])remove("hide"+t.id);});render();break;
     case "export":exportBackup();break;
     case "logout":logout();break;
-    case "cat":break;
     case "party-close":$("party").close();break;
     case "flex-share":{const p=lastParty;if(!p)break;
       const txt=`💪 hematogenas: ${p.name} done in ${p.dur}. ${p.sets} sets, ${p.vol.toLocaleString("en-GB")} kg moved${p.prs?`, ${p.prs} new PR${p.prs>1?"s":""} 🏆`:""}${p.beat?`, beat last time on ${p.beat}/${p.ex}`:""}. Queen M's verdict: ${p.tier}. ${hype()}`;
@@ -1778,13 +1780,14 @@ document.addEventListener("change",e=>{
   if(t.dataset.hold!==undefined){const a=cur();if(!a)return;const x=a.exercises[+t.dataset.hold],h=Math.round(lim(num(t.value),600)||0);if(h)x.hold=h;else delete x.hold;put(a);render();return;}
   if(t.dataset.wkname!==undefined){const a=cur();if(!a)return;a.name=t.value.trim().slice(0,40)||"Workout";put(a);return;}
   if(t.dataset.wkt!==undefined){const a=cur();if(!a||!a.end)return;const g=k=>document.querySelector(`[data-wkt=${k}]`).value,st=new Date(`${g("date")}T${g("time")}:00`).getTime(),m=num(g("min"));
-    if(!isFinite(st)||!(m>0)||m>1440){toast("Check date, time and minutes");return;}
+    if(g("date")<"2000")return; // year still being typed
+    if(!isFinite(st)||!(m>0)||m>1440||g("date")>today()){toast("Check date, time and minutes");return;}
     a.date=g("date");a.start=st;a.end=st+Math.round(m)*60e3;put(a);return;}
   if(t.dataset.day!==undefined){const date=bodyDate||today(),id="d"+date.replace(/-/g,"");const d=db[id]||{id,kind:"day",date};
     d[t.dataset.day]=t.dataset.day==="note"?t.value.slice(0,500):lim(num(t.value),{weight:400,kcal:20000,p:2000,c:3000,f:2000,sleep:24,steps:200000,rhr:250,hrv:400,bb:100}[t.dataset.day]);put(d);toast("Saved");
     const card=t.closest(".card").nextElementSibling;if(card)card.innerHTML=macroBars(d,settings())+movedRow(date);return;}
-  if(t.dataset.set!==undefined){const s=Object.assign(settings(),{id:"settings",kind:"settings"});s[t.dataset.set]=num(t.value);put(s);toast("Saved");if(t.tagName==="SELECT")render();return;}
-  if(t.id==="bodyDate"){bodyDate=t.value||null;render();return;}
+  if(t.dataset.set!==undefined){const s=Object.assign(settings(),{id:"settings",kind:"settings"});s[t.dataset.set]=lim(num(t.value),{height:250,age:120,rest:3600,restIso:3600,kcal:20000,p:2000,c:3000,f:2000,goalWeight:400,pledge:7}[t.dataset.set]??9);if(s[t.dataset.set]!=null&&t.tagName!=="SELECT")t.value=s[t.dataset.set];put(s);toast("Saved");if(t.tagName==="SELECT")render();return;}
+  if(t.id==="bodyDate"){if(t.value&&t.value<"2000")return;bodyDate=t.value&&t.value<today()?t.value:null;render();return;}
   if(t.dataset.exnote!==undefined){const a=cur();if(!a)return;a.exercises[+t.dataset.exnote].note=t.value.slice(0,300);put(a);return;}
   if(t.dataset.wknote!==undefined){const a=cur();if(!a)return;a.note=t.value.slice(0,1000);put(a);return;}
   if(t.dataset.wnote!==undefined){const w=db[t.dataset.wnote];if(!w)return;w.note=t.value.slice(0,1000);put(w);toast("Saved");return;}
@@ -1912,7 +1915,7 @@ function supabaseBackend(cfg){
   }
   const shared={
     list:()=>api("/rest/v1/shared?select=owner,data"),
-    save:data=>api("/rest/v1/shared?on_conflict=owner",{method:"POST",json:{owner:auth.id,data},headers:{Prefer:"resolution=merge-duplicates,return=minimal"}}),
+    save:data=>api("/rest/v1/shared?on_conflict=owner",{method:"POST",json:{owner:auth.id,data,updated:new Date().toISOString()},headers:{Prefer:"resolution=merge-duplicates,return=minimal"}}),
     remove:()=>api("/rest/v1/shared?owner=eq."+auth.id,{method:"DELETE"})};
   return {ok,login,refresh,list,upsert,shared,logout,email:()=>auth&&auth.email,id:()=>auth&&auth.id};
 }
@@ -1990,7 +1993,7 @@ async function syncNow(){
 }
 function syncSoon(){clearTimeout(syncT);syncT=setTimeout(syncNow,1200);}
 window.addEventListener("online",syncNow);
-document.addEventListener("visibilitychange",()=>{flushLazy();syncNow();}); // also when leaving: do not wait for the delay
+document.addEventListener("visibilitychange",()=>{flushLazy();newDay();syncNow();}); // also when leaving: do not wait for the delay
 window.addEventListener("pagehide",flushLazy);
 // second tab: take over its newer entries instead of overwriting them with an old copy
 window.addEventListener("storage",e=>{
@@ -1998,7 +2001,13 @@ window.addEventListener("storage",e=>{
   let n=0;for(const k in o)if(o[k]&&!sst.dels[k]&&(!db[k]||(db[k].updated||0)<(o[k].updated||0))){db[k]=o[k];n++;}
   if(n){rev++;if(!document.activeElement||!document.activeElement.matches("input,textarea,select"))render();}
 });
-setInterval(()=>{if(!document.hidden)syncNow();},15000);
+// the app often stays open overnight: redraw on a new day, or yesterday's values would sit in today's form
+let shownDay=today();
+function newDay(){
+  if(document.hidden||shownDay===today()||(document.activeElement&&document.activeElement.matches("input,textarea,select")))return;
+  shownDay=today();render();
+}
+setInterval(()=>{newDay();if(!document.hidden)syncNow();},15000);
 setInterval(PB.refresh,3600e3);
 
 function showLogin(msg){$("loginMsg").textContent=msg||"";$("login").hidden=false;document.body.classList.add("signedout");window.scrollTo(0,0);
