@@ -14,6 +14,8 @@
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
+<link rel="preload" href="fonts/anton-latin-400-normal.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="fonts/space-grotesk-latin-wght-normal.woff2" as="font" type="font/woff2" crossorigin>
 <title>hematogenas</title>
 <style>
 @font-face{font-family:"Anton";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/anton-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
@@ -89,7 +91,7 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible{outline:2px solid var
 .bar{height:10px;background:var(--surface2);border-radius:99px;overflow:hidden;margin-top:5px}
 .bar i{display:block;height:100%;background:var(--gold);border-radius:99px}
 .bar.ok i{background:var(--lime)}
-.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(11,10,9,.94);border-top:1px solid var(--rule);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20;backdrop-filter:blur(10px)}
+.tabs{position:fixed;left:0;right:0;bottom:0;display:grid;grid-template-columns:repeat(5,1fr);background:rgba(11,10,9,.97);border-top:1px solid var(--rule);padding:6px 6px calc(6px + env(safe-area-inset-bottom));z-index:20}
 .tabs button{border:0;background:none;color:var(--muted);padding:6px 0;min-height:54px;display:grid;justify-items:center;gap:2px;font-size:.66rem;cursor:pointer;text-transform:uppercase;letter-spacing:.08em;font-weight:700;border-radius:12px}
 .tabs button svg{width:24px;height:24px}
 .tabs button[aria-current=page]{color:#0B0A09;background:var(--gold)}
@@ -174,7 +176,7 @@ svg.chart{width:100%;height:auto;display:block}
 @keyframes bicepIdle{0%,86%,100%{transform:scale(1)}90%,96%{transform:scale(1.25)}93%{transform:scale(1.05)}}
 @media (prefers-reduced-motion:reduce){.hema .arm,.hema .bicep{animation:none!important}}
 /* training */
-.whead{position:sticky;top:0;z-index:12;margin:0 -14px;padding:calc(8px + env(safe-area-inset-top)) 14px 10px;background:rgba(11,10,9,.94);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--rule)}
+.whead{position:sticky;top:0;z-index:12;margin:0 -14px;padding:calc(8px + env(safe-area-inset-top)) 14px 10px;background:rgba(11,10,9,.97);border-bottom:1px solid var(--rule)}
 .whead h2{font-size:1.4rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .ovl{background:var(--surface2);border-radius:12px;padding:8px 10px;margin:0 0 10px}
 .ovl.total{margin:8px 0 0;padding:6px 10px}
@@ -451,9 +453,15 @@ textarea{resize:none;max-height:38vh}
 </div></dialog>
 
 <dialog id="fuel"><div class="dlg">
-  <div class="row between"><h3>Calories & phase</h3><button class="btn small ghost" data-act="fuel-close">Close</button></div>
+  <div class="row between"><h3>Direction & calories</h3><button class="btn small ghost" data-act="fuel-close">Close</button></div>
   <div id="fuelBody" class="dlg" style="padding:0"></div>
   <div class="actfoot"><button class="btn primary block" id="fuelSave" data-act="fuel-save">Use as my targets</button></div>
+</div></dialog>
+
+<dialog id="meas"><div class="dlg">
+  <div class="row between"><h3>Tape measure</h3><button class="btn small ghost" data-act="meas-close">Close</button></div>
+  <div id="measBody" class="dlg" style="padding:0"></div>
+  <div class="actfoot"><button class="btn primary block" id="measSave" data-act="meas-save">Save</button></div>
 </div></dialog>
 
 <dialog id="act"><div class="dlg">
@@ -692,7 +700,7 @@ let lazyRec=null,lazyT=null;
 function lazyPut(rec){if(lazyRec&&lazyRec!==rec)flushLazy();lazyRec=rec;clearTimeout(lazyT);lazyT=setTimeout(flushLazy,600);}
 function flushLazy(){clearTimeout(lazyT);const r=lazyRec;lazyRec=null;if(r&&db[r.id]===r)put(r);}
 const all=kind=>Object.values(db).filter(r=>r&&r.kind===kind&&(kind!=="workout"||Array.isArray(r.exercises)));
-const settings=()=>Object.assign({rest:120,restIso:75,kcal:"",p:"",c:"",f:"",goalWeight:""},db.settings||{});
+const settings=()=>Object.assign({rest:120,restIso:75,kcal:"",p:"",c:"",f:""},db.settings||{});
 const exercises=()=>[...DEFAULT_EX,...all("exercise")];
 const exById=id=>exercises().find(e=>e.id===id)||{id,name:"(deleted exercise)",group:"",type:"compound",min:6,max:10,inc:2.5};
 const tplItems=t=>t?(t.items||(t.ex||[]).map(ex=>({ex,sets:3}))):[];
@@ -780,6 +788,17 @@ function goalFor(ex,last){
 
 /* ========== views ========== */
 let view="today";
+const WHERE="hema-where"; // iOS often closes the app in the background; this brings back the screen
+function remember(){try{localStorage.setItem(WHERE,JSON.stringify({v:view,y:Math.round(scrollY),at:Date.now(),rest:$("timer").hidden?0:restEnd}));}catch(e){}}
+function comeBack(){
+  let w;try{w=JSON.parse(localStorage.getItem(WHERE)||"null");}catch(e){}
+  if(!w||!(Date.now()-w.at<18e5)||!["today","train","progress","body","more"].includes(w.v))return false;
+  show(w.v);window.scrollTo(0,w.y||0);
+  if(w.rest>Date.now()-18e4&&active()){restEnd=w.rest;beeped=restEnd<Date.now();$("timer").hidden=false;tickRest();clearInterval(restT);restT=setInterval(tickRest,250);}
+  return true;
+}
+let updateReady=false;
+function newVersion(){if(updateReady)return;updateReady=true;if(view==="more"&&!typing())render();else if(!(active()&&active().start))toast("New version ready. It loads at the next start, or tap Load in More.");}
 function show(v){view=v;
   document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!=="v-"+v);
   document.querySelectorAll("#tabs button").forEach(b=>{if(b.dataset.v===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
@@ -835,8 +854,8 @@ function renderToday(){setTimeout(()=>{if(view==="today"){flexMascots();if(!hema
 function macroBars(d,s){
   const row=(lab,val,goal,unit)=>{const v=num(val),g=num(goal);const pct=v&&g?Math.min(100,Math.round(v/g*100)):0;
     return `<div style="margin-top:8px"><div class="row between small"><span>${lab}</span><span class="muted">${v==null?"–":fmtKg(v)}${g?" / "+fmtKg(g):""} ${unit}</span></div>${g?`<div class="bar ${pct>=100?"ok":""}"><i style="width:${pct}%"></i></div>`:""}</div>`;};
-  const bw=num(d.weight),gw=num(s.goalWeight);
-  const bwRow=`<div style="margin-top:8px"><div class="row between small"><span>Bodyweight</span><span class="muted">${bw==null?"–":fmtKg(bw)+" kg"}${gw?` · goal ${fmtKg(gw)} kg`:""}</span></div></div>`;
+  const bw=num(d.weight),rt=weightRate();
+  const bwRow=`<div style="margin-top:8px"><div class="row between small"><span>Bodyweight</span><span class="muted">${bw==null?"–":fmtKg(bw)+" kg"}${rt?` · ${rateTxt(rt)}`:""}</span></div></div>`;
   return bwRow+row("Calories",d.kcal,s.kcal,"kcal")+row("Protein",d.p,s.p,"g")+row("Carbs",d.c,s.c,"g")+row("Fat",d.f,s.f,"g");
 }
 
@@ -1297,7 +1316,7 @@ function saveAct(){
 const DAYS=[["Mostly sitting",1.2,"little or no sport"],["Light",1.375,"1–3 workouts a week"],["Active",1.55,"3–5 workouts a week"],["Very active",1.725,"hard training 6–7 days"]];
 const PHASES={
   cut:{n:"Cut",i:"✂️",k:.85,p:2.2,t:"Slow and steady keeps the muscle. Keep lifting heavy."},
-  hold:{n:"Maintain",i:"⚖️",k:1,p:1.8,t:"Same weight, better lifts."},
+  hold:{n:"Maintain",i:"⚖️",k:1,p:1.8,t:"Same weight, better lifts. Also known as maingaining."},
   bulk:{n:"Lean bulk",i:"🍗",k:1.1,p:1.8,t:"A small surplus. More food than this mostly adds fat."},
   heal:{n:"Recovery",i:"🩹",k:1,p:1.8,t:"Injured or after surgery: no deficit now, steady protein. Your doctor's advice comes first."},
 };
@@ -1314,12 +1333,15 @@ function realMaint(){
   const k=food.reduce((n,d)=>n+d.k,0)/food.length-slope*7700;
   if(k>=1000&&k<=6000)out.kcal=k;return out;
 }
+function safePhase(d){
+  if(d.age&&d.age<18&&d.phase!=="hold"&&d.phase!=="heal")return {ph:"hold",msg:"Under 18: maintenance only. Growing is the bulk."};
+  if(d.phase==="cut"&&d.kg&&d.height&&d.kg/(d.height/100)**2<20)return {ph:"hold",msg:"You're already light for your height. No cut from me, here is maintenance."};
+  return {ph:d.phase,msg:""};
+}
 function fuelCalc(d){
   if(!(d.kg>=30&&d.height>=120&&d.age>=14&&d.sex))return null;
-  const bmr=bmrOf(d),formula=bmr*DAYS[d.days][1],maint=d.real&&d.src!=="formula"?d.real:formula,bmi=d.kg/(d.height/100)**2;
-  let ph=d.phase,msg="";
-  if(d.age<18&&ph!=="hold"&&ph!=="heal"){ph="hold";msg="Under 18: maintenance only. Growing is the bulk.";}
-  else if(ph==="cut"&&bmi<20){ph="hold";msg="You're already light for your height. No cut from me, here is maintenance.";}
+  const bmr=bmrOf(d),formula=bmr*DAYS[d.days][1],maint=d.real&&d.src!=="formula"?d.real:formula;
+  let {ph,msg}=safePhase(d);
   const P=PHASES[ph],r=x=>Math.round(x/10)*10;let kcal=maint*P.k;
   if(ph==="cut"&&kcal<bmr){kcal=Math.min(bmr,maint);msg="Capped at your resting burn. Lower is not a good idea.";}
   kcal=r(kcal);const p=Math.round(Math.min(d.kg,25*(d.height/100)**2)*P.p),f=Math.round(Math.max(d.kg*.8,kcal*.25/9)),c=Math.max(0,Math.round((kcal-4*p-9*f)/4));
@@ -1333,34 +1355,110 @@ function openFuel(){
 }
 function drawFuel(){
   const d=fuel,f=(k,l)=>`<label>${l}<input inputmode="decimal" autocomplete="off" data-ff="${k}" value="${esc(d[k]??"")}"></label>`,chip=(act,k,on,l)=>`<button class="chip" data-act="${act}" data-k="${k}" aria-pressed="${on}">${l}</button>`;
-  $("fuelBody").innerHTML=`<div class="grid2">${f("kg","Weight kg")}${f("height","Height cm")}${f("age","Age")}<label>Sex<select data-ff="sex"><option value="">–</option><option value="1" ${d.sex===1?"selected":""}>Female</option><option value="2" ${d.sex===2?"selected":""}>Male</option></select></label></div>
+  $("fuelBody").innerHTML=`<div><p class="lab">Direction</p><div class="chips wrap">${Object.entries(PHASES).map(([k,x])=>chip("fuel-phase",k,d.phase===k,`${x.i} ${x.n}`)).join("")}</div></div>
+    <div class="grid2">${f("kg","Weight kg")}${f("height","Height cm")}${f("age","Age")}<label>Sex<select data-ff="sex"><option value="">–</option><option value="1" ${d.sex===1?"selected":""}>Female</option><option value="2" ${d.sex===2?"selected":""}>Male</option></select></label></div>
     <div><p class="lab">Your normal week, training included</p><div class="chips wrap">${DAYS.map((x,k)=>chip("fuel-days",k,d.days===k,x[0])).join("")}</div><p class="small muted" style="margin:6px 0 0">${DAYS[d.days][2]}</p></div>
-    <div><p class="lab">Phase</p><div class="chips wrap">${Object.entries(PHASES).map(([k,x])=>chip("fuel-phase",k,d.phase===k,`${x.i} ${x.n}`)).join("")}</div></div>
     ${d.real?`<div><p class="lab">Calculate with</p><div class="chips wrap">${chip("fuel-src","data",d.src==="data","📈 My own data")}${chip("fuel-src","formula",d.src!=="data","Formula")}</div></div>`:""}
     <div class="ovl" id="fuelOut"></div>`;
   calcFuel();
 }
 function calcFuel(){
   const d=fuel,r=fuelCalc(d),n=x=>Math.round(x).toLocaleString("en-GB");
-  $("fuelSave").disabled=!r;
-  $("fuelOut").innerHTML=!r?`<span class="small muted">Fill in weight, height, age and sex.</span>`:`<div class="row between"><span class="small">Maintenance</span><b>≈ ${n(r.maint)} kcal</b></div>
+  $("fuelSave").textContent=r?"Use as my targets":"Save direction only";
+  $("fuelOut").innerHTML=!r?`<span class="small muted">${safePhase(d).msg||PHASES[d.phase].t} For calorie targets, fill in weight, height, age and sex.</span>`:`<div class="row between"><span class="small">Maintenance</span><b>≈ ${n(r.maint)} kcal</b></div>
     <div class="row between"><span class="small">${PHASES[r.ph].i} ${PHASES[r.ph].n} target</span><b style="color:var(--gold)">${n(r.kcal)} kcal</b></div>
     <p class="small" style="margin:6px 0 0">${r.p} g protein · ${r.c} g carbs · ${r.f} g fat${Math.abs(r.wk)>=.05?` · about ${r.wk>0?"+":"−"}${Math.abs(r.wk).toFixed(1)} kg a week`:""}</p>
     <p class="small muted" style="margin:6px 0 0">${r.msg||PHASES[r.ph].t}</p>
     <p class="small muted" style="margin:6px 0 0">${d.real?(d.src==="data"?"From your food and weight log of the last 4 weeks. Unlogged snacks make it too low.":`Your own data says ≈ ${n(Math.round(d.real/10)*10)} kcal.`):`A starting point. After 2 to 3 weeks of logging food and weight, this uses your own data instead (${Math.min(14,d.log.food)}/14 food days, ${Math.min(8,d.log.weigh)}/8 weigh-ins).`}</p>`;
 }
 function saveFuel(){
-  const d=fuel,r=fuelCalc(d);if(!r)return;
-  const s=Object.assign(settings(),{id:"settings",kind:"settings"});$("fuel").close();
+  const d=fuel,r=fuelCalc(d),s=Object.assign(settings(),{id:"settings",kind:"settings"});$("fuel").close();
+  if(!r){const k=safePhase(d).ph;undoable(s,`${PHASES[k].i} ${PHASES[k].n}`,()=>{if(s.phase!==k)s.phaseStart=today();s.phase=k;});return;}
   undoable(s,`${PHASES[r.ph].i} ${PHASES[r.ph].n}: ${r.kcal.toLocaleString("en-GB")} kcal`,()=>{
     if(s.phase!==r.ph)s.phaseStart=today();
     Object.assign(s,{height:d.height,age:d.age,sex:d.sex,days:d.days,phase:r.ph,kcal:r.kcal,p:r.p,c:r.c,f:r.f});});
 }
 const healing=()=>roadStep()?!!roadStep().rest:settings().phase==="heal";
 function phasePill(){
-  const s=settings(),P=PHASES[s.phase];if(!P)return `<button class="btn small ghost" data-act="fuel">Find my calories</button>`;
+  const s=settings(),P=PHASES[s.phase];if(!P)return `<button class="btn small ghost" data-act="fuel">Pick a direction</button>`;
   const n=s.phaseStart?Math.floor((new Date(today()+"T12:00:00")-new Date(s.phaseStart+"T12:00:00"))/6048e5)+1:0;
   return `<button class="chip" data-act="fuel">${P.i} ${P.n}${n>0?` · week ${n}`:""}</button>`;
+}
+
+/* ----- direction check: weight trend of the last 3 weeks against the chosen phase -----
+   Usual ranges per week: cut 0.5-1% down, lean bulk 0.25-0.5% up. A line through all weigh-ins, so one salty dinner does not count. */
+const dayNo=date=>Math.round((new Date(today()+"T12:00:00")-new Date(date+"T12:00:00"))/864e5); // days ago
+function weightRate(){
+  const w=all("day").filter(d=>num(d.weight)>0).map(d=>({x:-dayNo(d.date),y:num(d.weight)})).filter(d=>d.x<=0&&d.x>-22);
+  if(w.length<5||Math.max(...w.map(d=>d.x))-Math.min(...w.map(d=>d.x))<10)return null;
+  const mx=w.reduce((n,d)=>n+d.x,0)/w.length,my=w.reduce((n,d)=>n+d.y,0)/w.length;
+  const kg=7*w.reduce((n,d)=>n+(d.x-mx)*(d.y-my),0)/w.reduce((n,d)=>n+(d.x-mx)**2,0);
+  return {kg,pc:kg/my*100};
+}
+const signed=(v,u)=>`${v>0?"+":v<0?"−":"±"}${Math.abs(v).toFixed(1)}${u}`;
+const rateTxt=r=>`${signed(Math.round(r.kg*10)/10," kg")} a week`;
+function rateSays(r){
+  const p=r.pc;
+  switch(healing()?"heal":settings().phase){
+    case "cut":return p<-1.05?"Faster than 1% a week. That can cost muscle, so eat a little more.":p<=-.25?"On track. Keep lifting heavy.":p<.15?"Barely moving. Fine for a week or two, then eat a little less or walk more.":"Going up, not down. Check the snacks.";
+    case "bulk":return p>.6?"Faster than a lean bulk needs. The extra is mostly fat.":p>=.1?"On track. Slow is the point.":p>-.15?"Not gaining yet. Add a snack.":"Going down, not up. Eat more.";
+    case "hold":return Math.abs(p)<=.25?"Steady. Now make the lifts go up.":p>0?"Drifting up a little.":"Drifting down a little.";
+    case "heal":return "Just for info. Healing comes first.";
+  }
+  return "Pick a direction, then this tells you if you are on track.";
+}
+function directionBox(){
+  const r=weightRate();
+  return `<div class="row between" style="margin-top:10px"><span class="small">${r?`Trend: <b>${rateTxt(r)}</b>`:`<span class="muted">Trend shows up after 5 weigh-ins over 10 days.</span>`}</span>${phasePill()}</div>${r?`<p class="small muted" style="margin:6px 0 0">${rateSays(r)}</p>`:""}`;
+}
+
+/* ----- body fat, estimated with a tape measure (US Navy formula, in cm). Single values can be 3-4 points off, so the change over weeks counts. ----- */
+function bodyFat(m,h=num(settings().height),x=num(settings().sex)){
+  const l=Math.log10;if(!h||!x||!(m.waist>0)||!(m.neck>0)||(x===1&&!(m.hip>0)))return null;
+  const g=x===2?m.waist-m.neck:m.waist+m.hip-m.neck;if(!(g>0))return null;
+  const v=495/(x===2?1.0324-.19077*l(g)+.15456*l(h):1.29579-.35004*l(g)+.221*l(h))-450;
+  return v>=3&&v<=60?v:null;
+}
+const measured=()=>all("day").filter(d=>num(d.waist)>0).sort((a,b)=>a.date.localeCompare(b.date));
+function fatCard(){
+  const l=measured(),c=l[l.length-1],btn=`<button class="btn small" data-act="meas">📏 Measure</button>`;
+  if(!c)return `<div class="card"><div class="row between"><h3>Body fat, estimated</h3>${btn}</div><p class="small muted" style="margin:8px 0 0">Optional. All you need is a tape measure. Every 2 weeks is plenty.</p></div>`;
+  const v=bodyFat(c),o=l.find(d=>dayNo(d.date)<=100),far=o&&dayNo(o.date)-dayNo(c.date)>=13;let since="";
+  if(far){
+    const dw=num(c.waist)-num(o.waist),b=bodyFat(o),k1=weightNear(c.date),k0=weightNear(o.date),dk=k1&&k0?k1-k0:null,flat=dk!=null&&Math.abs(dk)<=k0*.012;
+    const says=dk==null?"":dw<=-1&&flat?"Smaller waist, same weight: less fat without losing size. That is the good stuff.":dw<=-1&&dk>0?"Smaller waist, more weight. Whatever you do, keep doing it.":dw<=-1?"Waist and weight both go down.":dw>=1&&dk>0&&!flat?(settings().phase==="bulk"?"The waist grows along. A little is normal in a bulk.":"Waist and weight both go up."):dw>=1?"The waist is up a little. Measure again next week before you worry.":"No clear change yet.";
+    since=`<p class="small" style="margin:8px 0 0">Since ${fmtDate(o.date)}: waist ${signed(dw," cm")}${dk==null?"":` · weight ${signed(dk," kg")}`}${v&&b?` · body fat ${signed(v-b," points")}`:""}</p>${says?`<p class="small muted" style="margin:4px 0 0">${says}</p>`:""}`;
+  }
+  const pts=l.map(d=>({d,y:bodyFat(d)})),fat=pts.filter(p=>p.y).length>1,line=(fat?pts.filter(p=>p.y):pts.map(p=>({...p,y:num(p.d.waist)}))).slice(-60).map(p=>({x:new Date(p.d.date+"T12:00:00").getTime(),y:Math.round(p.y*10)/10}));
+  return `<div class="card"><div class="row between"><h3>Body fat, estimated</h3>${btn}</div>
+    <p style="margin:8px 0 0">${v?`<b style="font-size:1.3rem">≈ ${Math.round(v)}%</b> <span class="small muted">give or take 4 · `:`<span class="small muted">`}waist ${fmtKg(num(c.waist))} cm · ${fmtDate(c.date)}</span></p>
+    ${v&&v<(num(settings().sex)===1?15:7)?`<p class="note" style="margin:8px 0 0">That is stage lean. Hard on sleep, hormones and mood if you stay there for long.</p>`:""}${since}
+    ${line.length>1?`<p class="lab" style="margin-top:10px">${fat?"Body fat %":"Waist cm"}</p>${chart(line)}`:""}</div>`;
+}
+// average of the days around it; one weigh-in alone swings by a kilo
+function weightNear(date){const n=dayNo(date),v=all("day").filter(d=>num(d.weight)>0&&Math.abs(dayNo(d.date)-n)<=4).map(d=>num(d.weight));return v.length?v.reduce((a,b)=>a+b,0)/v.length:null;}
+let meas=null;
+function openMeas(){
+  flushLazy();const date=bodyDate||today(),d=db["d"+date.replace(/-/g,"")]||{},s=settings(),last=k=>{const l=measured().filter(x=>num(x[k])>0&&x.date<=date).pop();return l?num(l[k]):null;};
+  meas={date,waist:num(d.waist),neck:num(d.neck)??last("neck"),hip:num(d.hip)??last("hip"),height:num(s.height),sex:num(s.sex)};
+  drawMeas();if(!$("meas").open)$("meas").showModal();
+}
+function drawMeas(){
+  const m=meas,f=(k,l)=>`<label>${l}<input inputmode="decimal" autocomplete="off" data-mf="${k}" value="${esc(m[k]??"")}"></label>`;
+  $("measBody").innerHTML=`<div class="grid2">${f("waist","Waist cm")}${f("neck","Neck cm")}${m.sex===1?f("hip","Hips cm"):""}${f("height","Height cm")}<label>Sex<select data-mf="sex"><option value="">–</option><option value="1" ${m.sex===1?"selected":""}>Female</option><option value="2" ${m.sex===2?"selected":""}>Male</option></select></label></div>
+    <p class="small muted" style="margin:0">Before breakfast, tape snug, belly relaxed.<br><b>Waist:</b> ${m.sex===1?"narrowest spot":"at the navel"}. <b>Neck:</b> just below the larynx.${m.sex===1?" <b>Hips:</b> widest spot.":""}<br>Only the waist? Works too, then you just see that trend.</p><div class="ovl" id="measOut"></div>`;
+  calcMeas();
+}
+function calcMeas(){
+  const m=meas,v=bodyFat(m,m.height,m.sex),full=m.waist>0&&m.neck>0&&m.height&&m.sex&&(m.sex!==1||m.hip>0);
+  $("measSave").disabled=!(m.waist>=40);
+  $("measOut").innerHTML=v?`<div class="row between"><span class="small">Body fat</span><b style="color:var(--gold)">≈ ${Math.round(v)}%</b></div><p class="small muted" style="margin:4px 0 0">Can be 3 to 4 points off. The change over weeks is what counts.</p>`:`<span class="small muted">${full?"These numbers do not fit together. Check the tape.":m.waist>0?"Fill in the rest for an estimate.":"Start with the waist."}</span>`;
+}
+function saveMeas(){
+  const m=meas,id="d"+m.date.replace(/-/g,""),s=settings();if(!(m.waist>=40))return;
+  if((m.height&&m.height!==num(s.height))||(m.sex&&m.sex!==num(s.sex)))put(Object.assign(s,{id:"settings",kind:"settings",height:m.height||s.height,sex:m.sex||s.sex}));
+  const d=db[id]||{id,kind:"day",date:m.date};$("meas").close();
+  undoable(d,"📏 Saved",()=>Object.assign(d,{waist:m.waist,neck:m.neck,hip:m.sex===1?m.hip:d.hip??null}));
 }
 
 /* ----- sports watch (Garmin) ----- */
@@ -1527,6 +1625,10 @@ function weightJoke(){
 
 /* ----- version & "what's new" (shown once per person) ----- newest first, add an entry with every release */
 const NEWS=[
+  {v:"1.9",d:"2026-12-23",t:"Direction, not a number",l:[
+    ["🧭 Direction","Cut, Maintain, Lean bulk or Recovery instead of a goal weight. Body tells you if your trend fits."],
+    ["📏 Body fat, estimated","Optional, with a tape measure. The change over weeks matters, not the single value."],
+    ["⚡ Opens faster","Also with weak signal, and it takes you back to where you were."]]},
   {v:"1.8",d:"2026-12-23",t:"Team up",l:[
     ["🤝 Team week","Switch it on in More: one shared goal for both of you, plus high fives and roasts. You decide what your partner sees."],
     ["🌱 For the long run","Strength, cardio, sleep and protein for the week at a glance."]]},
@@ -1541,7 +1643,7 @@ const NEWS=[
     ["↩ Undo","Deleted something? Tap Undo, or find it in More under Recently deleted."]]},
 ];
 let newsSeen="";
-const APP="1.8.2"; // small fixes raise only this; a new NEWS entry shows the message again
+const APP="1.9"; // small fixes raise only this; a new NEWS entry shows the message again
 const newsHTML=n=>`<p class="small muted" style="margin:0">Version ${n.v} · ${fmtDate(n.d)}</p><ul>${n.l.map(([h,t])=>`<li><b>${h}</b><br><span class="small">${t}</span></li>`).join("")}</ul>`;
 function openNews(every){
   $("newsTitle").textContent=every?"What's new":NEWS[0].t;
@@ -1575,7 +1677,7 @@ function renderBody(){
   <div class="card">${macroBars(d,s)}${movedRow(date)}</div>
   ${activities().some(a=>a.date===date)?`<div class="list" style="margin-bottom:12px">${activities().filter(a=>a.date===date).map(actItem).join("")}</div>`:""}
   <button class="btn small" style="margin-bottom:12px" data-act="act-new" data-d="${date}">🚶 + Activity</button>
-  <div class="card"><div class="row between"><h3>Bodyweight</h3><span class="muted small">7-day avg: ${avg7?fmtKg(avg7)+" kg":"–"}</span></div>${chart(pts)}</div>${watchCard()}`;
+  <div class="card"><div class="row between"><h3>Bodyweight</h3><span class="muted small">7-day avg: ${avg7?fmtKg(avg7)+" kg":"–"}</span></div>${directionBox()}${chart(pts)}</div>${fatCard()}${watchCard()}`;
 }
 
 /* ----- more ----- */
@@ -1604,7 +1706,7 @@ function renderMore(){
   const f=(name,lab)=>`<label>${lab}<input inputmode="decimal" data-set="${name}" value="${esc(s[name]??"")}"></label>`;
   $("v-more").innerHTML=`
   <h2>Targets</h2>
-  <div class="card"><div class="row between" style="margin-bottom:12px"><span class="small">${PHASES[s.phase]?`Phase: <b>${PHASES[s.phase].i} ${PHASES[s.phase].n}</b>`:"Not sure what to eat?"}</span><button class="btn small primary" data-act="fuel">Calorie calculator</button></div><div class="grid2">${f("kcal","Calories / day")}${f("p","Protein g / day")}${f("c","Carbs g / day")}${f("f","Fat g / day")}${f("goalWeight","Goal bodyweight kg")}</div>
+  <div class="card"><div class="row between" style="margin-bottom:12px"><span class="small">${PHASES[s.phase]?`Direction: <b>${PHASES[s.phase].i} ${PHASES[s.phase].n}</b>`:"Lose, gain or stay?"}</span><button class="btn small primary" data-act="fuel">Direction & calories</button></div><div class="grid2">${f("kcal","Calories / day")}${f("p","Protein g / day")}${f("c","Carbs g / day")}${f("f","Fat g / day")}</div>
     <p class="note" style="margin-top:10px">Rule of thumb many lifters use: 1.6–2.2 g protein per kg bodyweight. Talk numbers through with Claude or a professional – not medical advice.</p></div>
   <h2>About you</h2>
   <div class="card"><div class="grid2">${f("height","Height cm")}${f("age","Age")}<label>Sex<select data-set="sex"><option value="">–</option><option value="1" ${s.sex===1?"selected":""}>Female</option><option value="2" ${s.sex===2?"selected":""}>Male</option></select></label></div>
@@ -1616,7 +1718,7 @@ function renderMore(){
   <div class="card"><label>Who are you?<select data-set="who"><option value="0">Not telling</option><option value="1" ${s.who===1?"selected":""}>The elderly one</option><option value="2" ${s.who===2?"selected":""}>The feisty one</option></select></label><p class="small muted" style="margin:8px 0 0">Decides how rude Mr. Hema and Queen M are allowed to be.</p></div>
   ${PB.shared?`<h2>Team</h2>
   <div class="card"><div class="grid2"><label>My partner may see<select data-set="share"><option value="0">Nothing</option><option value="1" ${s.share===1?"selected":""}>My training week</option><option value="2" ${s.share===2?"selected":""}>Week + weight trend</option></select></label><label>My active days per week<input inputmode="numeric" data-set="pledge" value="${pledge()}"></label></div>
-    <p class="small muted" style="margin:8px 0 0">Training week: active days, workouts, PRs, cardio minutes and whether you are in recovery. Weight trend: only up or down, never kg. Food, sleep and notes stay private. “Nothing” removes it from the server.</p></div>`:""}
+    <p class="small muted" style="margin:8px 0 0">Training week: active days, workouts, PRs, cardio minutes and whether you are in recovery. Weight trend: only up or down, never kg. Food, sleep, measurements and notes stay private. “Nothing” removes it from the server.</p></div>`:""}
   <h2>Rest timer</h2>
   <div class="card"><div class="grid2">${f("rest","Compound (seconds)")}${f("restIso","Isolation (seconds)")}</div></div>
   <h2>Plans</h2>
@@ -1627,6 +1729,7 @@ function renderMore(){
     <div class="row"><button class="btn small" data-act="export">Save backup</button><label class="btn small filebtn">Load backup<input type="file" accept="application/json,.json" data-import></label><button class="btn small danger" data-act="logout">Sign out</button></div>
     <p class="muted small">Your data is private: only you can see it. Signing out removes it from this device; it stays safe on the server.</p></div>
   ${trashList().length?`<h2>Recently deleted</h2><div class="list">${trashList().map(([id,t])=>`<div class="item" style="cursor:default"><span><b>${esc(t.rec.name||(ACT[t.rec.type]||{}).n||"Workout")}</b><br><small>${({workout:"Workout",template:"Plan",exercise:"Exercise",activity:"Activity"})[t.rec.kind]}${t.rec.date?" · "+fmtDate(t.rec.date):""} · deleted ${fmtDate(dstr(new Date(t.at)))}</small></span><button class="btn small" data-act="restore" data-id="${esc(id)}">Restore</button></div>`).join("")}</div>`:""}
+  ${updateReady?`<div class="card row between" style="margin-top:18px"><span class="small">A new version is ready.</span><button class="btn small primary" data-act="app-update">Load it</button></div>`:""}
   <div class="row between" style="margin:18px 0"><span class="muted small">hematogenas version ${APP} · ${fmtDate(NEWS[0].d)}</span><button class="btn small ghost" data-act="news-all">What's new</button></div>
   <p class="note">Training after an injury or surgery: get your doctor's OK first and build back up slowly.</p>`;
 }
@@ -1726,6 +1829,10 @@ document.addEventListener("click",e=>{
     case "pain-edit":{painEdit=true;const y=scrollY;render();scrollTo(0,y);break;}
     case "share-on":put(Object.assign(settings(),{id:"settings",kind:"settings",share:1}));render();toast("Your partner sees your training week now");break;
     case "cheer":{const s=Object.assign(settings(),{id:"settings",kind:"settings"}),L=CHEER[s.who]||CHEER[0];s.hi={at:Date.now(),k:b.dataset.k==="hi"?"hi":Math.floor(Math.random()*L.length)};put(s);toast(s.hi.k==="hi"?"🙌 Sent":`🔥 Sent: “${L[s.hi.k].replace("says: ","")}”`);break;}
+    case "meas":openMeas();break;
+    case "meas-close":$("meas").close();break;
+    case "meas-save":saveMeas();break;
+    case "app-update":location.reload();break;
     case "fuel":openFuel();break;
     case "fuel-close":$("fuel").close();break;
     case "fuel-save":saveFuel();break;
@@ -1778,6 +1885,7 @@ document.addEventListener("change",e=>{
   const t=e.target;
   if(t.dataset.garmin!==undefined){if(t.files[0])importGarmin(t.files[0]);t.value="";return;}
   if(t.dataset.ff){fuel[t.dataset.ff]=num(t.value);calcFuel();return;}
+  if(t.dataset.mf){meas[t.dataset.mf]=lim(num(t.value),250);if(t.dataset.mf==="sex")drawMeas();else calcMeas();return;}
   if(t.dataset.rg!==undefined||t.dataset.rd!==undefined){const r=road();if(!r)return;if(t.dataset.rd===undefined)r.goal=t.value.trim().slice(0,80);else if(t.dataset.k==="from"&&!t.value){t.value=r.steps[+t.dataset.rd].from||"";return;}else r.steps[+t.dataset.rd][t.dataset.k]=t.value.trim().slice(0,400);put(r);toast("Saved");return;}
   if(t.dataset.import!==undefined){if(t.files[0])importBackup(t.files[0]);t.value="";return;}
   if(t.dataset.f){const row=t.closest(".set"),a=cur();if(!row||!a)return;const i=+row.dataset.i,j=+row.dataset.j,p=+row.dataset.p,x=rowSet(row,a);if(!x)return;
@@ -1795,7 +1903,7 @@ document.addEventListener("change",e=>{
   if(t.dataset.day!==undefined){const date=bodyDate||today(),id="d"+date.replace(/-/g,"");const d=db[id]||{id,kind:"day",date};
     d[t.dataset.day]=t.dataset.day==="note"?t.value.slice(0,500):lim(num(t.value),{weight:400,kcal:20000,p:2000,c:3000,f:2000,sleep:24,steps:200000,rhr:250,hrv:400,bb:100}[t.dataset.day]);put(d);toast("Saved");
     const card=t.closest(".card").nextElementSibling;if(card)card.innerHTML=macroBars(d,settings())+movedRow(date);return;}
-  if(t.dataset.set!==undefined){const s=Object.assign(settings(),{id:"settings",kind:"settings"});s[t.dataset.set]=lim(num(t.value),{height:250,age:120,rest:3600,restIso:3600,kcal:20000,p:2000,c:3000,f:2000,goalWeight:400,pledge:7}[t.dataset.set]??9);if(s[t.dataset.set]!=null&&t.tagName!=="SELECT")t.value=s[t.dataset.set];put(s);toast("Saved");if(t.tagName==="SELECT")render();return;}
+  if(t.dataset.set!==undefined){const s=Object.assign(settings(),{id:"settings",kind:"settings"});s[t.dataset.set]=lim(num(t.value),{height:250,age:120,rest:3600,restIso:3600,kcal:20000,p:2000,c:3000,f:2000,pledge:7}[t.dataset.set]??9);if(s[t.dataset.set]!=null&&t.tagName!=="SELECT")t.value=s[t.dataset.set];put(s);toast("Saved");if(t.tagName==="SELECT")render();return;}
   if(t.id==="bodyDate"){if(t.value&&t.value<"2000")return;bodyDate=t.value&&t.value<today()?t.value:null;render();return;}
   if(t.dataset.exnote!==undefined){const a=cur();if(!a)return;a.exercises[+t.dataset.exnote].note=t.value.slice(0,300);put(a);return;}
   if(t.dataset.wknote!==undefined){const a=cur();if(!a)return;a.note=t.value.slice(0,1000);put(a);return;}
@@ -2002,8 +2110,8 @@ async function syncNow(){
 }
 function syncSoon(){clearTimeout(syncT);syncT=setTimeout(syncNow,1200);}
 window.addEventListener("online",syncNow);
-document.addEventListener("visibilitychange",()=>{flushLazy();newDay();syncNow();}); // also when leaving: do not wait for the delay
-window.addEventListener("pagehide",flushLazy);
+document.addEventListener("visibilitychange",()=>{flushLazy();if(document.hidden)remember();else checkVersion();newDay();syncNow();}); // also when leaving: do not wait for the delay
+window.addEventListener("pagehide",()=>{flushLazy();remember();});
 // second tab: take over its newer entries instead of overwriting them with an old copy
 window.addEventListener("storage",e=>{
   if(e.key!==KEY||!e.newValue)return;let o;try{o=JSON.parse(e.newValue);}catch(_){return;}
@@ -2049,7 +2157,7 @@ async function logout(){
   if(PB.ok()&&navigator.onLine){try{await syncNow();}catch(e){}}
   if(unsynced()&&!confirm("Some changes are not synced yet. They stay on this device until you sign in here again. Sign out?"))return;
   if(!park(PB.id())){toast("Could not set aside your unsynced changes – save a backup first");return;}
-  PB.logout();for(const k of [KEY,SK,TK,PK2])localStorage.removeItem(k);location.reload();
+  PB.logout();for(const k of [KEY,SK,TK,PK2])localStorage.removeItem(k);show("today");location.reload();
 }
 
 /* ========== phone keyboard ========== */
@@ -2083,8 +2191,12 @@ document.addEventListener("input",e=>{const t=e.target;if(!t.matches("textarea")
 /* ========== start ========== */
 inlineHema();
 document.querySelector(".brand").addEventListener("click",()=>{progEx=null;openWk=null;show("today");setTimeout(hemaTap,250);});
-render();catIdle();
-if(PB.ok()){hideLogin();syncNow();PB.refresh();}
+let swChecked=Date.now();
+function checkVersion(){const c=navigator.serviceWorker&&navigator.serviceWorker.controller;if(c&&Date.now()-swChecked>18e5){swChecked=Date.now();c.postMessage("check");}}
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener("message",e=>{if(e.data==="new-version")newVersion();});
+if(!(PB.ok()&&comeBack()))render();
+catIdle();
+if(PB.ok()){$("login").hidden=true;syncNow();PB.refresh();}
 else showLogin(Object.keys(db).length?"Your session expired. Please sign in again.":"");
 setInterval(tickElapsed,10000);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
