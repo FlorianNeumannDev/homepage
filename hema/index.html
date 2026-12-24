@@ -227,6 +227,11 @@ button{touch-action:manipulation}
 .tpli .stp span small{font-family:var(--font);font-size:.55rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
+.clock{border-color:var(--gold)}
+.clock .clk{font-family:var(--display);font-size:2.6rem;line-height:1.15;font-variant-numeric:tabular-nums}
+.clock.off .clk{color:var(--muted)}
+.status{display:grid;justify-items:end;gap:4px;min-width:0}
+#clockChip{color:var(--gold);border-color:var(--gold);font-variant-numeric:tabular-nums}
 .chip{flex:none;border:1px solid var(--rule);background:var(--surface2);color:var(--muted);border-radius:99px;padding:6px 12px;font-weight:700;font-size:.75rem;cursor:pointer;min-height:34px}
 .chip[aria-pressed=true]{background:var(--gold);color:#0B0A09;border-color:var(--gold)}
 .topw{margin-bottom:6px;padding-bottom:6px;border-bottom:1px dashed var(--rule)}
@@ -393,7 +398,7 @@ textarea{resize:none;max-height:38vh}
 <div class="app">
   <header class="top">
     <div class="brand"><svg viewBox="0 0 200 190" aria-hidden="true"><use href="#mascot"/></svg><span>hemato<em>genas</em></span></div>
-    <div class="sync" id="syncStatus" role="status"></div>
+    <div class="status"><button class="chip" id="clockChip" data-act="go-today" aria-label="Activity clock, open Today" hidden></button><div class="sync" id="syncStatus" role="status"></div></div>
   </header>
   <main>
     <section id="v-today"></section>
@@ -798,14 +803,14 @@ function comeBack(){
   return true;
 }
 let updateReady=false;
-function newVersion(){if(updateReady)return;updateReady=true;if(view==="more"&&!typing())render();else if(!(active()&&active().start))toast("New version ready. It loads at the next start, or tap Load in More.");}
+function newVersion(){if(updateReady)return;updateReady=true;if(view==="more"&&!typing())render();else if(!(active()&&active().start)&&!clock())toast("New version ready. It loads at the next start, or tap Load in More.");}
 function show(v){view=v;
   document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!=="v-"+v);
   document.querySelectorAll("#tabs button").forEach(b=>{if(b.dataset.v===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   render();window.scrollTo(0,0);
 }
 function render(){
-  ({today:renderToday,train:renderTrain,progress:renderProgress,body:renderBody,more:renderMore})[view]();growAll();
+  ({today:renderToday,train:renderTrain,progress:renderProgress,body:renderBody,more:renderMore})[view]();growAll();drawClock();
 }
 function weekStart(){const d=new Date();const day=(d.getDay()+6)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-day);return d.getTime();}
 function recentPRs(n){
@@ -834,7 +839,7 @@ function renderToday(){setTimeout(()=>{if(view==="today"){flexMascots();if(!hema
       :`<div class="kicker">${healing()?"Recovery":nt?"Next up · "+esc(nt.name):"Let's go"}</div><div class="big">${healing()?"Heal first. Lift later.":roadStep()&&roadStep().easy?"Easy does it. On purpose.":"Go harder than last time"}</div>
         <div class="row">${healing()?`<button class="btn primary" data-act="act-new">Log a walk</button>`:nt?`<button class="btn primary" data-act="start" data-tpl="${esc(nt.id)}">Start ${esc(nt.name)}</button>`:""}<button class="btn" data-act="go-train" style="background:#0B0A09;border-color:#0B0A09;color:#fff">Other</button></div>`}
   </div>
-  ${roadCard()}${duoCard()}
+  ${clockCard()}${roadCard()}${duoCard()}
   <div class="grid2">
     <div class="card stat"><b>${week}</b><span>this week</span></div>
     <div class="card stat fire"><b>${streak?"🔥"+streak:"0"}</b><span>week streak</span></div>
@@ -1280,8 +1285,42 @@ function movedRow(date){
   let k=0,n=0;for(const v of [...activities().filter(a=>a.date===date).map(actKcal),...finished().filter(w=>w.date===date).map(liftKcal)])if(v){k+=v;n++;}
   return n?`<div class="row between small" style="margin-top:10px"><span>Moved (extra to rest)</span><span class="muted">≈ ${k5(k)} kcal</span></div>`:"";
 }
-let actDraft=null,actOrig="";
+/* the clock is an entry of its own (id "clock"): it only stores times, so it goes on while the phone is locked or iOS closes the app,
+   and it shows up on every device. since = running from here (null: paused), ms = time collected before that */
+const clock=()=>db.clock&&db.clock.start?db.clock:null;
+const clockMs=c=>Math.max(0,(c.ms||0)+(c.since?Date.now()-c.since:0));
+const clk=ms=>{const t=Math.floor(ms/1000),h=Math.floor(t/3600);return `${h?h+":":""}${h?pad(Math.floor(t/60)%60):Math.floor(t/60)}:${pad(t%60)}`;};
+const clockMin=c=>Math.min(1440,Math.max(1,Math.round(clockMs(c)/60e3)));
+function clockStart(){
+  if(clock()){toast("A clock is already running");return;}
+  const a=actDraft,now=Date.now();
+  put({id:"clock",kind:"flag",start:now,since:now,ms:0,date:today(),a:{type:a.type,effort:a.effort,grade:a.grade,km:a.km,kg:a.kg,note:a.note||""}});
+  $("act").close();show("today");toast(`${ACT[a.type].i} Clock's running. Lock the phone and go.`);
+}
+function clockPause(c){if(c.since){c.ms=clockMs(c);c.since=null;put(c);}}
+// stops the clock and opens the entry; until it is saved the clock stays there, paused
+function clockFinish(){
+  const c=clock();if(!c)return;clockPause(c);
+  actClock=true;actDraft={id:"a"+uid(),kind:"activity",...c.a,type:ACT[c.a.type]?c.a.type:"other",kg:c.a.kg||weightOn(c.date),date:c.date,min:clockMin(c),created:c.start};
+  actOrig=JSON.stringify(actDraft);render();drawAct();if(!$("act").open)$("act").showModal();
+}
+const clockSub=c=>{const k=actKcal({...c.a,min:clockMs(c)/60e3,km:null});return `${c.since?"Since":"Paused · started"} ${new Date(c.start).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}${k>=5?` · ≈ ${k5(k)} kcal so far`:""}`;};
+function clockCard(){
+  const c=clock();if(!c)return "";const t=ACT[c.a.type]||ACT.other;
+  return `<div class="card clock ${c.since?"":"off"}"><div class="row between"><h3>${t.i} ${t.n}</h3><button class="btn small ghost" data-act="clock-drop">Discard</button></div>
+    <div class="clk" id="clockVal" role="timer">${clk(clockMs(c))}</div><p class="small muted" id="clockSub" style="margin:0 0 10px">${clockSub(c)}</p>
+    ${clockMs(c)>5*36e5?`<p class="note" style="margin:0 0 10px">Still going? If you forgot to stop, tap Finish and correct the minutes.</p>`:""}
+    <div class="row"><button class="btn primary" data-act="clock-done">Finish</button><button class="btn" data-act="clock-pause">${c.since?"Pause":"Continue"}</button></div></div>`;
+}
+function drawClock(){
+  const c=clock(),b=$("clockChip");b.hidden=!c||view==="today";if(!c)return;
+  const t=clk(clockMs(c));b.textContent=`${(ACT[c.a.type]||ACT.other).i} ${t}${c.since?"":" ⏸"}`;
+  const v=$("clockVal");if(v){v.textContent=t;$("clockSub").textContent=clockSub(c);}
+}
+setInterval(()=>{if(!document.hidden&&clock()&&clock().since)drawClock();},1000);
+let actDraft=null,actOrig="",actClock=false;
 function openAct(id,date){
+  actClock=false;
   const a=id&&db[id],d=date||today();
   actDraft=a?{...a}:{id:"a"+uid(),kind:"activity",type:"walk",date:d,min:null,km:null,grade:null,effort:1,kg:weightOn(d),created:Date.now()};
   actOrig=JSON.stringify(actDraft);drawAct();if(!$("act").open)$("act").showModal();
@@ -1289,6 +1328,7 @@ function openAct(id,date){
 function drawAct(){
   const a=actDraft,t=ACT[a.type],f=(k,l,ph)=>`<label>${l}<input inputmode="decimal" autocomplete="off" data-af="${k}" value="${esc(a[k]??"")}" placeholder="${ph}"></label>`;
   $("actBody").innerHTML=`<div class="chips" id="actTypes">${Object.entries(ACT).map(([k,x])=>`<button class="chip" data-act="act-type" data-k="${k}" aria-pressed="${a.type===k}">${x.i} ${x.n}</button>`).join("")}</div>
+    ${!db[a.id]&&!actClock&&!clock()&&a.date===today()?`<div class="row" style="flex-wrap:nowrap"><button class="btn" style="flex:none" data-act="clock-start">▶ Start the clock</button><span class="small muted">or fill it in afterwards</span></div>`:""}
     <div class="grid2">${f("min","Minutes","30")}${t.km?f("km","Distance km","optional"):""}</div>
     ${t.e.length>1?`<div class="chips wrap" id="actEff">${t.e.map((e,k)=>`<button class="chip" data-act="act-effort" data-k="${k}" aria-pressed="${a.effort===k}">${e[0]}${e[2]?` · ${e[2]} km/h`:""}</button>`).join("")}</div>`:""}
     <div class="grid2">${f("kg","Your weight (kg)","needed")}${settings().watch||a.wk?f("wk","⌚ Watch kcal, total","optional"):""}${t.g?f("grade","Incline %","optional"):""}<label>Date<input type="date" data-af="date" value="${esc(a.date)}" max="${today()}"></label><label>Note<input data-af="note" maxlength="200" value="${esc(a.note||"")}"></label></div>
@@ -1307,7 +1347,7 @@ function saveAct(){
   if(!(a.min>0)){need("min","Enter the minutes");return;}if(!(a.kg>0)&&!(a.wk>0)){need("kg","Enter your weight");return;}
   if(!(a.date>"2000")||a.date>today()){toast("Check the date");document.querySelector("[data-af=date]").focus();return;}
   if(!ACT[a.type].km&&!a.src)a.km=null;if(!ACT[a.type].g)a.grade=null;
-  put(a);$("act").close();render();toast(`${ACT[a.type].i} ${a.min} min saved`);
+  put(a);if(actClock){const c=clock();if(c){c.start=c.since=null;put(c);}actClock=false;}$("act").close();render();toast(`${ACT[a.type].i} ${a.min} min saved`);
 }
 
 /* ----- calories & phases -----
@@ -1625,6 +1665,8 @@ function weightJoke(){
 
 /* ----- version & "what's new" (shown once per person) ----- newest first, add an entry with every release */
 const NEWS=[
+  {v:"1.10",d:"2026-12-24",t:"Clock it",l:[
+    ["▶ Clock for walks & cardio","Tap + Activity, then Start the clock. It keeps counting while your phone is locked. Finish fills in the minutes."]]},
   {v:"1.9",d:"2026-12-23",t:"Direction, not a number",l:[
     ["🧭 Direction","Cut, Maintain, Lean bulk or Recovery instead of a goal weight. Body tells you if your trend fits."],
     ["📏 Body fat, estimated","Optional, with a tape measure. The change over weeks matters, not the single value."],
@@ -1643,7 +1685,7 @@ const NEWS=[
     ["↩ Undo","Deleted something? Tap Undo, or find it in More under Recently deleted."]]},
 ];
 let newsSeen="";
-const APP="1.9"; // small fixes raise only this; a new NEWS entry shows the message again
+const APP="1.10"; // small fixes raise only this; a new NEWS entry shows the message again
 const newsHTML=n=>`<p class="small muted" style="margin:0">Version ${n.v} · ${fmtDate(n.d)}</p><ul>${n.l.map(([h,t])=>`<li><b>${h}</b><br><span class="small">${t}</span></li>`).join("")}</ul>`;
 function openNews(every){
   $("newsTitle").textContent=every?"What's new":NEWS[0].t;
@@ -1655,7 +1697,7 @@ function openNews(every){
 }
 // after a sync, so a message read on the phone does not come again on the iPad; never during a workout
 function maybeNews(){
-  if(!PB.ok()||(db.meta&&db.meta.news===NEWS[0].v)||view!=="today"||(active()&&active().start)||document.querySelector("dialog[open]")||(document.activeElement&&document.activeElement.matches("input,textarea,select")))return;
+  if(!PB.ok()||(db.meta&&db.meta.news===NEWS[0].v)||view!=="today"||(active()&&active().start)||clock()||document.querySelector("dialog[open]")||(document.activeElement&&document.activeElement.matches("input,textarea,select")))return;
   newsSeen=(db.meta||{}).news||"1.6";put(Object.assign({id:"meta",kind:"meta",seen:[]},db.meta||{},{news:NEWS[0].v}));openNews();setTimeout(flexMascots,300);
 }
 
@@ -1694,7 +1736,7 @@ async function importBackup(file){
   if(!Array.isArray(list)){toast("That is not a hematogenas backup");return;}
   let n=0;bulk=true;
   try{for(const r of list){
-    if(!r||typeof r!=="object"||!okKey(r.id)||!["workout","template","exercise","activity","day","settings","meta","flag","road"].includes(r.kind))continue;
+    if(!r||typeof r!=="object"||!okKey(r.id)||r.id==="clock"||!["workout","template","exercise","activity","day","settings","meta","flag","road"].includes(r.kind))continue;
     if(db[r.id]&&(db[r.id].updated||0)>=(r.updated||0))continue;
     if(trash[r.id]){r.updated=Math.max(r.updated||0,trash[r.id].at);delete trash[r.id];}
     delete sst.dels[r.id];put(r);n++;
@@ -1840,6 +1882,11 @@ document.addEventListener("click",e=>{
     case "fuel-phase":fuel.phase=b.dataset.k;drawFuel();break;
     case "fuel-src":fuel.src=b.dataset.k;drawFuel();break;
     case "news-all":openNews(true);break;
+    case "go-today":show("today");break;
+    case "clock-start":clockStart();break;
+    case "clock-pause":{const c=clock();if(!c)break;if(c.since)clockPause(c);else{c.since=Date.now();put(c);}render();break;}
+    case "clock-done":clockFinish();break;
+    case "clock-drop":{const c=clock();if(c&&arm("Really discard?"))undoable(c,"Clock discarded",()=>{c.start=null;});break;}
     case "act-new":openAct(null,b.dataset.d);break;
     case "act-open":openAct(b.dataset.id);break;
     case "act-type":actDraft.type=b.dataset.k;actDraft.effort=Math.min(1,ACT[b.dataset.k].e.length-1);drawAct();break;
@@ -2110,7 +2157,7 @@ async function syncNow(){
 }
 function syncSoon(){clearTimeout(syncT);syncT=setTimeout(syncNow,1200);}
 window.addEventListener("online",syncNow);
-document.addEventListener("visibilitychange",()=>{flushLazy();if(document.hidden)remember();else checkVersion();newDay();syncNow();}); // also when leaving: do not wait for the delay
+document.addEventListener("visibilitychange",()=>{flushLazy();if(document.hidden)remember();else{checkVersion();drawClock();}newDay();syncNow();}); // also when leaving: do not wait for the delay
 window.addEventListener("pagehide",()=>{flushLazy();remember();});
 // second tab: take over its newer entries instead of overwriting them with an old copy
 window.addEventListener("storage",e=>{
