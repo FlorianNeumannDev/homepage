@@ -26,3 +26,5 @@ self.addEventListener("fetch",e=>{
   e.respondWith(caches.open(CACHE).then(c=>c.match(page?base:e.request)).then(r=>r||fetch(e.request)));
   if(page)e.waitUntil(new Promise(r=>setTimeout(r,1500)).then(update)); // first let the app open
 });
+// tap on the lock screen note: back to the app
+self.addEventListener("notificationclick",e=>{e.notification.close();e.waitUntil(self.clients.matchAll({type:"window",includeUncontrolled:true}).then(l=>l[0]?l[0].focus():self.clients.openWindow("./")));});

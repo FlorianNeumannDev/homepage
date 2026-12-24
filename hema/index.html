@@ -227,9 +227,14 @@ button{touch-action:manipulation}
 .tpli .stp span small{font-family:var(--font);font-size:.55rem;color:var(--muted);text-transform:uppercase;letter-spacing:.08em}
 .chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
-.clock{border-color:var(--gold)}
+.card.clock{border-color:var(--gold)}
 .clock .clk{font-family:var(--display);font-size:2.6rem;line-height:1.15;font-variant-numeric:tabular-nums}
-.clock.off .clk{color:var(--muted)}
+.card.clock.off .clk{color:var(--muted)}
+.hero.clock .clk{position:relative;font-size:clamp(3.4rem,17vw,5rem);line-height:1;margin:4px 0}
+.hero.clock.off .clk{opacity:.6}
+.hero .sub{position:relative;margin:0 0 12px;font-size:.85rem;max-width:62%}
+.hero .btn.dark{background:#0B0A09;border-color:#0B0A09;color:#fff}
+.hero .btn.quiet{background:none;border-color:transparent;box-shadow:none;color:#fff;font-size:.78rem;min-height:40px;padding:4px 0;flex:1 0 100%;text-align:left;justify-content:flex-start}
 .status{display:grid;justify-items:end;gap:4px;min-width:0}
 #clockChip{color:var(--gold);border-color:var(--gold);font-variant-numeric:tabular-nums}
 .chip{flex:none;border:1px solid var(--rule);background:var(--surface2);color:var(--muted);border-radius:99px;padding:6px 12px;font-weight:700;font-size:.75rem;cursor:pointer;min-height:34px}
@@ -536,12 +541,13 @@ function flexMascots(){
 const HEMA_SAYS=["Flex check. Your turn.","Beat last time. That's the whole secret.","This moustache runs on progressive overload.","+2.5 kg. Feel alive.","Protein first. Questions later.","Queen M thinks she's in charge. She's right.","Rest days are part of the plan. Skipping isn't.","Chocolate is a carb. Carbs are fuel. Science.","One more rep. I'm counting.","Squeeze the bar like it owes you money.","Log it or it didn't happen.","Small plates, big future."];
 let hemaGreeted=false,hemaT=null,hemaLoopT=null,hemaTaps=0;
 const hemaGreeting=()=>{const h=new Date().getHours(),a=active(),wk=finished().filter(w=>w.start>=weekStart()).length;
-  if(a)return "Workout's open. Back to the bar.";
+  if(a&&a.start)return "Workout's open. Back to the bar.";if(clock())return MOVE_SAYS[h%MOVE_SAYS.length];if(a)return "Plan's ready. Tap Start when you are.";
+  if(finished().some(w=>w.date===today()))return "Done for today. Go eat.";
   const j=weightJoke();if(j)return j;if(healing())return REST_SAYS[h%REST_SAYS.length];
   if(wk>=3)return `${wk} sessions this week. Absolute unit.`;
   return h<11?"Morning. Coffee, then iron.":h<17?"Afternoon pump? I'm in.":h<22?"Evening session. Classic.":"Late lift? Respect. Sleep after.";};
 function hemaSay(t){const b=$("hemaBub");if(!b)return;b.textContent=t;b.classList.add("show");clearTimeout(hemaT);hemaT=setTimeout(()=>b.classList.remove("show"),3800);}
-function hemaTap(){hemaTaps++;const b=$("hemaBub");let t;const L=[...(healing()?REST_SAYS:HEMA_SAYS),...banter()];do{t=L[Math.floor(Math.random()*L.length)];}while(b&&t===b.textContent);
+function hemaTap(){hemaTaps++;const b=$("hemaBub");let t;const L=[...(clock()&&!(active()&&active().start)?MOVE_SAYS:healing()?REST_SAYS:HEMA_SAYS),...banter()];do{t=L[Math.floor(Math.random()*L.length)];}while(b&&t===b.textContent);
   if(hemaTaps%5===0)t="Okay okay. Double bicep, just for you. 💪";
   hemaSay(t);document.querySelectorAll(".hero .hema,.brand .hema").forEach(m=>{m.classList.remove("flexing");void m.getBoundingClientRect();m.classList.add("flexing");setTimeout(()=>m.classList.remove("flexing"),1700);});
   try{navigator.vibrate&&navigator.vibrate(12);}catch(e){}}
@@ -825,23 +831,32 @@ function nextTemplate(){
   const want=last?(nxt[last.tpl]||last.tpl):"tfba";
   return ts.find(t=>t.id===want)||ts[0];
 }
+/* the big card on Today always shows what is going on right now: running workout, running clock, planned workout, done for today, recovery, next workout */
+function heroCard(){
+  const a=active(),c=clock(),s=(k,big,row,sub="")=>`<div class="kicker">${k}</div><div class="big">${big}</div>${sub}<div class="row">${row}</div>`;
+  const b=(act,l,cls="primary",x="")=>`<button class="btn ${cls}" data-act="${act}" ${x}>${l}</button>`,on=a&&a.start;
+  const doneW=finished().find(w=>w.date===today()),moved=activities().filter(x=>x.date===today()).reduce((n,x)=>n+(num(x.min)||0),0),nt=nextTemplate();
+  const old=a&&dstr(new Date(a.start||a.created||Date.now()))<today()?fmtDate(dstr(new Date(a.start||a.created))):"";
+  let h,after="";
+  if(on)h=s(old&&Date.now()-a.start>6*36e5?`Still open since ${old}`:`Workout · <span id="elapsed2">${fmtDur(Date.now()-a.start)}</span>`,esc(a.name),b("go-train","Continue")),after=clockCard();
+  else if(c){h=clockHero(c);if(a)after=`<div class="card row between"><span class="small">Planned: <b>${esc(a.name)}</b></span><button class="btn small" data-act="go-train">Open</button></div>`;}
+  else if(a)h=s(old?`Planned on ${old}`:"Planned · timer not started",esc(a.name),b("go-train","Continue"));
+  else if(doneW&&!healing())h=s(`Done for today · ${esc(doneW.name)}`,"Now eat. Then sleep.",b("go-body","Log food")+b("go-train","Train again","dark"));
+  else if(healing())h=moved||doneW?s(`Recovery · ${doneW?`${esc(doneW.name)} done`:`${moved} min moved today`}`,"Nice. Now rest.",b("act-new","Move again")+b("go-train","Workouts","dark")):s("Recovery","Heal first. Lift later.",b("act-new","Go for a walk")+b("go-train","Workouts","dark"));
+  else h=s(nt?"Next up · "+esc(nt.name):"Let's go",roadStep()&&roadStep().easy?"Easy does it. On purpose.":"Go harder than last time",(nt?b("start","Start "+esc(nt.name),"primary",`data-tpl="${esc(nt.id)}"`):"")+b("go-train","Other","dark"));
+  return `<div class="hero ${!on&&c?`clock ${c.since?"":"off"}`:""}"><button class="hemabtn" data-act="hema" aria-label="Mr. Hema – tap for a pep talk">${MASCOT()}</button><div class="hbub" id="hemaBub" role="status"></div>${h}</div>${after}`;
+}
 function renderToday(){setTimeout(()=>{if(view==="today"){flexMascots();if(!hemaGreeted){hemaGreeted=true;hemaSay(hemaGreeting());}}},900);hemaLoop();
-  const a=active(),fin=finished(),ws=weekStart();
+  const fin=finished(),ws=weekStart();
   const week=fin.filter(w=>w.start>=ws).length;
   const d=db["d"+today().replace(/-/g,"")]||{},s=settings();
-  const nt=nextTemplate();
   const prs=recentPRs(3);
   const streak=streakWeeks();
   $("v-today").innerHTML=`
-  <div class="hero">
-    <button class="hemabtn" data-act="hema" aria-label="Mr. Hema – tap for a pep talk">${MASCOT()}</button><div class="hbub" id="hemaBub" role="status"></div>
-    ${a?`<div class="kicker">${a.start?"Workout in progress":"Planned · timer not started"}</div><div class="big">${esc(a.name)}</div><div class="row"><button class="btn primary" data-act="go-train">Continue</button></div>`
-      :`<div class="kicker">${healing()?"Recovery":nt?"Next up · "+esc(nt.name):"Let's go"}</div><div class="big">${healing()?"Heal first. Lift later.":roadStep()&&roadStep().easy?"Easy does it. On purpose.":"Go harder than last time"}</div>
-        <div class="row">${healing()?`<button class="btn primary" data-act="act-new">Log a walk</button>`:nt?`<button class="btn primary" data-act="start" data-tpl="${esc(nt.id)}">Start ${esc(nt.name)}</button>`:""}<button class="btn" data-act="go-train" style="background:#0B0A09;border-color:#0B0A09;color:#fff">Other</button></div>`}
-  </div>
-  ${clockCard()}${roadCard()}${duoCard()}
+  ${heroCard()}
+  ${roadCard()}${duoCard()}
   <div class="grid2">
-    <div class="card stat"><b>${week}</b><span>this week</span></div>
+    <div class="card stat"><b>${week}</b><span>workouts this week</span></div>
     <div class="card stat fire"><b>${streak?"🔥"+streak:"0"}</b><span>week streak</span></div>
     <div class="card stat"><b>${fin.length}</b><span>workouts total</span></div>
     <div class="card stat"><b>${recentPRs(9999).length}</b><span>PRs all time</span></div>
@@ -849,7 +864,7 @@ function renderToday(){setTimeout(()=>{if(view==="today"){flexMascots();if(!hema
   <div class="card">
     <div class="row between"><h3>Today</h3><span class="row" style="gap:8px">${phasePill()}<button class="btn small" data-act="go-body">Log</button></span></div>
     ${macroBars(d,s)}${fuelHint()}${movedRow(today())}
-    <button class="btn small" style="margin-top:12px" data-act="act-new">🚶 + Activity</button>
+    ${clock()?"":`<button class="btn small" style="margin-top:12px" data-act="act-new">🚶 + Activity</button>`}
   </div>
   ${weekCard()}
   <div class="card"><h3>Latest PRs</h3>
@@ -874,10 +889,10 @@ function renderTrain(){
     <p class="muted small" style="margin:-4px 0 10px">Set it up in peace. The timer only runs once you tap Start.</p>
     <div class="list">${templates().map(t=>`<div class="tplrow"><button class="item" data-act="start" data-tpl="${esc(t.id)}"><span><b>${esc(t.name)}</b><br><small>${tplItems(t).map(i=>esc(exById(i.ex).name)).join(" · ")}</small></span><span class="go">▶</span></button><button class="btn small ghost edit" data-act="tpl-edit" data-id="${esc(t.id)}" aria-label="Edit ${esc(t.name)}">✎</button></div>`).join("")}
       <button class="item" data-act="start" data-tpl=""><span><b>Empty workout</b><br><small>Add exercises as you go</small></span><span class="go">▶</span></button>
-      <button class="item" data-act="act-new"><span><b>🚶 Walk, bike, stretch…</b><br><small>Log an activity with estimated calories</small></span><span class="go">+</span></button>
+      ${clock()?`<button class="item" data-act="go-today"><span><b>${(ACT[clock().a.type]||ACT.other).i} ${(ACT[clock().a.type]||ACT.other).n} ${clock().since?"is running":"is paused"}</b><br><small>Finish or pause it on Today</small></span><span class="go">›</span></button>`:`<button class="item" data-act="act-new"><span><b>🚶 Walk, bike, stretch…</b><br><small>Use the clock or fill it in afterwards</small></span><span class="go">+</span></button>`}
       <button class="btn block" data-act="tpl-new">+ New plan</button>
     </div>
-    <p class="note" style="margin-top:14px"><b>Progressive overload, the simple way:</b> beat last time's volume (kg × reps) or add a rep. When every set hits the top of the rep range, add a little weight. The app shows you the numbers to beat.</p>
+    ${healing()?`<p class="note" style="margin-top:14px"><b>Recovery is on.</b> Only do what your doctor has cleared, and lighter than you think. Beating last time can wait.</p>`:`<p class="note" style="margin-top:14px"><b>Progressive overload, the simple way:</b> beat last time's volume (kg × reps) or add a rep. When every set hits the top of the rep range, add a little weight. The app shows you the numbers to beat.</p>`}
     ${activities().length?`<h2>Recent activities</h2><div class="list">${activities().slice(0,3).map(actItem).join("")}</div>`:""}
     <h2>Recent</h2>
     ${fin.length?`<div class="list">${fin.map(workoutItem).join("")}</div>`:`<p class="empty">Nothing logged yet.</p>`}`;
@@ -1124,7 +1139,7 @@ function tickRest(){
   if(left<=0&&!beeped){beeped=true;toast(Math.random()<.5?"⏱ Break's over. Queen M is watching.":"⏱ Up. Mr. Hema didn't rest this long.");try{navigator.vibrate&&navigator.vibrate([200,100,200]);}catch(e){}beep();}
   if(left<-180)stopRest();
 }
-function tickElapsed(){const el=$("elapsed"),a=active();if(el&&a&&a.start)el.textContent=fmtDur(Date.now()-a.start);}
+function tickElapsed(){const a=active();if(a&&a.start)for(const id of ["elapsed","elapsed2"]){const el=$(id);if(el)el.textContent=fmtDur(Date.now()-a.start);}}
 function beep(){try{audio=audio||new (window.AudioContext||window.webkitAudioContext)();const o=audio.createOscillator(),g=audio.createGain();o.frequency.value=880;g.gain.value=.15;o.connect(g);g.connect(audio.destination);o.start();o.stop(audio.currentTime+.35);}catch(e){}}
 
 /* ----- progress ----- */
@@ -1296,9 +1311,9 @@ function clockStart(){
   if(clock()){toast("A clock is already running");return;}
   const a=actDraft,now=Date.now();
   put({id:"clock",kind:"flag",start:now,since:now,ms:0,date:today(),a:{type:a.type,effort:a.effort,grade:a.grade,km:a.km,kg:a.kg===weightOn(today())?null:a.kg,note:a.note||""}});
-  $("act").close();show("today");toast(`${ACT[a.type].i} Clock's running. Lock the phone and go.`);
+  $("act").close();show("today");toast(`${ACT[a.type].i} Clock's running. Lock the phone and go.`);bell();
 }
-function clockPause(c){if(c.since){c.ms=clockMs(c);c.since=null;put(c);}}
+function clockPause(c){if(c.since){c.ms=clockMs(c);c.since=null;put(c);bell();}}
 // stops the clock and opens the entry; until it is saved the clock stays there, paused
 function clockFinish(){
   const c=clock();if(!c)return;clockPause(c);
@@ -1306,11 +1321,27 @@ function clockFinish(){
   actOrig=JSON.stringify(actDraft);render();drawAct();if(!$("act").open)$("act").showModal();
 }
 const clockSub=c=>{const k=actKcal({...c.a,kg:c.a.kg||weightOn(c.date),min:clockMs(c)/60e3,km:null});return `${c.since?"Since":"Paused · started"} ${new Date(c.start).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}${k>=5?` · ≈ ${k5(k)} kcal so far`:""}`;};
+const bellBtn=()=>window.Notification&&Notification.permission==="default"&&navigator.serviceWorker?`<button class="btn small quiet" data-act="bell">🔔 Lock screen note</button>`:"";
+const clockOld=c=>clockMs(c)>5*36e5?"Still going? If you forgot to stop, tap Finish and correct the minutes.":"";
+function clockHero(c){
+  const t=ACT[c.a.type]||ACT.other;
+  return `<div class="kicker">${t.i} ${t.n}${c.since?"":" · paused"}</div><div class="clk" id="clockVal" role="timer">${clk(clockMs(c))}</div><p class="sub" id="clockSub">${clockSub(c)}</p>${clockOld(c)?`<p class="sub"><b>${clockOld(c)}</b></p>`:""}
+    <div class="row"><button class="btn primary" data-act="clock-done">Finish</button><button class="btn dark" data-act="clock-pause">${c.since?"Pause":"Continue"}</button>${c.since?bellBtn():""}<button class="btn small quiet" data-act="clock-drop">Discard</button></div>`;
+}
+// a note on the lock screen (only if allowed): iOS adds how long ago it came. Web apps cannot show a ticking timer there.
+async function bell(){
+  if(!window.Notification||Notification.permission!=="granted"||!navigator.serviceWorker)return;
+  try{
+    const r=await navigator.serviceWorker.ready;for(const n of await r.getNotifications({tag:"clock"}))n.close();
+    const c=clock();if(!c||!c.since)return;const t=ACT[c.a.type]||ACT.other,hm=x=>new Date(x).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"});
+    await r.showNotification(`${t.i} ${t.n} is running`,{tag:"clock",icon:"icon-192.png",silent:true,body:c.ms>=6e4?`Continued ${hm(c.since)}, ${Math.round(c.ms/6e4)} min before that. Tap to open.`:`Since ${hm(c.since)}. Tap to open.`});
+  }catch(e){console.warn("notification:",e);}
+}
 function clockCard(){
   const c=clock();if(!c)return "";const t=ACT[c.a.type]||ACT.other;
   return `<div class="card clock ${c.since?"":"off"}"><div class="row between"><h3>${t.i} ${t.n}</h3><button class="btn small ghost" data-act="clock-drop">Discard</button></div>
     <div class="clk" id="clockVal" role="timer">${clk(clockMs(c))}</div><p class="small muted" id="clockSub" style="margin:0 0 10px">${clockSub(c)}</p>
-    ${clockMs(c)>5*36e5?`<p class="note" style="margin:0 0 10px">Still going? If you forgot to stop, tap Finish and correct the minutes.</p>`:""}
+    ${clockOld(c)?`<p class="note" style="margin:0 0 10px">${clockOld(c)}</p>`:""}
     <div class="row"><button class="btn primary" data-act="clock-done">Finish</button><button class="btn" data-act="clock-pause">${c.since?"Pause":"Continue"}</button></div></div>`;
 }
 function drawClock(){
@@ -1672,6 +1703,7 @@ const BANTER={
     "The feisty one trains today. Stretch and stay out of her way.","The feisty one calls your PR “cute”. Your move.","She lifts, she slays, she steals your protein bar.","The feisty one says your playlist is a war crime. No cap.","Main character spotted at the squat rack. It's not you."],
   2:["The elderly guy is gaining weight again..! Check the snacks.","Tell the elderly guy: rest timers are not naps.","Be gentle with the elderly guy. He remembers dial-up.","If the elderly guy asks: yes, that was your warm-up weight.","The elderly guy says he let you win. Sure he did.","Hide the chocolate. The elderly guy is awake.","Feisty mode: on. The bar apologises in advance.","It's giving glutes. It's giving menace.","Slay the set. Then judge his form."],
 };
+const MOVE_SAYS=["Steps count. Keep going.","Fresh air is free pre-workout.","Easy pace? You should be able to talk.","I would walk with you, but I skipped leg day once."];
 const REST_SAYS=["Healing is the workout.","Muscle remembers. It will wait for you.","Rest like it's leg day.","Protein, water, sleep. That's the plan."];
 const REST_CAT=["I nap 16 h a day. Copy a professional.","Lie down. I need a warm human.","No heroics. I'm watching.","Recovery supervisor on duty. Bring snacks."];
 const banter=()=>BANTER[settings().who]||[];
@@ -1684,6 +1716,9 @@ function weightJoke(){
 
 /* ----- version & "what's new" (shown once per person) ----- newest first, add an entry with every release */
 const NEWS=[
+  {v:"1.12",d:"2026-12-24",t:"Right now first",l:[
+    ["🚶 The big card follows you","Walk, workout, done for today or recovery: Today shows what is going on right now."],
+    ["🔔 Lock screen note","Start a clock, then tap Lock screen note. You see since when it runs."]]},
   {v:"1.11",d:"2026-12-24",t:"Calories, double-checked",l:[
     ["🔥 Targets stay fresh","Today tells you when your latest weight and log call for new targets. Open Direction & calories and save once to switch it on."],
     ["🚴 Bike by speed","Enter the distance and the estimate follows your real speed."]]},
@@ -1707,7 +1742,7 @@ const NEWS=[
     ["↩ Undo","Deleted something? Tap Undo, or find it in More under Recently deleted."]]},
 ];
 let newsSeen="";
-const APP="1.11"; // small fixes raise only this; a new NEWS entry shows the message again
+const APP="1.12"; // small fixes raise only this; a new NEWS entry shows the message again
 const newsHTML=n=>`<p class="small muted" style="margin:0">Version ${n.v} · ${fmtDate(n.d)}</p><ul>${n.l.map(([h,t])=>`<li><b>${h}</b><br><span class="small">${t}</span></li>`).join("")}</ul>`;
 function openNews(every){
   $("newsTitle").textContent=every?"What's new":NEWS[0].t;
@@ -1815,7 +1850,7 @@ document.addEventListener("click",e=>{
     case "go-train":show("train");break;
     case "go-body":bodyDate=null;show("body");break;
     case "start":startWorkout(b.dataset.tpl);break;
-    case "begin":beginWorkout(a);put(a);render();toast("Clock's running. Go.");flexMascots();break;
+    case "begin":beginWorkout(a);put(a);render();toast(clock()&&clock().since?`Go. Your ${(ACT[clock().a.type]||ACT.other).n.toLowerCase()} clock is still running too.`:"Clock's running. Go.");flexMascots();break;
     case "timer-reset":if(arm("Restart from 0?")){beginWorkout(a);put(a);render();}break;
     case "finish":{stopHang();const n=a.exercises.reduce((m,e)=>m+setsOf(e).filter(s=>!s.done&&val(s)>0).length,0);
       if(!n||arm(`${n} unticked. Finish?`))finishWorkout();break;}
@@ -1906,9 +1941,10 @@ document.addEventListener("click",e=>{
     case "news-all":openNews(true);break;
     case "go-today":show("today");break;
     case "clock-start":clockStart();break;
-    case "clock-pause":{const c=clock();if(!c)break;if(c.since)clockPause(c);else{c.since=Date.now();put(c);}render();break;}
+    case "clock-pause":{const c=clock();if(!c)break;if(c.since)clockPause(c);else{c.since=Date.now();put(c);bell();}render();break;}
+    case "bell":Notification.requestPermission().then(x=>{render();if(x==="granted"){bell();toast("Done. Lock the phone and look.");}else toast("Not allowed. You can change that in the phone settings.");});break;
     case "clock-done":clockFinish();break;
-    case "clock-drop":{const c=clock();if(c&&arm("Really discard?"))undoable(c,"Clock discarded",()=>{c.start=null;});break;}
+    case "clock-drop":{const c=clock();if(c&&arm("Really discard?")){undoable(c,"Clock discarded",()=>{c.start=null;});bell();}break;}
     case "act-new":openAct(null,b.dataset.d);break;
     case "act-open":openAct(b.dataset.id);break;
     case "act-type":actDraft.type=b.dataset.k;actDraft.effort=Math.min(1,ACT[b.dataset.k].e.length-1);drawAct();break;
