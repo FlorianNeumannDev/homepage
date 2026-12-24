@@ -326,6 +326,17 @@ textarea{resize:none;max-height:38vh}
 .wkname{font-family:var(--display);font-weight:400;font-size:1.4rem;letter-spacing:.03em;text-transform:uppercase;background:none;border:0;border-bottom:1px dashed var(--rule);border-radius:0;padding:0;min-height:32px}
 .grid3{display:grid;grid-template-columns:1.3fr 1fr .9fr;gap:8px}
 .grid3 input{padding:8px 6px;min-width:0}
+.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px}
+.g3 label{min-width:0;white-space:nowrap}
+.g3 input{min-width:0;text-align:center}
+.tgt{display:block;font-size:.72rem;letter-spacing:0;text-transform:none;font-weight:500;color:var(--muted);text-align:center}
+.tgt .bar{margin-bottom:3px}
+.kc{display:grid;grid-template-columns:7.5rem 1fr;gap:12px;align-items:end;margin-bottom:12px}
+.kc input{font-family:var(--display);font-weight:400;font-size:1.7rem;padding:6px 10px;min-height:56px}
+.kc .tgt{text-align:left;font-size:.85rem;padding-bottom:8px}
+.dayhead{margin:14px 0 10px}
+.dayhead h2{margin:0}
+@media (max-width:520px){.grid2>label:last-child:nth-child(odd){grid-column:1/-1}} /* no hole next to a single last field */
 .lnk{display:block;border:0;background:none;color:var(--muted);font-size:.72rem;font-weight:700;padding:8px 0 2px;cursor:pointer;text-align:left}
 .lnk[aria-pressed=true]{color:var(--gold)}
 .tpli.linked{border-color:var(--gold)}
@@ -1742,7 +1753,7 @@ const NEWS=[
     ["↩ Undo","Deleted something? Tap Undo, or find it in More under Recently deleted."]]},
 ];
 let newsSeen="";
-const APP="1.12"; // small fixes raise only this; a new NEWS entry shows the message again
+const APP="1.12.1"; // small fixes raise only this; a new NEWS entry shows the message again
 const newsHTML=n=>`<p class="small muted" style="margin:0">Version ${n.v} · ${fmtDate(n.d)}</p><ul>${n.l.map(([h,t])=>`<li><b>${h}</b><br><span class="small">${t}</span></li>`).join("")}</ul>`;
 function openNews(every){
   $("newsTitle").textContent=every?"What's new":NEWS[0].t;
@@ -1765,18 +1776,28 @@ function renderBody(){
   const days=all("day").filter(x=>x.weight).sort((a,b)=>a.date.localeCompare(b.date)).slice(-120);
   const pts=days.map(x=>({x:new Date(x.date+"T12:00:00").getTime(),y:num(x.weight)}));
   const avg7=(()=>{const cut=Date.now()-7*864e5,r=pts.filter(p=>p.x>=cut);return r.length?r.reduce((a,p)=>a+p.y,0)/r.length:null;})();
-  const f=(name,lab,unit,step)=>`<label>${lab}${unit?` (${unit})`:""}<input inputmode="decimal" data-day="${name}" value="${esc(d[name]??"")}" ${step?`step="${step}"`:""}></label>`;
+  const f=(name,lab)=>`<label>${lab}<input inputmode="decimal" autocomplete="off" data-day="${name}" value="${esc(d[name]??"")}"></label>`;
   $("v-body").innerHTML=`
-  <div class="row between"><h2>Daily log</h2><input type="date" id="bodyDate" value="${date}" max="${today()}" style="width:auto"></div>
+  <div class="row between dayhead"><h2>Daily log</h2><input type="date" id="bodyDate" value="${date}" max="${today()}" style="width:auto"></div>
   <div class="card">
-    <div class="grid2">${f("weight","Bodyweight","kg")}${f("kcal","Calories","kcal")}${f("p","Protein","g")}${f("c","Carbs","g")}${f("f","Fat","g")}${f("sleep","Sleep","h")}${f("steps","Steps","")}${s.watch?f("rhr","⌚ Resting HR","bpm")+f("bb","⌚ Body Battery","")+f("hrv","⌚ HRV","ms"):""}</div>
-    <label style="margin-top:10px">Note<textarea data-day="note" rows="2" maxlength="500">${esc(d.note??"")}</textarea></label>
-    <p class="muted small" style="margin:8px 0 0">Saves automatically.</p>
+    <div class="g3">${f("weight","Weight kg")}${f("sleep","Sleep h")}${f("steps","Steps")}${s.watch?f("rhr","Rest. HR")+f("bb","Battery")+f("hrv","HRV ms"):""}</div>
+    <label style="margin-top:12px">Note<textarea data-day="note" rows="2" maxlength="500">${esc(d.note??"")}</textarea></label>
   </div>
-  <div class="card">${macroBars(d,s)}${movedRow(date)}</div>
+  <div class="card"><h3 style="margin-bottom:10px">Food</h3>
+    <div class="kc">${f("kcal","Calories")}<span class="tgt" data-t="kcal"></span></div>
+    <div class="g3">${["p","c","f"].map((k,n)=>`<div>${f(k,["Protein g","Carbs g","Fat g"][n])}<span class="tgt" data-t="${k}"></span></div>`).join("")}</div>
+    <div id="bodyMoved">${movedRow(date)}</div>
+  </div>
   ${activities().some(a=>a.date===date)?`<div class="list" style="margin-bottom:12px">${activities().filter(a=>a.date===date).map(actItem).join("")}</div>`:""}
   <button class="btn small" style="margin-bottom:12px" data-act="act-new" data-d="${date}">🚶 + Activity</button>
   <div class="card"><div class="row between"><h3>Bodyweight</h3><span class="muted small">7-day avg: ${avg7?fmtKg(avg7)+" kg":"–"}</span></div>${directionBox()}${chart(pts)}</div>${fatCard()}${watchCard()}`;
+  dayTargets(d);
+}
+// bar and what is left, right at the field instead of a second list below
+function dayTargets(d){
+  const s=settings();document.querySelectorAll("#v-body .tgt").forEach(el=>{
+    const k=el.dataset.t,v=num(d[k])||0,g=num(s[k]),u=k==="kcal"?" kcal":" g",n=x=>Math.round(x).toLocaleString("en-GB"),pc=g?Math.min(100,v/g*100):0;
+    el.innerHTML=!g?(k==="kcal"?`<button class="btn small ghost" data-act="fuel">Set a target</button>`:""):`<div class="bar ${pc>=100?"ok":""}"><i style="width:${pc}%"></i></div>${k==="kcal"?(v>g?`${n(v-g)} over ${n(g)}`:v?`${n(g-v)} left of ${n(g)}`:`Target ${n(g)}`)+u:`of ${n(g)}${u}`}`;});
 }
 
 /* ----- more ----- */
@@ -2007,7 +2028,7 @@ document.addEventListener("change",e=>{
     a.date=g("date");a.start=st;a.end=st+Math.round(m)*60e3;put(a);return;}
   if(t.dataset.day!==undefined){const date=bodyDate||today(),id="d"+date.replace(/-/g,"");const d=db[id]||{id,kind:"day",date};
     d[t.dataset.day]=t.dataset.day==="note"?t.value.slice(0,500):lim(num(t.value),{weight:400,kcal:20000,p:2000,c:3000,f:2000,sleep:24,steps:200000,rhr:250,hrv:400,bb:100}[t.dataset.day]);put(d);toast("Saved");
-    const card=t.closest(".card").nextElementSibling;if(card)card.innerHTML=macroBars(d,settings())+movedRow(date);return;}
+    dayTargets(d);$("bodyMoved").innerHTML=movedRow(date);return;}
   if(t.dataset.set!==undefined){const s=Object.assign(settings(),{id:"settings",kind:"settings"});s[t.dataset.set]=lim(num(t.value),{height:250,age:120,rest:3600,restIso:3600,kcal:20000,p:2000,c:3000,f:2000,pledge:7}[t.dataset.set]??9);if(s[t.dataset.set]!=null&&t.tagName!=="SELECT")t.value=s[t.dataset.set];put(s);toast("Saved");if(t.tagName==="SELECT")render();return;}
   if(t.id==="bodyDate"){if(t.value&&t.value<"2000")return;bodyDate=t.value&&t.value<today()?t.value:null;render();return;}
   if(t.dataset.exnote!==undefined){const a=cur();if(!a)return;a.exercises[+t.dataset.exnote].note=t.value.slice(0,300);put(a);return;}
