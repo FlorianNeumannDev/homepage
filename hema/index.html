@@ -848,7 +848,7 @@ function renderToday(){setTimeout(()=>{if(view==="today"){flexMascots();if(!hema
   </div>
   <div class="card">
     <div class="row between"><h3>Today</h3><span class="row" style="gap:8px">${phasePill()}<button class="btn small" data-act="go-body">Log</button></span></div>
-    ${macroBars(d,s)}${movedRow(today())}
+    ${macroBars(d,s)}${fuelHint()}${movedRow(today())}
     <button class="btn small" style="margin-top:12px" data-act="act-new">🚶 + Activity</button>
   </div>
   ${weekCard()}
@@ -1234,13 +1234,14 @@ function chart(pts,mini){
    gross kcal = MET × 1.05 × kg × hours (1 MET = 3.5 ml O2/kg/min, 5 kcal per litre).
    Shown is the extra: gross minus what the body burns at rest in that time, so nothing counts twice against a daily target.
    MET values: 2024 Adult Compendium of Physical Activities (pacompendium.com); hills: ACSM grade term. */
-const WALK=[[3.5,2.8],[4,3],[5,3.8],[6,4.8],[6.8,5.5],[7.6,7],[8.4,8.5]]; // [km/h, MET]
-const RUN=[[6.6,6.5],[7.3,7.8],[8.2,8.5],[9.1,9],[9.9,9.3],[10.8,10.5],[11.3,11],[12.1,11.8],[12.9,12],[13.8,12.5],[14.5,13],[15.2,14.8]];
+const WALK=[[1.6,2.3],[3.5,2.8],[4,3],[5,3.8],[6,4.8],[6.8,5.5],[7.6,7],[8.4,8.5]]; // [km/h, MET]
+const RUN=[[5,3.8],[6.6,6.5],[7.3,7.8],[8.2,8.5],[9.1,9],[9.9,9.3],[10.8,10.5],[11.3,11],[12.1,11.8],[12.9,12],[13.8,12.5],[14.5,13],[15.2,14.8]];
+const BIKE=[[8.9,3.5],[15.1,5.8],[17.6,6.8],[20.8,8],[24.1,10],[28.2,12],[32.2,16.8]];
 const ACT={ // effort levels: [label, MET, km/h if speed counts]
   walk:{n:"Walk",i:"🚶",km:WALK,g:1.8,e:[["Stroll",3,4],["Normal",3.8,5],["Brisk",4.8,6]]},
   run:{n:"Run",i:"🏃",km:RUN,g:.9,e:[["Easy jog",7.5,7.2],["Steady",9.3,9.9],["Fast",11.8,12.1]]},
   hike:{n:"Hike",i:"⛰️",e:[["Easy",3.8],["Normal",5.3],["Hard / backpack",7.8]]},
-  bike:{n:"Bike",i:"🚴",e:[["Easy ride",6.8],["Moderate",8],["Fast",10]]},
+  bike:{n:"Bike",i:"🚴",km:BIKE,e:[["Easy ride",5.8,15],["Moderate",8,21],["Fast",10,24]]},
   sbike:{n:"Gym bike",i:"🚲",e:[["Easy, 50 W",4],["Moderate, 95 W",6],["Hard, 140 W",8]]},
   ellip:{n:"Elliptical",i:"🎿",e:[["Moderate",5],["Hard",9]]},
   row:{n:"Rower",i:"🚣",e:[["Moderate",5],["Hard",7.3]]},
@@ -1282,8 +1283,8 @@ function actItem(a){
   return `<button class="item" data-act="act-open" data-id="${esc(a.id)}"><span><b>${t.i} ${t.n}</b>${a.note?" 📝":""}<br><small>${fmtDate(a.date)} · ${esc(a.min)} min${a.km?` · ${fmtKg(a.km)} km`:` · ${e[0]}`}${a.grade?` · ${esc(a.grade)}% incline`:""}</small></span><span class="muted small">${k==null?"no weight":`${a.wk?"⌚":"≈"} ${k5(k)} kcal`}</span></button>`;
 }
 function movedRow(date){
-  let k=0,n=0;for(const v of [...activities().filter(a=>a.date===date).map(actKcal),...finished().filter(w=>w.date===date).map(liftKcal)])if(v){k+=v;n++;}
-  return n?`<div class="row between small" style="margin-top:10px"><span>Moved (extra to rest)</span><span class="muted">≈ ${k5(k)} kcal</span></div>`:"";
+  const s=settings();let k=0,n=0;for(const v of [...activities().filter(a=>a.date===date).map(actKcal),...finished().filter(w=>w.date===date).map(liftKcal)])if(v){k+=v;n++;}
+  return n?`<div class="row between small" style="margin-top:10px"><span>Moved (extra to rest)</span><span class="muted">≈ ${k5(k)} kcal</span></div>${s.kcal&&s.days!=null?`<p class="small muted" style="margin:4px 0 0">Your target already includes a normal training week, so do not eat these on top.</p>`:""}`:"";
 }
 /* the clock is an entry of its own (id "clock"): it only stores times, so it goes on while the phone is locked or iOS closes the app,
    and it shows up on every device. since = running from here (null: paused), ms = time collected before that */
@@ -1294,7 +1295,7 @@ const clockMin=c=>Math.min(1440,Math.max(1,Math.round(clockMs(c)/60e3)));
 function clockStart(){
   if(clock()){toast("A clock is already running");return;}
   const a=actDraft,now=Date.now();
-  put({id:"clock",kind:"flag",start:now,since:now,ms:0,date:today(),a:{type:a.type,effort:a.effort,grade:a.grade,km:a.km,kg:a.kg,note:a.note||""}});
+  put({id:"clock",kind:"flag",start:now,since:now,ms:0,date:today(),a:{type:a.type,effort:a.effort,grade:a.grade,km:a.km,kg:a.kg===weightOn(today())?null:a.kg,note:a.note||""}});
   $("act").close();show("today");toast(`${ACT[a.type].i} Clock's running. Lock the phone and go.`);
 }
 function clockPause(c){if(c.since){c.ms=clockMs(c);c.since=null;put(c);}}
@@ -1304,7 +1305,7 @@ function clockFinish(){
   actClock=true;actDraft={id:"a"+uid(),kind:"activity",...c.a,type:ACT[c.a.type]?c.a.type:"other",kg:c.a.kg||weightOn(c.date),date:c.date,min:clockMin(c),created:c.start};
   actOrig=JSON.stringify(actDraft);render();drawAct();if(!$("act").open)$("act").showModal();
 }
-const clockSub=c=>{const k=actKcal({...c.a,min:clockMs(c)/60e3,km:null});return `${c.since?"Since":"Paused · started"} ${new Date(c.start).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}${k>=5?` · ≈ ${k5(k)} kcal so far`:""}`;};
+const clockSub=c=>{const k=actKcal({...c.a,kg:c.a.kg||weightOn(c.date),min:clockMs(c)/60e3,km:null});return `${c.since?"Since":"Paused · started"} ${new Date(c.start).toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"})}${k>=5?` · ≈ ${k5(k)} kcal so far`:""}`;};
 function clockCard(){
   const c=clock();if(!c)return "";const t=ACT[c.a.type]||ACT.other;
   return `<div class="card clock ${c.since?"":"off"}"><div class="row between"><h3>${t.i} ${t.n}</h3><button class="btn small ghost" data-act="clock-drop">Discard</button></div>
@@ -1338,7 +1339,7 @@ function drawAct(){
 }
 function calcAct(){
   const a=actDraft,k=actKcal(a),v=ACT[a.type].km&&actKmh(a),eff=$("actEff");if(eff)eff.style.opacity=v?.4:1;
-  const warn=a.wk>0?"From your watch, minus what you burn at rest anyway.":v&&a.type==="walk"&&v>8.4?"That is running pace. Check minutes and distance.":v&&v>22?"Too fast to be true. Check minutes and distance.":"";
+  const warn=a.wk>0?"From your watch, minus what you burn at rest anyway.":v&&a.type==="walk"&&v>8.4?"That is running pace. Check minutes and distance.":v&&v>(a.type==="bike"?45:22)?"Too fast to be true. Check minutes and distance.":"";
   $("actOut").innerHTML=k==null?`<span class="small muted">${a.kg>0?"Enter the minutes.":"Enter your weight: the estimate depends on it."}</span>`
     :`<div class="row between"><span class="small">Extra burned</span><b>≈ ${k5(k)} kcal</b></div><p class="small muted" style="margin:4px 0 0">${warn||`${v?`${fmtKg(v)} km/h · `:""}roughly ${k5(k*.8)}–${k5(k*1.2)}. On top of what you burn at rest.`}</p>`;
 }
@@ -1361,10 +1362,20 @@ const PHASES={
   heal:{n:"Recovery",i:"🩹",k:1,p:1.8,t:"Injured or after surgery: no deficit now, steady protein. Your doctor's advice comes first."},
 };
 const bmrOf=d=>10*d.kg+6.25*d.height-5*d.age+(d.sex===2?5:-161);
+// ten Haaf & Weijs 2014, made with athletes training 9 h a week; the common formulas are often too low for them (meta-analysis 2023, doi 10.1007/s40279-023-01896-z).
+// Default only for the top activity level: with 3-5 lifting days, the standard formula times 1.55 already lands in the middle of a component estimate
+const bmrAthlete=d=>11.936*d.kg+5.87728*d.height-8.129*d.age+(d.sex===2?191.027:0)+29.279;
+const srcOf=d=>d.src==="data"&&!d.real?srcOf({...d,src:null}):d.src||(d.real?"data":d.days>=3&&d.age>=18?"athlete":"formula");
 // maintenance from your own log, last 28 days: average intake minus the energy in the weight change (7,700 kcal per kg)
 function realMaint(){
+  // a new direction moves 1-2 kg of water within days, which would look like 500 kcal: use the time after the first week, or the time before the change
+  const st=settings().phaseStart,n=st?dayNo(st):0;
+  if(!(n>0&&n<35))return maintIn(-28,0);
+  const now=maintIn(7-n,0),old=now.kcal?now:maintIn(-n-28,-n);return old.kcal?old:{...maintIn(-28,0),kcal:null};
+}
+function maintIn(from,to){
   const t0=new Date(today()+"T12:00:00").getTime(),dn=d=>Math.round((new Date(d.date+"T12:00:00").getTime()-t0)/864e5);
-  const l=all("day").map(d=>({x:dn(d),w:num(d.weight),k:num(d.kcal)})).filter(d=>d.x<0&&d.x>=-28);
+  const l=all("day").map(d=>({x:dn(d),w:num(d.weight),k:num(d.kcal)})).filter(d=>d.x<to&&d.x>=from);
   const w=l.filter(d=>d.w>0),a=Math.min(...w.map(d=>d.x)),b=Math.max(...w.map(d=>d.x)),span=w.length?b-a:0;
   const food=l.filter(d=>d.k>0&&d.x>=a&&d.x<=b),out={food:l.filter(d=>d.k>0).length,weigh:w.length,kcal:null};
   if(w.length<8||span<14||food.length<14||food.length<(span+1)*.75)return out;
@@ -1380,7 +1391,7 @@ function safePhase(d){
 }
 function fuelCalc(d){
   if(!(d.kg>=30&&d.height>=120&&d.age>=14&&d.sex))return null;
-  const bmr=bmrOf(d),formula=bmr*DAYS[d.days][1],maint=d.real&&d.src!=="formula"?d.real:formula;
+  const src=srcOf(d),bmr=(src==="athlete"?bmrAthlete:bmrOf)(d),formula=bmr*DAYS[d.days][1],maint=src==="data"?d.real:formula;
   let {ph,msg}=safePhase(d);
   const P=PHASES[ph],r=x=>Math.round(x/10)*10;let kcal=maint*P.k;
   if(ph==="cut"&&kcal<bmr){kcal=Math.min(bmr,maint);msg="Capped at your resting burn. Lower is not a good idea.";}
@@ -1390,7 +1401,7 @@ function fuelCalc(d){
 let fuel=null;
 function openFuel(){
   const s=settings(),r=realMaint();
-  fuel={height:num(s.height),age:num(s.age),sex:num(s.sex),kg:weightOn(today()),days:s.days??1,phase:PHASES[s.phase]?s.phase:"hold",real:r.kcal,log:r,src:"data"};
+  fuel={height:num(s.height),age:num(s.age),sex:num(s.sex),kg:weightOn(today()),days:s.days??1,phase:PHASES[s.phase]?s.phase:"hold",real:r.kcal,log:r,src:s.fuelSrc||null};
   drawFuel();if(!$("fuel").open)$("fuel").showModal();
 }
 function drawFuel(){
@@ -1398,7 +1409,7 @@ function drawFuel(){
   $("fuelBody").innerHTML=`<div><p class="lab">Direction</p><div class="chips wrap">${Object.entries(PHASES).map(([k,x])=>chip("fuel-phase",k,d.phase===k,`${x.i} ${x.n}`)).join("")}</div></div>
     <div class="grid2">${f("kg","Weight kg")}${f("height","Height cm")}${f("age","Age")}<label>Sex<select data-ff="sex"><option value="">–</option><option value="1" ${d.sex===1?"selected":""}>Female</option><option value="2" ${d.sex===2?"selected":""}>Male</option></select></label></div>
     <div><p class="lab">Your normal week, training included</p><div class="chips wrap">${DAYS.map((x,k)=>chip("fuel-days",k,d.days===k,x[0])).join("")}</div><p class="small muted" style="margin:6px 0 0">${DAYS[d.days][2]}</p></div>
-    ${d.real?`<div><p class="lab">Calculate with</p><div class="chips wrap">${chip("fuel-src","data",d.src==="data","📈 My own data")}${chip("fuel-src","formula",d.src!=="data","Formula")}</div></div>`:""}
+    <div><p class="lab">Calculate with</p><div class="chips wrap">${d.real?chip("fuel-src","data",srcOf(d)==="data","📈 My own data"):""}${chip("fuel-src","athlete",srcOf(d)==="athlete","Athlete formula")}${chip("fuel-src","formula",srcOf(d)==="formula","Standard formula")}</div></div>
     <div class="ovl" id="fuelOut"></div>`;
   calcFuel();
 }
@@ -1409,14 +1420,20 @@ function calcFuel(){
     <div class="row between"><span class="small">${PHASES[r.ph].i} ${PHASES[r.ph].n} target</span><b style="color:var(--gold)">${n(r.kcal)} kcal</b></div>
     <p class="small" style="margin:6px 0 0">${r.p} g protein · ${r.c} g carbs · ${r.f} g fat${Math.abs(r.wk)>=.05?` · about ${r.wk>0?"+":"−"}${Math.abs(r.wk).toFixed(1)} kg a week`:""}</p>
     <p class="small muted" style="margin:6px 0 0">${r.msg||PHASES[r.ph].t}</p>
-    <p class="small muted" style="margin:6px 0 0">${d.real?(d.src==="data"?"From your food and weight log of the last 4 weeks. Unlogged snacks make it too low.":`Your own data says ≈ ${n(Math.round(d.real/10)*10)} kcal.`):`A starting point. After 2 to 3 weeks of logging food and weight, this uses your own data instead (${Math.min(14,d.log.food)}/14 food days, ${Math.min(8,d.log.weigh)}/8 weigh-ins).`}</p>`;
+    <p class="small muted" style="margin:6px 0 0">${d.real?(srcOf(d)==="data"?"From your food and weight log of the last 4 weeks. Unlogged snacks make it too low.":`Your own data says ≈ ${n(Math.round(d.real/10)*10)} kcal.`):`${srcOf(d)==="athlete"?"Athlete formula: made with people who train about 9 hours a week.":"Standard formula: fits most lifters."} Still a starting point that can be 10% off. After 2 to 3 weeks of logging food and weight, this uses your own data instead (${Math.min(14,d.log.food)}/14 food days, ${Math.min(8,d.log.weigh)}/8 weigh-ins).`}</p>`;
 }
 function saveFuel(){
   const d=fuel,r=fuelCalc(d),s=Object.assign(settings(),{id:"settings",kind:"settings"});$("fuel").close();
   if(!r){const k=safePhase(d).ph;undoable(s,`${PHASES[k].i} ${PHASES[k].n}`,()=>{if(s.phase!==k)s.phaseStart=today();s.phase=k;});return;}
   undoable(s,`${PHASES[r.ph].i} ${PHASES[r.ph].n}: ${r.kcal.toLocaleString("en-GB")} kcal`,()=>{
     if(s.phase!==r.ph)s.phaseStart=today();
-    Object.assign(s,{height:d.height,age:d.age,sex:d.sex,days:d.days,phase:r.ph,kcal:r.kcal,p:r.p,c:r.c,f:r.f});});
+    Object.assign(s,{height:d.height,age:d.age,sex:d.sex,days:d.days,phase:r.ph,kcal:r.kcal,p:r.p,c:r.c,f:r.f,fuelKcal:r.kcal,fuelSrc:d.src});});
+}
+// targets come from the weight and the log of the day they were set; says so when today's numbers give something else. Not for targets typed by hand.
+function fuelHint(){
+  const s=settings();if(!s.fuelKcal||num(s.kcal)!==s.fuelKcal||!PHASES[s.phase])return "";
+  const r=fuelCalc({height:num(s.height),age:num(s.age),sex:num(s.sex),kg:weightNear(today())||weightOn(today()),days:s.days??1,phase:s.phase,real:realMaint().kcal,src:s.fuelSrc||null});
+  return r&&Math.abs(r.kcal-s.fuelKcal)>=150?`<div class="row between" style="margin-top:10px"><span class="small">Your latest weight and log say ≈ ${r.kcal.toLocaleString("en-GB")} kcal.</span><button class="btn small" data-act="fuel">Update</button></div>`:"";
 }
 const healing=()=>roadStep()?!!roadStep().rest:settings().phase==="heal";
 function phasePill(){
@@ -1429,7 +1446,8 @@ function phasePill(){
    Usual ranges per week: cut 0.5-1% down, lean bulk 0.25-0.5% up. A line through all weigh-ins, so one salty dinner does not count. */
 const dayNo=date=>Math.round((new Date(today()+"T12:00:00")-new Date(date+"T12:00:00"))/864e5); // days ago
 function weightRate(){
-  const w=all("day").filter(d=>num(d.weight)>0).map(d=>({x:-dayNo(d.date),y:num(d.weight)})).filter(d=>d.x<=0&&d.x>-22);
+  const st=settings().phaseStart,n=st?dayNo(st):0,from=n>16&&n<29?7-n:-21; // without the first week of a new direction (water)
+  const w=all("day").filter(d=>num(d.weight)>0).map(d=>({x:-dayNo(d.date),y:num(d.weight)})).filter(d=>d.x<=0&&d.x>=from);
   if(w.length<5||Math.max(...w.map(d=>d.x))-Math.min(...w.map(d=>d.x))<10)return null;
   const mx=w.reduce((n,d)=>n+d.x,0)/w.length,my=w.reduce((n,d)=>n+d.y,0)/w.length;
   const kg=7*w.reduce((n,d)=>n+(d.x-mx)*(d.y-my),0)/w.reduce((n,d)=>n+(d.x-mx)**2,0);
@@ -1438,7 +1456,8 @@ function weightRate(){
 const signed=(v,u)=>`${v>0?"+":v<0?"−":"±"}${Math.abs(v).toFixed(1)}${u}`;
 const rateTxt=r=>`${signed(Math.round(r.kg*10)/10," kg")} a week`;
 function rateSays(r){
-  const p=r.pc;
+  const p=r.pc,st=settings().phaseStart;
+  if(st&&dayNo(st)<17&&!healing()&&PHASES[settings().phase])return "New direction. The first two weeks are mostly water, so no verdict yet.";
   switch(healing()?"heal":settings().phase){
     case "cut":return p<-1.05?"Faster than 1% a week. That can cost muscle, so eat a little more.":p<=-.25?"On track. Keep lifting heavy.":p<.15?"Barely moving. Fine for a week or two, then eat a little less or walk more.":"Going up, not down. Check the snacks.";
     case "bulk":return p>.6?"Faster than a lean bulk needs. The extra is mostly fat.":p>=.1?"On track. Slow is the point.":p>-.15?"Not gaining yet. Add a snack.":"Going down, not up. Eat more.";
@@ -1665,6 +1684,9 @@ function weightJoke(){
 
 /* ----- version & "what's new" (shown once per person) ----- newest first, add an entry with every release */
 const NEWS=[
+  {v:"1.11",d:"2026-12-24",t:"Calories, double-checked",l:[
+    ["🔥 Targets stay fresh","Today tells you when your latest weight and log call for new targets. Open Direction & calories and save once to switch it on."],
+    ["🚴 Bike by speed","Enter the distance and the estimate follows your real speed."]]},
   {v:"1.10",d:"2026-12-24",t:"Clock it",l:[
     ["▶ Clock for walks & cardio","Tap + Activity, then Start the clock. It keeps counting while your phone is locked. Finish fills in the minutes."]]},
   {v:"1.9",d:"2026-12-23",t:"Direction, not a number",l:[
@@ -1685,7 +1707,7 @@ const NEWS=[
     ["↩ Undo","Deleted something? Tap Undo, or find it in More under Recently deleted."]]},
 ];
 let newsSeen="";
-const APP="1.10"; // small fixes raise only this; a new NEWS entry shows the message again
+const APP="1.11"; // small fixes raise only this; a new NEWS entry shows the message again
 const newsHTML=n=>`<p class="small muted" style="margin:0">Version ${n.v} · ${fmtDate(n.d)}</p><ul>${n.l.map(([h,t])=>`<li><b>${h}</b><br><span class="small">${t}</span></li>`).join("")}</ul>`;
 function openNews(every){
   $("newsTitle").textContent=every?"What's new":NEWS[0].t;
