@@ -154,13 +154,29 @@ svg.chart{width:100%;height:auto;display:block}
 .verdict b{display:block;font-family:var(--display);font-weight:400;font-size:1.7rem;line-height:1}
 .verdict span{font-size:.85rem}
 .t-S{color:var(--gold)} .t-A{color:var(--lime)} .t-B{color:var(--ink)} .t-C{color:var(--red)}
-.stickers{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px;width:100%}
+.stickers{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:10px;width:100%}
 .sticker{background:var(--ink);color:#0B0A09;border:2px solid #0B0A09;border-radius:14px;padding:8px 6px;text-align:center;box-shadow:3px 3px 0 var(--gold);transform:rotate(-2deg)}
 .sticker:nth-child(even){transform:rotate(2deg);box-shadow:3px 3px 0 var(--red)}
 .sticker span{display:block;font-size:1.7rem;line-height:1.2}
 .sticker b{display:block;font-family:var(--display);font-weight:400;font-size:.95rem;text-transform:uppercase;line-height:1.1}
+.sticker{font:inherit;color:#0B0A09;cursor:pointer;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;transition:transform .12s} div.sticker{cursor:default} button.sticker:active{transform:scale(.95)}
+.stickers>*{grid-column:span 2} .stickers.n1>:nth-last-child(-n+4),.stickers.n2>:nth-last-child(-n+2){grid-column:span 3}
+@media(min-width:760px){.stickers{grid-template-columns:repeat(var(--n,5),minmax(0,1fr))} .stickers>*,.stickers.n1>:nth-last-child(-n+4),.stickers.n2>:nth-last-child(-n+2){grid-column:auto}}
+.sticker b{overflow-wrap:anywhere}
+.sticker em{display:flex;gap:3px;margin-top:auto;padding-top:4px} .sticker em i{width:6px;height:6px;border-radius:50%;border:1px solid #0B0A09;opacity:.45} .sticker em .on{background:#0B0A09;opacity:1}
+.sticker.l1,.sticker.l1:nth-child(even){box-shadow:3px 3px 0 #8A5638} .sticker.l2,.sticker.l2:nth-child(even){box-shadow:3px 3px 0 var(--gold)} .sticker.l3,.sticker.l3:nth-child(even){box-shadow:3px 3px 0 var(--red)} .sticker.l4,.sticker.l4:nth-child(even){box-shadow:3px 3px 0 var(--lime)}
+.sticker.top{background:linear-gradient(115deg,#E8A93A 0%,#FFD166 35%,#FFF3CC 50%,#FFD166 65%,#E8A93A 100%);box-shadow:3px 3px 0 var(--red)}
+.sticker.locked span{filter:grayscale(1);opacity:.55} .sticker.locked em i{border-color:var(--muted)}
+.sticker.isnew::after{content:"new";position:absolute;top:-6px;right:-4px;background:var(--lime);color:#0B0A09;border:2px solid #0B0A09;border-radius:99px;font-size:.6rem;font-weight:800;padding:0 6px} .sticker.isnew{position:relative}
+.tabs button.dot{position:relative} .tabs button.dot::after{content:"";position:absolute;top:8px;left:calc(50% + 11px);width:8px;height:8px;border-radius:50%;background:var(--red);border:2px solid #0B0A09;box-sizing:content-box}
+.rank .big{font-family:var(--display);font-size:2rem;line-height:1.05;text-transform:uppercase;color:var(--gold);margin:2px 0 8px} .rank .lab{margin:0}
+h2 .cnt{font-family:var(--font);font-size:.75rem;font-weight:700;color:var(--muted);letter-spacing:0}
+.nxt{display:flex;gap:12px;align-items:center;width:100%;border:0;background:none;color:inherit;font:inherit;text-align:left;padding:10px 0 0;cursor:pointer} .nxt .ic{font-size:1.6rem;flex:none} .nxt .tx{flex:1;min-width:0} .nxt .row{flex-wrap:nowrap} .nxt .bar{display:block} .nxt .muted{white-space:nowrap}
+.almost{display:flex;gap:10px;align-items:center;width:100%;border:1px dashed var(--rule);background:none;color:inherit;font:inherit;font-size:.85rem;text-align:left;border-radius:14px;padding:10px 12px;margin:0 0 12px;cursor:pointer} .almost .nm{flex:1;min-width:0} .almost small{color:var(--muted);white-space:nowrap}
+#stk{width:min(400px,94vw)} .stkbig{display:grid;justify-items:center;padding:8px 0 4px} .stkbig .sticker{width:150px;min-height:128px;transform:rotate(-3deg)} .stkbig .sticker span{font-size:2.8rem} .stkbig .sticker b{font-size:1.2rem} .stkbig .sticker small{font-size:.75rem}
+.steps{display:grid;gap:4px} .steps div{display:grid;grid-template-columns:30px 1fr auto;gap:8px;align-items:center;padding:6px 10px;border-radius:10px;color:var(--muted)} .steps div span{filter:grayscale(1);opacity:.5} .steps .got{color:var(--ink)} .steps .got span,.steps .now span{filter:none;opacity:1} .steps .now{background:var(--surface2);color:var(--ink)} .steps .got small{color:var(--lime)}
 .sticker small{display:block;font-size:.62rem;opacity:.7;line-height:1.2;margin-top:2px}
-.sticker.locked{background:var(--surface);color:var(--muted);box-shadow:none;transform:none;border-color:var(--rule);opacity:.7}
+.sticker.locked,.sticker.locked:nth-child(even){background:var(--surface);color:#B3ACA2;box-shadow:none;transform:none;border-color:var(--rule)}
 .zoom{position:fixed;left:0;z-index:65;pointer-events:none;display:flex;align-items:center;gap:6px;animation:zoom 1.6s cubic-bezier(.5,0,.5,1) forwards}
 .zoom svg{width:90px;height:auto;transform:rotate(-12deg);filter:drop-shadow(-24px 0 0 rgba(123,135,154,.25)) drop-shadow(-48px 0 0 rgba(123,135,154,.12))}
 .zoom b{font-family:var(--display);font-weight:400;font-size:1.6rem;color:var(--gold);text-shadow:2px 2px 0 #0B0A09}
@@ -262,8 +278,8 @@ main>section:not([hidden]){animation:viewIn .24s cubic-bezier(.2,.8,.2,1)}
 .seg button{transition:background-color .2s,color .2s}
 #pickSort{font-size:.8rem;font-weight:600}
 body:has(#timer:not([hidden])) main{padding-bottom:calc(170px + env(safe-area-inset-bottom))}
-#party .stickers{grid-template-columns:repeat(3,1fr)}
-#party .sticker small{display:none}
+#party .stickers{display:flex;justify-content:center} #party .stickers{gap:8px} #party .sticker{flex:0 0 96px}
+#party .sticker small,#party .sticker em{display:none}
 #party .sticker span{font-size:1.4rem}
 /* Mr. Hema on top: tap him */
 .hemabtn{position:absolute;right:-8px;bottom:-6px;width:min(44%,230px);padding:0;border:0;background:none;cursor:pointer;z-index:1;-webkit-user-select:none;user-select:none}
@@ -499,6 +515,8 @@ textarea{resize:none;max-height:38vh}
   <div id="newsBtns" class="dlg" style="padding:0"></div>
 </div></dialog>
 
+<dialog id="stk"><div class="dlg" id="stkBody"></div></dialog>
+
 <dialog id="road"><div class="dlg">
   <div class="row between"><h3>Comeback plan</h3><button class="btn small ghost" data-act="road-close">Close</button></div>
   <div id="roadBody" class="dlg" style="padding:0"></div>
@@ -640,38 +658,143 @@ function pawRain(){
   (function f(t){x.clearRect(0,0,W,H);for(const p of ps){p.y+=p.v;p.r+=.02;paw(p);}if(t-t0<4200)requestAnimationFrame(f);else x.clearRect(0,0,W,H);})(t0);
   toast("👑 QUEEN M CHAOS MODE 👑");
 }
-/* stickers: derived from your data, nothing extra stored except what you've already seen */
-const STICKERS=[
-  ["first","🍫","First Bite","Finish your first workout",d=>d.fin.length>=1],
-  ["pr1","🏆","Record Breaker","Hit your first PR",d=>d.prs>=1],
-  ["pr10","👑","PR Royalty","10 PRs",d=>d.prs>=10],
-  ["w10","💪","Mr. Hema Jr.","10 workouts",d=>d.fin.length>=10],
-  ["w50","🥇","Absolute Unit","50 workouts",d=>d.fin.length>=50],
-  ["streak3","🔥","On Fire","3-week streak",d=>d.streak>=3],
-  ["sets100","🧱","Brick House","100 sets logged",d=>d.sets>=100],
-  ["ton","🚚","Moving Truck","10,000 kg moved in one workout",d=>d.maxVol>=10000],
-  ["legs","🦵","Leg Day Survivor","Squat, leg press or lunges in a workout",d=>d.legs],
-  ["owl","🦉","Night Owl","Workout started after 21:00",d=>d.owl],
-  ["bird","🐓","Early Bird","Workout started before 07:00",d=>d.bird],
-  ["protein","🐟","Tuna Tribute","Hit your protein target 5 days",d=>d.protein>=5],
-  ["chaos","🐾","Chaos Approved","Found Queen M's secret",d=>d.chaos],
+/* stickers: worked out from your data, nothing extra stored except the ones you already have (meta.seen).
+   A family has steps: [need, id, icon, name]. Old ids stay, so nobody loses one. Sections: iron, power (strength), move, fuel, care, fun.
+   fmt = how the number is shown, unit = what is counted, heal = only for people who are or were in recovery */
+const kgT=v=>v>=10?Math.round(v).toLocaleString("en-GB"):r1(v);
+const STK=[
+  {k:"fin",s:"iron",u:"workouts",t:[[1,"first","🍫","First Bite"],[10,"w10","💪","Mr. Hema Jr."],[25,"w25","🎟️","Regular Customer"],[50,"w50","🥇","Absolute Unit"],[100,"w100","💯","Triple Digits"],[200,"w200","🪑","Part of the Furniture"],[365,"w365","📆","A Year of Iron"],[500,"w500","🗿","Living Statue"]]},
+  {k:"prs",s:"iron",u:"PRs",t:[[1,"pr1","🏆","Record Breaker"],[10,"pr10","👑","PR Royalty"],[25,"pr25","💿","Broken Record"],[50,"pr50","🚨","Repeat Offender"],[100,"pr100","🍎","Gravity Complains"]]},
+  {k:"streak",s:"iron",u:"weeks in a row with a workout",n:"Your best run counts, also after a break.",t:[[3,"streak3","🔥","On Fire"],[8,"streak8","🧲","Habit Formed"],[12,"streak12","🥁","Three-Month Beat"],[26,"streak26","⚙️","Half-Year Machine"],[52,"streak52","🌍","Once Around the Sun"]]},
+  {k:"tons",s:"iron",u:"tonnes moved in total",f:kgT,live:1,n:"kg × reps, all workouts together.",t:[[6,"t6","🐘","Elephant Lifter"],[40,"t40","🚛","Loaded Truck"],[110,"t110","🐋","Blue Whale"],[450,"t450","🛰️","Space Station"],[2030,"t2030","🚀","Shuttle on the Launch Pad"],[7300,"t7300","🗼","Eiffel Tower, Stolen"]]},
+  {k:"sets",s:"iron",u:"sets",t:[[100,"sets100","🧱","Brick House"],[500,"sets500","👷","Bricklayer"],[1500,"sets1500","🏘️","Whole Street"],[5000,"sets5000","🏙️","City Planner"]]},
+  {k:"musc",s:"iron",u:"of 14 muscles with 4+ sets in one week",n:"See Stats for what is missing.",t:[[5,"m5","🧩","Some Assembly Required"],[9,"m9","🪞","Nearly Symmetrical"],[12,"m12","🦴","Anatomy Chart"],[14,"m14","⛓️","No Weak Links"]]},
+  {k:"light",s:"iron",u:"light weeks done",n:"The light week of your plan over weeks. Resting on schedule is a skill.",t:[[1,"l1","😌","Planned Laziness"],[3,"l3","🧘","Patience Is a Muscle"],[6,"l6","♟️","The Long Game"]]},
+  {k:"rir",s:"iron",u:"sets with “reps left” filled in",t:[[25,"r25","🎯","Honest Reps"],[250,"r250","🔮","Rep Psychic"],[1000,"r1000","🧮","Human Calculator"]]},
+  {k:"bench",s:"power",n:"Estimated one-rep max from your best set. Rule-of-thumb steps, no science prize.",u:"bodyweight, bench press",f:v=>r2(v)+"×",sex:[[.75,1,1.25,1.5,1.75],[.4,.6,.8,1,1.2]],t:[[0,"bn1","🎤","Warm-Up Act"],[0,"bn2","🪑","Bench Regular"],[0,"bn3","🎩","Mayor of Chest Day"],[0,"bn4","🤴","Bench Royalty"],[0,"bn5","🥨","Bar Bender"]]},
+  {k:"squat",s:"power",n:"Estimated one-rep max from your best set. Rule-of-thumb steps, no science prize.",u:"bodyweight, back squat",f:v=>r2(v)+"×",sex:[[1,1.25,1.5,2,2.5],[.75,1,1.25,1.5,2]],t:[[0,"sq1","🛵","Low Rider"],[0,"sq2","⚓","Depth Charge"],[0,"sq3","🦖","Quadzilla"],[0,"sq4","🛗","Going Down, Coming Up"],[0,"sq5","🌋","Tectonic Event"]]},
+  {k:"dead",s:"power",n:"Estimated one-rep max from your best set. Rule-of-thumb steps, no science prize.",u:"bodyweight, deadlift",f:v=>r2(v)+"×",sex:[[1.25,1.5,2,2.5,3],[1,1.25,1.5,2,2.4]],t:[[0,"dl1","🛫","Off the Ground"],[0,"dl2","🛍️","One Trip, All Bags"],[0,"dl3","🏗️","Crane Operator"],[0,"dl4","🛻","Tow Truck"],[0,"dl5","🧙","Sword from the Stone"]]},
+  {k:"pull",s:"power",live:1,u:"pull-ups or chin-ups in one set",t:[[1,"pu1","🐒","First Branch"],[5,"pu5","🦍","Canopy Cruiser"],[10,"pu10","🧗","Cliffhanger"],[15,"pu15","🦅","Airborne"],[20,"pu20","🛸","Gravity Optional"]]},
+  {k:"push",s:"power",live:1,u:"push-ups in one set",t:[[10,"ph10","🧹","Floor Friend"],[20,"ph20","🔩","Piston"],[35,"ph35","🪖","Drill Sergeant"],[50,"ph50","🌎","Moving the Planet"]]},
+  {k:"hang",s:"power",live:1,u:"seconds of dead hang",t:[[30,"dh30","🦥","Sloth"],[60,"dh60","🦇","Bat Mode"],[90,"dh90","🐨","Koala Grip"],[120,"dh120","🪝","Human Coat Hook"]]},
+  {k:"weeks",s:"move",u:"weeks in a row on the move",n:"A workout or 20 minutes of anything per week keeps it alive. Walks count.",t:[[4,"a4","🙋","Showing Up"],[12,"a12","🛼","On a Roll"],[26,"a26","🚂","Hard to Stop"],[52,"a52","♾️","Every Single Week"]]},
+  {k:"hours",s:"move",u:"hours of activities",f:kgT,t:[[5,"h5","🌬️","Fresh Air"],[25,"h25","🥾","Well-Worn Soles"],[100,"h100","🧭","Wanderer"],[250,"h250","🗺️","Off the Map"],[500,"h500","🏕️","Nomad"]]},
+  {k:"km",s:"move",u:"km on foot or bike",f:kgT,n:"Without a distance, the usual speed of your effort level is used.",t:[[42.2,"k42","🏅","Marathon, in Instalments"],[160.9,"k161","🐪","One Hundred Miles"],[1000,"k1000","🛣️","Four Digits"],[3333,"k3333","🚴","Tour de France, Slow Edition"]]},
+  {k:"who",s:"move",u:"weeks with 150 cardio minutes",n:"Hard minutes count double.",t:[[1,"c1","🫀","Doctor's Favourite"],[10,"c10","🫁","Cardio? Voluntarily?"],[26,"c26","🔋","Big Engine"],[52,"c52","🐎","Built to Last"]]},
+  {k:"steps",s:"move",u:"days with 8,000 steps",opt:1,t:[[10,"s10","👟","Sneaker Season"],[50,"s50","🦶","Sole Survivor"],[200,"s200","🌆","Pavement Legend"]]},
+  {k:"protein",s:"fuel",u:"days on protein target",t:[[5,"protein","🐟","Tuna Tribute"],[30,"p30","🥚","Egg Economist"],[100,"p100","🥩","Steakholder"],[365,"p365","🏛️","Protein Pantheon"]]},
+  {k:"food",s:"fuel",u:"days with food logged",n:"Rough guesses count. That is the point.",t:[[7,"f7","🍽️","Plate Spotter"],[30,"f30","📒","Menu Memoirs"],[100,"f100","🧑‍🍳","Head Chef"]]},
+  {k:"ticks",s:"fuel",u:"days with all daily ticks",t:[[7,"d7","✅","Tick"],[30,"d30","⏱️","Tick, Tick"],[100,"d100","💥","Boom"]]},
+  {k:"scan",s:"fuel",u:"scanned products kept",t:[[5,"b5","🕵️","Label Detective"],[25,"b25","🛒","Aisle Inspector"],[60,"b60","🏷️","Barcode Baron"]]},
+  {k:"perfect",s:"care",u:"perfect days",n:"Moved, slept 7 hours, hit your protein. All on one day.",t:[[1,"x1","✨","Perfect Day"],[10,"x10","🌟","Ten out of Ten"],[50,"x50","🪐","Perfectly Normal"],[150,"x150","🧬","This Is Just Me Now"]]},
+  {k:"sleep",s:"care",u:"nights with 7 hours or more",t:[[7,"z7","😴","Cat Nap"],[30,"z30","🛌","Pillow Champion"],[100,"z100","🌙","Moonlighter"],[365,"z365","🐈","As Rested as Queen M"]]},
+  {k:"tape",s:"care",u:"months with a tape measurement",t:[[3,"y3","📏","Made to Measure"],[6,"y6","🧵","Tailor's Favourite"],[12,"y12","📐","Before and After"]]},
+  {k:"check",s:"care",u:"recovery check-ins",heal:1,t:[[5,"g5","🩹","Good Patient"],[14,"g14","🐢","Slow Is Fast"],[30,"g30","🪷","Zen Mode"]]},
+  {k:"sequel",s:"care",u:"PR after a recovery",heal:1,t:[[1,"seq","🎬","The Sequel"]]},
+  ...[["legs","🦵","Leg Day Survivor","Squat, leg press or lunges in a workout"],["ton","🚚","Moving Truck","10,000 kg moved in one workout"],["both","🥪","Double Shift","A workout and 20 minutes of cardio on one day"],
+    ["drop","🪂","Drop It","A drop set with 3 drops or more"],["super","👯","Double Trouble","Finish a superset"],["owl","🦉","Night Owl","Workout started after 21:00"],["bird","🐓","Early Bird","Workout started before 07:00"],
+    ["cake","🍰","Balanced Diet","Log cake. No regrets."],["team","🥂","Power Couple","Reach the team week together"],
+    ["guess","🤷","Grandma Doesn't Weigh","Logged a guess instead of nothing","Some meals have no label."],["fridge","💡","Fridge Light","Food logged after 23:00","Queen M heard the kitchen door. Late."],["xmas","🎅","Santa's Spotter","Moved between 24 and 26 December","Not everybody stays on the sofa in late December."],["newyear","🎆","Same Beast, New Year","Moved on 1 January","The gym is emptiest on one certain day."],["fri13","🐈‍⬛","Lucky 13","Moved on a Friday the 13th","Not superstitious? Prove it."],["chaos","🐾","Chaos Approved","Tapped until chaos broke out","Someone likes to be tapped. A lot."]]
+    .map(([id,i,n,goal,hint])=>({k:id,s:"fun",one:goal,hint,t:[[1,id,i,n]]})),
 ];
+const STK_SEC=[["iron","Iron"],["power","Strength"],["move","Move"],["fuel","Fuel"],["care","Rest & repair"],["fun","Side quests"]];
+const RANKS=[[0,"Empty Wrapper"],[3,"Cocoa Cadet"],[10,"Caramel Core"],[20,"Protein Praline"],[35,"Dark & Dangerous"],[50,"Solid Bar"],[70,"Golden Foil"],[90,"Limited Edition"],[110,"The Hematogen"]];
+const r2=v=>Math.round(v*100)/100;
+const metaRec=()=>Object.assign({id:"meta",kind:"meta",seen:[]},db.meta||{});
+let stkC=null,stkRev=-1;
 function stickerData(){
-  const fin=finished(),s=settings(),pt=num(s.p);
-  let sets=0,prs=0,maxVol=0,legs=false,owl=false,bird=false;
-  for(const w of fin){let vol=0;const h=new Date(w.start).getHours();if(h>=21)owl=true;if(h<7)bird=true;
-    for(const e of w.exercises||[]){if(["xbsq","xfsq","xhsq","xssq","xgsq","xlp","xbss","xwl"].includes(e.ex))legs=true;for(const x of e.sets||[]){if(!x.done)continue;sets++;if(x.pr)prs++;}vol+=volE(e).kg;}
-    maxVol=Math.max(maxVol,vol);}
-  const protein=pt?all("day").filter(d=>num(d.p)>=pt).length:0;
-  return {fin,sets,prs,maxVol,legs,owl,bird,protein,streak:streakWeeks(),chaos:!!(db.meta&&db.meta.chaos)};
+  if(stkRev===rev&&stkC)return stkC;
+  const fin=finished(),acts=activities(),days=all("day"),s=settings(),pt=num(s.p),mine=s.ticks||TICKS_ON,D={fin:fin.length,prs:0,sets:0,tons:0,rir:0,bench:0,squat:0,dead:0,pull:0,push:0,hang:0,hours:0,km:0,steps:0,protein:0,food:0,ticks:0,perfect:0,sleep:0,check:0,sequel:0};
+  const ws=days.filter(d=>num(d.weight)>0).sort((a,b)=>a.date<b.date?-1:1),kgOn=date=>{const x=ws.findLast(d=>d.date<=date)||ws[0];return x?num(x.weight):null;};
+  const wc={},wk=date=>wc[date]??(wc[date]=(d=>{d.setDate(d.getDate()-(d.getDay()+6)%7);return Math.round(d.getTime()/864e5);})(new Date(date+"T12:00:00"))),flag=(k,v)=>{if(v)D[k]=1;};
+  const lw=new Set(),mw=new Set(),lights=new Set(),mus={},cardio={},moved=new Set(),lifted=new Set(),mark=(date)=>{const m=date.slice(5);flag("xmas",m>="12-24"&&m<="12-26");flag("newyear",m==="01-01");flag("fri13",m.slice(3)==="13"&&new Date(date+"T12:00:00").getDay()===5);};
+  let healed=0;const ratio=(e,k,ids,kg)=>{if(kg>0&&ids.includes(e.ex))D[k]=Math.max(D[k],bestE1(setsOf(e).filter(x=>x.done))/kg);};
+  for(const w of [...fin].reverse()){ // oldest first
+    const q=wk(w.date),h=new Date(w.start).getHours(),kg=kgOn(w.date);let vol=0,pr=0;lw.add(q);mw.add(q);lifted.add(w.date);moved.add(w.date);mark(w.date);flag("owl",h>=21);flag("bird",h<7);
+    if(w.easy==="light")lights.add(q);if(w.easy==="heal")healed=1;
+    muscleAdd(w,mus[q]=mus[q]||{},false);
+    for(const e of w.exercises||[]){
+      flag("legs",["xbsq","xfsq","xhsq","xssq","xgsq","xlp","xbss","xwl"].includes(e.ex));flag("super",e.link);
+      for(const x of setsOf(e)){if(!x.done)continue;D.sets++;if(x.pr)pr++;if(x.rir!=null)D.rir++;flag("drop",(x.d||[]).length>=3);
+        if(x.sec===undefined){if(e.ex==="xpu"||e.ex==="xchu")D.pull=Math.max(D.pull,x.r||0);if(e.ex==="xpup")D.push=Math.max(D.push,x.r||0);}else if(e.ex==="xdh")D.hang=Math.max(D.hang,bestSec([x]));}
+      vol+=volE(e).kg;ratio(e,"bench",["xbp"],kg);ratio(e,"squat",["xbsq"],kg);ratio(e,"dead",["xdl","xsdl"],kg);}
+    D.prs+=pr;if(pr&&healed&&!w.easy)D.sequel=1;D.tons+=vol/1000;flag("ton",vol>=10000);
+  }
+  for(const a of acts){
+    const t=ACT[a.type]||ACT.other,min=num(a.min)||0,q=wk(a.date);D.hours+=min/60;if(["walk","run","hike","bike"].includes(a.type))D.km+=a.km>0?a.km:min/60*((t.e[a.effort]||t.e[0])[2]||3.5);
+    if(!["yoga","stretch"].includes(a.type))cardio[q]=(cardio[q]||0)+min*(actMet(a)>=6?2:1);
+    if(min>=20){mw.add(q);moved.add(a.date);flag("both",lifted.has(a.date)&&!["yoga","stretch"].includes(a.type));}if(min>=15)mark(a.date);
+  }
+  const months=new Set();
+  for(const d of days){
+    const p=pt&&num(d.p)>=pt,z=num(d.sleep)>=7;if(p)D.protein++;if(z)D.sleep++;if(num(d.kcal)>0)D.food++;if(num(d.steps)>=8000)D.steps++;if(d.pain!=null)D.check++;
+    if(mine.length&&d.ticks&&mine.every(k=>d.ticks.includes(k)))D.ticks++;if(p&&z&&moved.has(d.date))D.perfect++;
+    if(num(d.waist)>0||TAPE.some(([k])=>num(d[k])>0))months.add(d.date.slice(0,7));
+    for(const e of d.eaten||[]){flag("cake",/cake|strudel|kaiserschmarrn|torte|kuchen/i.test(e[0]));flag("guess",/meal \(guess\)/.test(e[0]));flag("fridge",e[5]>=23||e[5]<4);}
+  }
+  const run=set=>{let best=0,n=0,last=null;for(const q of [...set].sort((a,b)=>a-b)){n=last!=null&&q-last===7?n+1:1;last=q;best=Math.max(best,n);}return best;};
+  D.streak=run(lw);D.weeks=run(mw);D.light=lights.size;D.who=Object.values(cardio).filter(m=>m>=150).length;D.tape=months.size;
+  D.musc=Math.max(0,...Object.values(mus).map(m=>Object.values(m).filter(v=>v>=4).length));D.scan=all("food").filter(f=>f.code).length;
+  flag("chaos",db.meta&&db.meta.chaos);D.anySteps=days.some(d=>num(d.steps)>0);D.anyHeal=healing()||!!healed||D.check>0;D.sexy=s.sex===1||s.sex===2;
+  if(partner&&partner.week===weekDate()&&s.share)flag("team",weekSum().active+(num(partner.active)||0)>=pledge()+(num(partner.pledge)||3));
+  stkC=D;stkRev=rev;return D;
 }
-const earned=()=>{const d=stickerData();return STICKERS.filter(x=>x[4](d)).map(x=>x[0]);};
+// the families this person sees, with their own steps for strength
+function stkFams(D=stickerData()){
+  const x=settings().sex;
+  return STK.filter(f=>!(f.heal&&!D.anyHeal)&&!(f.opt&&!D.anySteps)&&!(f.sex&&!D.sexy)).map(f=>f.sex?{...f,live:1,t:f.t.map((t,i)=>[f.sex[x===1?1:0][i],...t.slice(1)])}:f);
+}
+// earned stays earned, even if a target changes later. Only weights and reps follow the log, so a typo can be fixed
+function stkState(){
+  const D=stickerData(),seen=new Set(metaRec().seen);
+  return stkFams(D).map(f=>{const v=D[f.k]||0,got=f.t.map(([n,id])=>v>=n-1e-9||(!f.live&&seen.has(id))),i=got.lastIndexOf(true),nx=f.t[i+1]||null;return {f,v,i,n:i+1,cur:f.t[i]||null,nx,part:nx?Math.min(1,v/nx[0]):1};});
+}
+const earned=()=>stkState().flatMap(x=>x.f.t.slice(0,x.n).map(t=>t[1]));
+const stkNum=(f,v)=>f.f?f.f(v):Math.floor(v).toLocaleString("en-GB");
+// after a workout: the new ones for the party. Everything else only puts a dot on Progress
 function newStickers(){
-  const m=Object.assign({id:"meta",kind:"meta",seen:[]},db.meta||{});const got=earned(),fresh=got.filter(k=>!m.seen.includes(k));
-  if(fresh.length){m.seen=[...new Set([...m.seen,...fresh])];put(m);}
-  return STICKERS.filter(x=>fresh.includes(x[0]));
+  const m=metaRec(),fresh=earned().filter(k=>!m.seen.includes(k));if(!fresh.length)return [];
+  const top=stkState().filter(x=>x.cur&&fresh.includes(x.cur[1]));
+  m.seen=[...m.seen,...fresh];if(!m.stk){m.stk=2;m.fresh=[...fresh];}put(m);stkDot();return top;
 }
-const stickerHTML=(x,locked)=>`<div class="sticker ${locked?"locked":""}" title="${esc(x[3])}"><span>${locked?"🔒":x[1]}</span><b>${esc(x[2])}</b><small>${esc(x[3])}</small></div>`;
+let stkOn=false,stkNew=[]; // stkOn: only after a sync, or a fresh phone would overwrite what the account already has
+function stickerCheck(){
+  if(!stkOn||(active()&&active().start))return;
+  const m=metaRec(),fresh=earned().filter(k=>!m.seen.includes(k));
+  if(fresh.length||!m.stk){m.stk=2;m.seen=[...m.seen,...fresh];m.fresh=[...new Set([...(m.fresh||[]),...fresh])];put(m);if(view==="progress"&&progTab==="stickers")render();}
+  stkDot();
+}
+function stkDot(){const n=((db.meta||{}).fresh||[]).length,b=document.querySelector("#tabs [data-v=progress]");b.classList.toggle("dot",!!n);if(n)b.setAttribute("aria-label",`Progress, ${n} new sticker${n>1?"s":""}`);else b.removeAttribute("aria-label");}
+const tierCls=x=>!x.n?"locked":x.f.t.length>1&&x.n===x.f.t.length?"top":`l${Math.min(4,x.n)}`;
+function stickerHTML(x,plain){
+  const [,,icon,name]=x.cur||x.f.t[0],hid=x.f.hint&&!x.n,f=x.f;
+  const sub=f.one?hid?f.hint:f.one:x.nx?`${stkNum(f,x.v)} / ${stkNum(f,x.nx[0])}`:"complete";
+  return `<${plain?"div":`button data-act="stk" data-k="${f.k}"`} class="sticker ${tierCls(x)} ${!plain&&x.n&&stkNew.some(k=>f.t.some(t=>t[1]===k))?"isnew":""}"><span>${hid?"❔":icon}</span><b>${hid?"Secret":esc(name)}</b>${f.t.length>1?`<em aria-label="${x.n} of ${f.t.length}">${f.t.map((_,i)=>`<i class="${i<x.n?"on":""}"></i>`).join("")}</em>`:""}<small>${esc(sub)}</small></${plain?"div":"button"}>`;
+}
+const PAUSED=["iron","power"]; // no hints towards heavy training while recovering
+// closest goals: real progress only, each family once
+function upNext(){const heal=healing();return stkState().filter(x=>x.nx&&!x.f.one&&x.v>0&&x.part<1&&!(heal&&PAUSED.includes(x.f.s))).sort((a,b)=>b.part-a.part);}
+function almostRow(){
+  const x=upNext()[0];if(!x||x.part<.8||x.nx[0]<3)return "";
+  return `<button class="almost" data-act="stk-tab"><span>${x.nx[2]}</span><span class="nm">Almost yours: <b>${esc(x.nx[3])}</b></span><small>${stkNum(x.f,x.v)} / ${stkNum(x.f,x.nx[0])}</small></button>`;
+}
+function stickersHTML(){
+  const st=stkState(),got=st.reduce((n,x)=>n+x.n,0),total=st.reduce((n,x)=>n+x.f.t.length,0),ri=RANKS.findLastIndex(r=>got>=r[0]),nr=RANKS[ri+1],heal=healing(),nx=upNext().slice(0,3),fresh=(db.meta||{}).fresh||[];
+  if(fresh.length){stkNew=[...new Set([...stkNew,...fresh])];setTimeout(()=>{const m=metaRec();if(view==="progress"&&(m.fresh||[]).length){m.fresh=[];put(m);stkDot();}},1200);}
+  return `<div class="card rank"><span class="lab">Your wrapper says</span><div class="big">${RANKS[ri][1]}</div><div class="bar"><i style="width:${nr?Math.round((got-RANKS[ri][0])/(nr[0]-RANKS[ri][0])*100):100}%"></i></div>
+      <p class="small muted" style="margin:6px 0 0">${got} of ${total} stickers${nr?` · ${nr[0]-got} more to ${nr[1]}`:""}</p></div>
+    ${nx.length?`<div class="card"><h3>Up next</h3>${nx.map(x=>`<button class="nxt" data-act="stk" data-k="${x.f.k}"><span class="ic">${x.nx[2]}</span><span class="tx"><span class="row between small"><b>${esc(x.nx[3])}</b><span class="muted">${stkNum(x.f,x.v)} / ${stkNum(x.f,x.nx[0])}</span></span><span class="bar"><i style="width:${Math.round(x.part*100)}%"></i></span></span></button>`).join("")}</div>`:""}
+    ${STK_SEC.map(([s,n])=>{const l=st.filter(x=>x.f.s===s);if(!l.length)return "";return `<h2>${n} <small class="cnt">${l.reduce((a,x)=>a+x.n,0)}/${l.reduce((a,x)=>a+x.f.t.length,0)}</small></h2>${heal&&PAUSED.includes(s)?`<p class="small muted" style="margin:-4px 0 10px">On pause while you recover. Nothing here runs away.</p>`:""}
+      <div class="stickers n${l.length%3}" style="--n:${l.length<9?l.length:5}">${l.map(x=>stickerHTML(x)).join("")}</div>${s==="power"&&!stickerData().sexy?`<p class="small muted" style="margin:10px 0 0">Bench, squat and deadlift stickers follow your bodyweight. Fill in sex under More to see them.</p>`:""}`;}).join("")}`;
+}
+function openStk(k){
+  const x=stkState().find(q=>q.f.k===k);if(!x)return;const f=x.f,hid=f.hint&&!x.n;
+  $("stkBody").innerHTML=`<div class="stkbig">${stickerHTML(x,true)}</div>
+    ${f.one?`<p class="small" style="margin:0;text-align:center">${esc(hid?f.hint:f.one)}</p>`:`<p class="small" style="margin:0;text-align:center"><b>${stkNum(f,x.v)}</b> ${esc(f.u)}</p>${f.n?`<p class="small muted" style="margin:0;text-align:center">${esc(f.n)}</p>`:""}
+    <div class="steps">${f.t.map(([n,,i,name],j)=>`<div class="${j<x.n?"got":j===x.n?"now":""}"><span>${i}</span><b>${esc(name)}</b><small>${j<x.n?"✓":stkNum(f,n)}</small></div>`).join("")}</div>`}
+    <div class="row" style="justify-content:center">${x.n?`<button class="btn hot" data-act="stk-flex" data-k="${f.k}">Flex it 💪</button>`:""}<button class="btn" data-act="stk-close">Close</button></div>`;
+  if(!$("stk").open)$("stk").showModal();
+}
 let undoFn=null;
 function toast(m,undo){
   const t=$("toast");t.textContent=m;undoFn=undo||null;
@@ -766,7 +889,9 @@ const all=kind=>Object.values(db).filter(r=>r&&r.kind===kind&&(kind!=="workout"|
 const settings=()=>Object.assign({rest:120,restIso:75,kcal:"",p:"",c:"",f:""},db.settings||{});
 const exercises=()=>[...DEFAULT_EX,...all("exercise")];
 const hmOf=ms=>{const d=new Date(ms);return pad(d.getHours())+":"+pad(d.getMinutes());};
-const exById=id=>exercises().find(e=>e.id===id)||{id,name:"(deleted exercise)",group:"",type:"compound",min:6,max:10,inc:2.5};
+let exM=null,exRev=-1;
+const exMap=()=>{if(exRev!==rev||!exM){exM=new Map();for(const e of exercises())if(!exM.has(e.id))exM.set(e.id,e);exRev=rev;}return exM;};
+const exById=id=>exMap().get(id)||{id,name:"(deleted exercise)",group:"",type:"compound",min:6,max:10,inc:2.5};
 const tplItems=t=>t?(t.items||(t.ex||[]).map(ex=>({ex,sets:3}))):[];
 const isBuiltinId=id=>DEFAULT_TPL.some(t=>t.id===id);
 const templates=()=>[...DEFAULT_TPL.filter(t=>!db["hide"+t.id]&&(t.id!=="theal"||gentle())).map(t=>db[t.id]?{...db[t.id],builtin:true,edited:true}:t),
@@ -921,9 +1046,13 @@ function musclesOf(ex){
 function muscleSets(from,to){
   const out={},heal=healing();
   for(const w of finished()){if(w.start<from||w.start>=to||(w.easy&&!heal))continue;
-    for(const e of w.exercises||[]){const n=(e.sets||[]).filter(s=>s.done&&(heal||!(s.rir>=4))).length,[a,b]=musclesOf(exById(e.ex));if(!n)continue;
-      for(const m of a)out[m]=(out[m]||0)+n;for(const m of b)out[m]=(out[m]||0)+n/2;}}
+    muscleAdd(w,out,heal);}
   return out;
+}
+function muscleAdd(w,out,heal){
+  if(w.easy&&!heal)return;
+  for(const e of w.exercises||[]){const n=(e.sets||[]).filter(s=>s.done&&(heal||!(s.rir>=4))).length,[a,b]=n?musclesOf(exById(e.ex)):[[],[]];
+    for(const m of a)out[m]=(out[m]||0)+n;for(const m of b)out[m]=(out[m]||0)+n/2;}
 }
 function muscleCard(){
   const now=weekStart(),back=n=>{const d=new Date(now);d.setDate(d.getDate()-7*n);return d.getTime();},heal=healing(),first=finished().slice(-1)[0].start,wks=[1,2,3,4].filter(n=>back(n-1)>first).length;
@@ -952,13 +1081,14 @@ function comeBack(){
 }
 let updateReady=false;
 function newVersion(){if(updateReady)return;updateReady=true;if(view==="more"&&!typing())render();else if(!(active()&&active().start)&&!clock())toast("New version ready. It loads at the next start, or tap Load in More.");}
-function show(v){view=v;
+function show(v){if(v!=="progress")stkNew=[];view=v;
   document.querySelectorAll("main>section").forEach(s=>s.hidden=s.id!=="v-"+v);
   document.querySelectorAll("#tabs button").forEach(b=>{if(b.dataset.v===v)b.setAttribute("aria-current","page");else b.removeAttribute("aria-current");});
   render();window.scrollTo(0,0);
 }
+let stkT=null;
 function render(){
-  ({today:renderToday,train:renderTrain,progress:renderProgress,body:renderBody,more:renderMore})[view]();growAll();drawClock();
+  ({today:renderToday,train:renderTrain,progress:renderProgress,body:renderBody,more:renderMore})[view]();growAll();drawClock();stkDot();clearTimeout(stkT);stkT=setTimeout(stickerCheck,900);
 }
 function weekStart(){const d=new Date();const day=(d.getDay()+6)%7;d.setHours(0,0,0,0);d.setDate(d.getDate()-day);return d.getTime();}
 function recentPRs(n){
@@ -1003,6 +1133,7 @@ function renderToday(){setTimeout(()=>{if(view==="today"){flexMascots();if(!hema
     <div class="card stat"><b>${fin.length}</b><span>workouts total</span></div>
     <div class="card stat"><b>${recentPRs(9999).length}</b><span>PRs all time</span></div>
   </div>
+  ${almostRow()}
   <div class="card">
     <div class="row between"><h3>Today</h3><span class="row" style="gap:8px">${phasePill()}<button class="btn small" data-act="go-body">Log</button></span></div>
     ${macroBars(d,s)}${fuelHint()}${movedRow(today())}
@@ -1230,7 +1361,7 @@ function finishWorkout(){
   const differs=tp&&(!soft||(soft==="heal"&&a.tpl==="theal"))&&planKey(tplItems(tp))!==planKey(merged);
   $("partyPlan").innerHTML=differs?`<button class="btn small" data-act="tpl-update">Save today's changes to “${esc(tp.name)}”</button>`:"";
   const fresh=newStickers();
-  $("partyStickers").innerHTML=fresh.length?`<p class="small muted" style="margin:6px 0 4px">New sticker${fresh.length>1?"s":""} unlocked</p><div class="stickers">${fresh.map(x=>stickerHTML(x)).join("")}</div>`:"";
+  $("partyStickers").innerHTML=fresh.length?`<p class="small muted" style="margin:6px 0 4px">New sticker${fresh.length>1?"s":""}${fresh.length>3?`, and ${fresh.length-3} more in Progress`:""}</p><div class="stickers">${fresh.slice(0,3).map(x=>stickerHTML(x,true)).join("")}</div>`:"";
   show("today");$("party").showModal();if(prs||beat||fresh.length)confetti();setTimeout(flexMascots,50);
 }
 let lastParty=null;
@@ -1346,7 +1477,6 @@ function liftsHTML(){
       const pts=h.slice().reverse().map(x=>({x:new Date(x.w.date+"T12:00:00").getTime(),y:bestE1(x.sets)}));
       return `<button class="item" data-act="prog-ex" data-id="${esc(id)}"><span><b>${esc(exById(id).name)}</b><br><small>e1RM ${fmtKg(best)} kg · last vol ${fmtVol(volOf(h[0].sets).kg||volOf(h[0].sets).reps,volOf(h[0].sets).kg>0)} · ${all.length}×</small></span><span style="width:90px">${chart(pts,true)}</span></button>`;}).join("")}</div>`;
 }
-function stickersHTML(){const got=earned();return `<p class="small muted" style="margin:12px 0 8px">${got.length}/${STICKERS.length} unlocked. Queen M is keeping score.</p><div class="stickers">${STICKERS.map(x=>stickerHTML(x,!got.includes(x[0]))).join("")}</div>`;}
 function renderExDetail(id){
   // charts show the way it was logged last (seconds or reps), the list shows every session
   const ex=exById(id),every=historyOf(id),t=!!every[0]&&timed(every[0].e),hist=every.filter(h=>timed(h.e)===t).reverse();
@@ -1846,7 +1976,7 @@ async function syncPartner(){
   else if(sst.shared!==0){await PB.shared.remove();sst.shared=0;saveSst();} // once per device
   if(Date.now()-partnerT<60e3)return;
   const l=(await PB.shared.list()).filter(x=>x.owner!==PB.id()&&x.data&&typeof x.data==="object"),o=JSON.stringify(partner);
-  partnerT=Date.now();partner=l[0]?l[0].data:null;
+  partnerT=Date.now();partner=l[0]?l[0].data:null;stkRev=-1;
   if(JSON.stringify(partner)===o)return;
   try{if(partner)localStorage.setItem(PK2,JSON.stringify(partner));else localStorage.removeItem(PK2);}catch(e){}
   const h=partner&&partner.hi;
@@ -1885,6 +2015,10 @@ function weightJoke(){
 
 /* ----- version & "what's new" (shown once per person) ----- newest first, add an entry with every release */
 const NEWS=[
+  {v:"1.15",d:"2026-12-25",t:"Sticker season",l:[
+    ["🍫 Stickers grew up","Over 100 of them, with steps: from First Bite to Living Statue. Tap one to see what comes next."],
+    ["🎯 Up next","Progress shows the three closest ones. Walks, sleep, food and rest count too."],
+    ["❔ Side quests","Some are secret. Queen M gives hints, not answers."]]},
   {v:"1.14",d:"2026-12-25",t:"Scan it. Size it.",l:[
     ["📷 Scan your food","Point at a barcode: values, Nutri-Score, additives. One tap and it is on your plate."],
     ["📈 Plan over weeks","Train: weeks that build up, then a light one. After a set, tap how many reps you had left."],
@@ -1920,7 +2054,7 @@ const NEWS=[
     ["↩ Undo","Deleted something? Tap Undo, or find it in More under Recently deleted."]]},
 ];
 let newsSeen="";
-const APP="1.14"; // small fixes raise only this; a new NEWS entry shows the message again
+const APP="1.15"; // small fixes raise only this; a new NEWS entry shows the message again
 const newsHTML=n=>`<p class="small muted" style="margin:0">Version ${n.v} · ${fmtDate(n.d)}</p><ul>${n.l.map(([h,t])=>`<li><b>${h}</b><br><span class="small">${t}</span></li>`).join("")}</ul>`;
 function openNews(every){
   $("newsTitle").textContent=every?"What's new":NEWS[0].t;
@@ -2510,6 +2644,11 @@ document.addEventListener("click",e=>{
     case "rest-add":restEnd+=(+b.dataset.s)*1000;beeped=restEnd<=Date.now();tickRest();break;
     case "rest-skip":stopRest();break;
     case "prog-ex":progEx=b.dataset.id;render();break;
+    case "stk":openStk(b.dataset.k);break;
+    case "stk-close":$("stk").close();break;
+    case "stk-tab":progTab="stickers";progEx=null;openWk=null;show("progress");break;
+    case "stk-flex":{const x=stkState().find(q=>q.f.k===b.dataset.k);if(!x||!x.cur)break;const f=x.f,txt=`${x.cur[2]} “${x.cur[3]}” unlocked on hematogenas${f.one?"":`: ${stkNum(f,x.v)} ${f.u}`}. Queen M nodded. Once.`;
+      if(navigator.share)navigator.share({text:txt}).catch(()=>{});else navigator.clipboard.writeText(txt).then(()=>toast("Copied"),()=>toast(txt));break;}
     case "ptab":progTab=b.dataset.k;render();break;
     case "cal-day":calDay=b.dataset.d;render();break;
     case "cal-prev":case "cal-next":{const [y,m]=(calMonth||today().slice(0,7)).split("-").map(Number);const d=new Date(y,m-1+(act==="cal-next"?1:-1),1);calMonth=`${d.getFullYear()}-${pad(d.getMonth()+1)}`;render();break;}
@@ -2858,7 +2997,7 @@ async function syncNow(){
     healMissing();
     // save right after loading, before sending: a failed upload must not cost what just arrived
     if(await pull()){persist();if(!document.activeElement||!document.activeElement.matches("input,textarea,select"))render();}
-    saveSst();await push();maybeNews();syncPartner().catch(e=>console.warn("team:",e));
+    saveSst();await push();stkOn=true;maybeNews();stickerCheck();syncPartner().catch(e=>console.warn("team:",e));
     setSync("Synced "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}));
   }catch(e){console.warn("sync:",e);const n=unsynced();setSync(n?`${n} waiting – saved on device`:"Sync failed – retrying");}
   finally{syncing=false;if(syncAgain){syncAgain=false;syncSoon();}}
