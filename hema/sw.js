@@ -2,7 +2,7 @@
 const CACHE="hema-shell-2";
 const SHELL=["./","config.js","manifest.webmanifest","icon-180.png","icon-192.png","fonts/anton-latin-400-normal.woff2","fonts/anton-latin-ext-400-normal.woff2","fonts/space-grotesk-latin-wght-normal.woff2","fonts/space-grotesk-latin-ext-wght-normal.woff2"];
 self.addEventListener("install",e=>{e.waitUntil(caches.open(CACHE).then(c=>c.addAll(SHELL.map(u=>new Request(u,{cache:"reload"})))).then(()=>self.skipWaiting()));});
-self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>k.startsWith("hema-shell-")&&k!==CACHE).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
+self.addEventListener("activate",e=>{e.waitUntil(caches.keys().then(ks=>Promise.all(ks.filter(k=>/^hema-(shell|scan)-/.test(k)&&k!==CACHE&&k!==SCAN).map(k=>caches.delete(k)))).then(()=>self.clients.claim()));});
 let busy=null;
 // replaces the stored copy only as a whole, and never with an error or a Wi-Fi login page
 function update(){
@@ -18,11 +18,18 @@ function update(){
   })().catch(()=>{}).finally(()=>{busy=null;});
   return busy;
 }
+// the barcode reader (1 MB) is stored when it is used for the first time. New files there: raise the number
+const SCAN="hema-scan-1";
+async function scanner(q){
+  const c=await caches.open(SCAN),o=await c.match(q);if(o)return o;
+  const r=await fetch(q);if(r.ok&&!r.redirected)await c.put(q,r.clone());return r;
+}
 self.addEventListener("message",e=>{if(e.data==="check")e.waitUntil(update());});
 self.addEventListener("fetch",e=>{
   const u=new URL(e.request.url),base=new URL("./",self.location).pathname;
   if(e.request.method!=="GET"||u.origin!==location.origin||!u.pathname.startsWith(base)||/^(api|_)\//.test(u.pathname.slice(base.length)))return;
   const page=e.request.mode==="navigate";
+  if(u.pathname.startsWith(base+"scan/")){e.respondWith(scanner(e.request));return;}
   e.respondWith(caches.open(CACHE).then(c=>c.match(page?base:e.request)).then(r=>r||fetch(e.request)));
   if(page)e.waitUntil(new Promise(r=>setTimeout(r,1500)).then(update)); // first let the app open
 });
