@@ -133,6 +133,15 @@ legend{font-family:var(--font-head);font-weight:700;padding:0 6px}
 .guide summary{cursor:pointer;font-family:var(--font-head);font-weight:700;font-size:1.15rem;padding:10px 0}
 .guide li{margin:4px 0}
 .guide .alarm{border-left:4px solid var(--danger);padding:6px 12px;background:var(--surface)}
+.guide h4{margin:16px 0 4px;font-size:1rem}
+.guide figure{margin:10px 0;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:10px 12px}
+.guide figure svg{display:block;width:100%;max-width:420px;height:auto;margin:0 auto;color:var(--ink)}
+.guide figure text{font:600 13px var(--font-body,sans-serif);fill:currentColor}
+.guide figcaption{color:var(--muted);font-size:.9rem;margin-top:6px}
+.phototips{margin-top:8px;font-size:.92rem}
+.phototips summary{cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600;text-decoration:underline;text-underline-offset:3px}
+.phototips ul{margin:0;padding-left:20px}
+.phototips li{margin:4px 0}
 .tpl{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:10px 12px;margin:8px 0;display:grid;gap:6px}
 .tpl p{margin:0;white-space:pre-line}
 .tpl .btn{justify-self:start}
@@ -336,6 +345,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
   #nextBtn .d{display:inline} #nextBtn .m{display:none}
   .guide{max-width:none;column-count:2;column-gap:var(--hinge)}
   .guide details,.guide > *{break-inside:avoid}
+  .guide #lampPhotos{break-inside:auto} .guide #lampPhotos :is(h4,figure,li){break-inside:avoid;break-after:auto} .guide #lampPhotos h4{break-after:avoid}
 }
 @media (hover:hover){.mtile:hover{filter:brightness(1.05)}}
 
@@ -511,6 +521,7 @@ body.signedout>:not(.login):not(.toast):not(script){display:none!important}
   .row .price{font-size:1.1rem}
   .guide{max-width:none;column-count:2;column-gap:56px}
   .guide details,.guide > *{break-inside:avoid}
+  .guide #lampPhotos{break-inside:auto} .guide #lampPhotos :is(h4,figure,li){break-inside:avoid;break-after:auto} .guide #lampPhotos h4{break-after:avoid}
 }
 </style>
 </head>
@@ -579,11 +590,83 @@ body.signedout>:not(.login):not(.toast):not(script){display:none!important}
     <details>
       <summary>Fotos: der größte Hebel</summary>
       <ul>
-        <li>Tageslicht beim Fenster, kein Blitz. Ruhiger Hintergrund (Wand, Leintuch, Boden).</li>
+        <li>Helles, weiches Licht und kein Blitz. Am Abend klappt das mit einer Lampe, siehe nächstes Kapitel. Ruhiger Hintergrund (Wand, Leintuch, Boden).</li>
         <li><b>Erstes Foto</b> zeigt das ganze Ding, gerade und formatfüllend – es ist das Vorschaubild in der Suche.</li>
         <li>Danach: Details, Rückseite, Marke/Typenschild/Etikett, Zubehör, Größenvergleich.</li>
         <li><b>Mängel immer fotografieren.</b> Das spart Diskussionen und schützt dich bei Versand-Reklamationen.</li>
         <li>Sauber machen lohnt sich fast immer: abstauben, Fusseln weg, Kabel ordentlich.</li>
+      </ul>
+    </details>
+
+    <details id="lampPhotos">
+      <summary>Fotos ohne Tageslicht: Schritt für Schritt mit dem iPhone</summary>
+      <p>Du brauchst: dein iPhone, eine Schreibtisch- oder Stehlampe, ein helles Leintuch oder großes Papier und ein weißes Blatt oder Stück Karton. Einmal aufbauen, dann mehrere Dinge hintereinander fotografieren.</p>
+
+      <h4>1. Aufbauen</h4>
+      <figure>
+        <svg viewBox="0 0 420 270" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" role="img" aria-label="Aufbau von oben: hinten die Wand mit Tuch, davor das Ding. Die Lampe steht links vorne und leuchtet schräg auf das Ding. Rechts steht weißer Karton, vorne das iPhone.">
+          <path d="M70 30h280" stroke-width="5"/><text x="210" y="20" text-anchor="middle" stroke="none">Wand mit hellem Tuch</text>
+          <path d="M95 36v110h230V36" stroke-dasharray="5 6"/>
+          <rect x="178" y="82" width="64" height="40" rx="5"/><text x="210" y="107" text-anchor="middle" stroke="none">Ding</text>
+          <circle cx="52" cy="172" r="17"/><path d="M68 160l100-48M71 170l98-30"/><text x="52" y="211" text-anchor="middle" stroke="none">Lampe</text>
+          <path d="M350 66v82" stroke-width="5"/><text x="362" y="172" text-anchor="middle" stroke="none">weißer Karton</text>
+          <rect x="196" y="196" width="28" height="46" rx="5"/><circle cx="210" cy="205" r="3"/><path d="M210 188v-48" stroke-dasharray="3 6"/><text x="236" y="226" stroke="none">iPhone</text>
+        </svg>
+        <figcaption>Von oben gesehen. Das Licht kommt von der Seite, der Karton hellt die Schatten gegenüber auf.</figcaption>
+      </figure>
+      <ul>
+        <li><b>Hintergrund:</b> Tisch an die Wand. Das Tuch oder Papier oben an der Wand befestigen und in einem Bogen über den Tisch legen. Dann sieht man keine Kante. Falten glattstreichen.</li>
+        <li><b>Abstand:</b> Das Ding eine Handbreit bis zwei von der Wand wegstellen. So fällt der Schatten nicht auf den Hintergrund.</li>
+        <li><b>Karton:</b> das weiße Blatt gegenüber der Lampe aufstellen, knapp außerhalb des Bildes.</li>
+      </ul>
+
+      <h4>2. Licht</h4>
+      <ul>
+        <li><b>Lampe seitlich vorne,</b> etwas höher als das Ding. Nicht direkt hinter dir, sonst wirfst du selbst Schatten.</li>
+        <li><b>Harte Schatten?</b> Dreh die Lampe zur weißen Wand oder Decke. Das zurückgeworfene Licht ist weicher. Leg nichts auf oder über die Lampe, das kann brennen.</li>
+        <li><b>Nur eine Lichtfarbe.</b> Warmes und kaltes Licht gemischt gibt Farbstiche. Schalte Lampen mit anderer Farbe aus. Gut passen LED-Lampen mit „neutralweiß“ oder „4000 K“ auf der Packung.</li>
+        <li><b>Zu dunkel?</b> Lampe näher stellen oder eine zweite Lampe mit gleicher Lichtfarbe auf die andere Seite.</li>
+      </ul>
+
+      <h4>3. iPhone einstellen</h4>
+      <ul>
+        <li><b>Linse abwischen,</b> mit einem weichen, sauberen Tuch.</li>
+        <li><b>Raster einschalten</b> (einmalig): Einstellungen &gt; Kamera &gt; Raster. Die Linien helfen dir, gerade zu fotografieren.</li>
+        <li><b>Blitz aus.</b> In der Kamera-App auf das Blitz-Symbol tippen. Der Blitz macht harte Schatten und helle Flecken.</li>
+        <li><b>Modus „Foto“, Zoom 1×.</b> Nicht 0,5×, das verzerrt. Geh lieber einen Schritt zurück und schneide später zu.</li>
+        <li><b>Schärfe festhalten:</b> Finger auf das Ding halten, bis „AE/AF-Sperre“ erscheint. Dann bleiben Schärfe und Helligkeit gleich.</li>
+        <li><b>Helligkeit:</b> neben dem Fokusrahmen nach oben oder unten wischen. Der Hintergrund soll hell sein, aber Schrift und Kanten müssen sichtbar bleiben.</li>
+        <li><b>Nicht wackeln:</b> iPhone an einen Bücherstapel lehnen und den Timer auf 3 Sekunden stellen.</li>
+        <li><b>Gelber Mond im Bild?</b> Dann ist der Nachtmodus an, weil es zu dunkel ist. Mach mehr Licht.</li>
+      </ul>
+
+      <h4>4. Diese Fotos machen</h4>
+      <ol>
+        <li>Das ganze Ding von vorne, leicht schräg. Das wird das Titelbild.</li>
+        <li>Rückseite und Seiten.</li>
+        <li>Marke, Modell oder Typenschild.</li>
+        <li>Alles, was dabei ist, nebeneinander.</li>
+        <li>Jeder Mangel aus der Nähe.</li>
+        <li>Bei Geräten: eingeschaltet, damit man sieht, dass es läuft.</li>
+      </ol>
+
+      <h4>5. Wenn es schwierig ist</h4>
+      <ul>
+        <li><b>Glänzend oder Glas:</b> Lampe oder Ding ein Stück drehen, bis der helle Fleck weg ist. Schau, ob du dich darin spiegelst.</li>
+        <li><b>Bildschirm:</b> ein Foto aus und eines eingeschaltet. Beim eingeschalteten die Lampe wegdrehen und die Helligkeit im Bild senken.</li>
+        <li><b>Klein, zum Beispiel ein Spielmodul:</b> nicht zu nah hingehen, sonst wird es unscharf. Etwa 20 bis 30 cm Abstand halten und später zuschneiden.</li>
+        <li><b>Schwarze Dinge:</b> Helligkeit etwas senken, damit Schwarz nicht grau wird. Licht von der Seite zeigt die Kanten.</li>
+        <li><b>Weiße Dinge:</b> einen grauen oder farbigen, einfarbigen Hintergrund nehmen.</li>
+        <li><b>Große Dinge:</b> freie Wand suchen, rundherum wegräumen. Deckenlicht und eine Stehlampe mit gleicher Lichtfarbe einschalten.</li>
+      </ul>
+
+      <h4>6. Kurz prüfen und zuschneiden</h4>
+      <ul>
+        <li>Foto groß ziehen: Ist die Schrift scharf?</li>
+        <li>In der Fotos-App auf „Bearbeiten“: gerade richten, eng zuschneiden, bei Gelbstich die „Wärme“ senken. Die Farbe soll aussehen wie in echt.</li>
+        <li>Mängel nie wegretuschieren.</li>
+        <li>Seriennummer, IMEI, Adresse und persönliche Dinge dürfen nicht im Bild sein.</li>
+        <li>Dann hier im Ding auf „Galerie“ tippen und alle Fotos auf einmal auswählen. Für ein anderes Titelbild: Foto antippen, dann „Als Titelbild“.</li>
       </ul>
     </details>
 
@@ -725,6 +808,17 @@ body.signedout>:not(.login):not(.toast):not(script){display:none!important}
         </div>
         
         <p class="hint" id="mediaHint">Erstes Foto = Titelbild. Antippen zum Ansehen. Videos bis 50 MB (ca. 30 s in 1080p).</p>
+        <details class="phototips touch-only">
+          <summary>Foto-Tipps für abends</summary>
+          <ul>
+            <li>Linse abwischen, Blitz aus, Zoom 1×.</li>
+            <li>Eine Lampe seitlich, gegenüber ein weißes Blatt.</li>
+            <li>Finger auf das Ding halten bis „AE/AF-Sperre“.</li>
+            <li>iPhone anlehnen, Timer 3 Sekunden.</li>
+            <li>Ganzes Ding, Rückseite, Typenschild, Zubehör, Mängel.</li>
+          </ul>
+          <p class="hint">Mit Bild und allen Schritten: Ratgeber, Kapitel „Fotos ohne Tageslicht“.</p>
+        </details>
       </section>
 
       <div class="grid">
