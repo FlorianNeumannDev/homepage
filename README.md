@@ -13,6 +13,8 @@ Eigenständige Web-App (Trainings-Tagebuch). Enthält nur Programmcode, keine Da
 Ausnahme von der Regel unten: `hema/config.js` nennt die Backend-Adresse und den **öffentlichen** Browser-Schlüssel.
 Der ist dafür gedacht, die Daten schützen Login und Zugriffsregeln in der Datenbank.
 
+`hema-test/` ist dieselbe App in der jeweils nächsten Version zum Ausprobieren. Es gelten dieselben Regeln.
+
 ## `stuff/`
 
 Eigenständige Web-App (Inventar- und Verkaufsliste). Enthält nur Programmcode, keine Daten.
