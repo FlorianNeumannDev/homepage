@@ -4,53 +4,59 @@
 <meta charset="utf-8">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' blob: data:; media-src 'self' blob: https://jielnymboyxxtptffyac.supabase.co; connect-src 'self' https://jielnymboyxxtptffyac.supabase.co; object-src 'none'; base-uri 'none'; form-action 'self'">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#EEF0EA" media="(prefers-color-scheme: light)">
-<meta name="theme-color" content="#171B22" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#0E3A3F" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#0A2B2F" media="(prefers-color-scheme: dark)">
 <meta name="robots" content="noindex,nofollow">
 <meta name="referrer" content="no-referrer">
 <meta name="format-detection" content="telephone=no">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
-<meta name="apple-mobile-web-app-title" content="Kassabuch">
+<meta name="apple-mobile-web-app-title" content="Stuff">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="apple-touch-icon" href="icon-180.png">
 <link rel="icon" href="icon-192.png">
-<title>Entrümpel-Kassabuch</title>
+<title>Stuff</title>
 <style>
+@font-face{font-family:"Archivo";src:url("fonts/archivo-latin-wght-normal.woff2") format("woff2");font-weight:100 900;font-display:swap}
+/* Farben: Petrol trägt (Kopf, Hauptknöpfe), Orange zeigt nur, wo du bist und was als Nächstes kommt. */
 :root{
   --font-body:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --font-head:ui-rounded,"SF Pro Rounded",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
-  --paper:#EEF0EA; --surface:#FBFBF8; --ink:#1D2430; --muted:#5A6270; --rule:#C8CDC2;
-  --keep:#2F6B4F; --sell:#A86F00; --listed:#2B4C9B; --sold:#7A3E8F; --gone:#6F747B; --danger:#B3261E;
-  --tag:#F6D879; --tagInk:#1D2430;
+  --font-head:"Archivo",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;
+  --paper:#F0F1EE; --surface:#FFFFFF; --ink:#14201F; --muted:#55615F; --rule:#CBD1CD;
+  --keep:#2B7038; --sell:#9A5A00; --listed:#2456BE; --sold:#7A3E9E; --gone:#676E6D; --danger:#B3261E;
+  --tag:#FFE3CA; --tagInk:#33200F;
+  --slab:#0E3A3F; --slabInk:#FFFFFF; --slabMuted:#B4CDCD; --pri:#0E4A50; --priInk:#FFFFFF; --hi:#FF8B3D; --hiInk:#1F1206;
   color-scheme:light; box-sizing:border-box;
   padding-top:env(safe-area-inset-top,0px); padding-bottom:env(safe-area-inset-bottom,0px);
 }
 @media (prefers-color-scheme:dark){
   :root:not([data-theme="light"]){
-    --paper:#171B22; --surface:#20262F; --ink:#E9ECE6; --muted:#A7AFBA; --rule:#38404B;
-    --keep:#6FBF94; --sell:#F0B53A; --listed:#8EAAF0; --sold:#C99BDB; --gone:#9AA0A8; --danger:#FF8A80;
-    --tag:#5E5018; --tagInk:#F4EBC8; color-scheme:dark;
+    --paper:#0F1718; --surface:#182324; --ink:#E8EEEC; --muted:#A3B1AF; --rule:#33423F;
+    --keep:#7CC98A; --sell:#F0B53A; --listed:#8EAAF0; --sold:#C99BDB; --gone:#9AA0A8; --danger:#FF8A80;
+    --tag:#46301C; --tagInk:#FFE6D2;
+    --slab:#0A2B2F; --pri:#6CCBC6; --priInk:#06201F; --hi:#FF9A55; color-scheme:dark;
   }
 }
 *,*::before,*::after{box-sizing:inherit}
 html,body{margin:0}
 body{background:var(--paper);color:var(--ink);font:16px/1.55 var(--font-body)}
-h1,h2,h3{font-family:var(--font-head);line-height:1.15;margin:0}
+h1,h2,h3{font-family:var(--font-head);font-weight:750;letter-spacing:-.01em;line-height:1.15;margin:0}
 button,input,select,textarea{font:inherit;color:inherit}
 :focus-visible{outline:3px solid var(--listed);outline-offset:2px}
 a{color:var(--listed)}
 .wrap{max-width:1080px;margin:0 auto;padding:24px 20px 64px}
 
-header{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;border-bottom:2px solid var(--ink);padding-bottom:16px}
-header h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:700;letter-spacing:-.02em}
-header p{margin:4px 0 0;color:var(--muted)}
+header{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;padding-bottom:16px;
+  background:var(--slab);color:var(--slabInk);box-shadow:0 0 0 100vmax var(--slab);clip-path:inset(-100vmax -100vmax 0)} /* Fläche bis zum Bildschirmrand */
+header h1{font-size:clamp(2rem,5vw,3.1rem);font-weight:850;letter-spacing:-.035em}
+header h1::after,.login-card h2::after{content:".";color:var(--hi)}
+header p{margin:4px 0 0;color:var(--slabMuted)}
 .ledger{display:flex;gap:26px;flex-wrap:wrap}
 .ledger div{min-width:105px}
-.ledger b{display:block;font-family:var(--font-head);font-size:1.55rem}
-.ledger span{color:var(--muted);font-size:.88rem}
-.ledger .earned b{color:var(--keep)}
+.ledger b{display:block;font-family:var(--font-head);font-weight:750;font-variant-numeric:tabular-nums;font-size:1.55rem}
+.ledger span{color:var(--slabMuted);font-size:.88rem}
+.ledger .earned b{color:var(--hi)}
 
 .views{display:flex;gap:8px;margin:18px 0 0}
 .views button{border:1px solid var(--ink);background:transparent;border-radius:999px;padding:7px 16px;cursor:pointer}
@@ -61,7 +67,7 @@ header p{margin:4px 0 0;color:var(--muted)}
 input,select,textarea{background:var(--surface);border:1px solid var(--rule);border-radius:6px;padding:9px 11px;width:100%}
 .toolbar select{width:auto}
 .btn{border:1px solid var(--ink);background:transparent;border-radius:6px;padding:9px 14px;cursor:pointer;white-space:nowrap;text-decoration:none;color:var(--ink);display:inline-block}
-.btn.primary{background:var(--ink);color:var(--paper)}
+.btn.primary{background:var(--pri);border-color:var(--pri);color:var(--priInk);font-weight:650}
 .btn.small{padding:5px 10px;font-size:.9rem}
 .btn.danger{border-color:var(--danger);color:var(--danger)}
 .btn:hover{filter:brightness(1.08)}
@@ -70,7 +76,7 @@ details.more summary{list-style:none}
 details.more summary::-webkit-details-marker{display:none}
 details.more .menu{position:absolute;right:0;top:110%;background:var(--surface);border:1px solid var(--rule);border-radius:8px;padding:8px;display:grid;gap:6px;z-index:5;min-width:220px}
 
-.due{background:var(--tag);color:var(--tagInk);border-radius:8px;padding:12px 16px;margin:0 0 14px}
+.due{background:var(--surface);border:1px solid var(--rule);border-left:4px solid var(--hi);border-radius:8px;padding:12px 16px;margin:0 0 14px}
 .due h2{font-size:1.05rem;margin-bottom:6px}
 .due ul{margin:0;padding-left:18px}
 .due button{background:none;border:0;padding:0;text-decoration:underline;cursor:pointer;color:inherit}
@@ -80,18 +86,18 @@ details.more .menu{position:absolute;right:0;top:110%;background:var(--surface);
 
 .tabs{display:flex;gap:4px;overflow-x:auto;border-bottom:1px solid var(--rule);margin-bottom:8px}
 .tabs button{border:0;background:none;padding:10px 12px;cursor:pointer;color:var(--muted);border-bottom:3px solid transparent;white-space:nowrap}
-.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--ink);font-weight:700}
+.tabs button[aria-selected=true]{color:var(--ink);border-bottom-color:var(--hi);font-weight:700}
 .tabs small{opacity:.7;margin-left:4px}
 
 .list{list-style:none;margin:0;padding:0}
 .row{display:grid;grid-template-columns:64px 1fr auto;gap:14px;align-items:center;padding:12px 4px;border-bottom:1px solid var(--rule);cursor:pointer}
 .row:hover{background:var(--surface)}
 .thumb{width:64px;height:64px;border-radius:4px;background:var(--surface) center/cover no-repeat;border:1px solid var(--rule);display:grid;place-items:center;color:var(--muted);font-size:1.4rem}
-.row h3{font-size:1.1rem;font-weight:500}
+.row h3{font-size:1.1rem;font-weight:620}
 .row .meta{color:var(--muted);font-size:.9rem}
 .row .flag{color:var(--sell);font-size:.88rem;font-weight:700}
 .right{text-align:right}
-.price{font-family:var(--font-head);font-size:1.15rem;font-weight:700}
+.price{font-family:var(--font-head);font-variant-numeric:tabular-nums;font-size:1.15rem;font-weight:700}
 .pill{display:inline-block;font-size:.8rem;padding:2px 8px;border-radius:999px;border:1.5px solid currentColor;margin-top:4px}
 .s-unsorted,.s-maybe{color:var(--muted)} .s-keep{color:var(--keep)} .s-sell{color:var(--sell)}
 .s-listed{color:var(--listed)} .s-sold{color:var(--sold)} .s-gone{color:var(--gone)}
@@ -242,7 +248,7 @@ fieldset{min-width:0}
   .bottombar button,.bottombar label{border:0;background:none;color:var(--muted);display:grid;justify-items:center;gap:2px;font-size:.74rem;padding:6px 0;cursor:pointer;min-height:48px}
   .bottombar svg{width:24px;height:24px}
   .bottombar [aria-pressed=true]{color:var(--ink);font-weight:700}
-  .fab{display:grid;place-items:center;justify-self:center;width:66px;height:66px;margin-top:-28px;border-radius:50%;background:var(--ink)!important;color:var(--paper)!important;box-shadow:0 6px 18px rgba(0,0,0,.28);border:4px solid var(--paper)!important;padding:0!important}
+  .fab{display:grid;place-items:center;justify-self:center;width:66px;height:66px;margin-top:-28px;border-radius:50%;background:var(--hi)!important;color:var(--hiInk)!important;box-shadow:0 6px 18px rgba(0,0,0,.28);border:4px solid var(--paper)!important;padding:0!important}
   .fab svg{width:30px;height:30px}
   .toast{bottom:calc(96px + env(safe-area-inset-bottom,0px))}
 
@@ -280,7 +286,7 @@ fieldset{min-width:0}
 .icobtn svg{width:18px;height:18px;flex:none}
 #nextBtn .m{display:none}
 .dlg-foot .r{margin-left:auto}
-input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
+input[type=checkbox],input[type=radio]{accent-color:var(--pri)}
 #statusSet,#handSet{display:grid;gap:8px;grid-template-columns:repeat(auto-fill,minmax(96px,1fr))}
 #handSet{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))}
 #statusSet label,#handSet label{position:relative;justify-content:center;text-align:center;border-radius:10px;min-height:46px;padding:8px 10px;line-height:1.2;font-weight:500;transition:background .15s,border-color .15s}
@@ -355,7 +361,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
    zwei Apps nebeneinander je 385×571. Safari verrät den Knick noch nicht von selbst, er liegt in der Mitte. */
 @media (pointer:coarse) and (max-width:1024px){
   .wrap{padding-left:max(14px,env(safe-area-inset-left,0px));padding-right:max(14px,env(safe-area-inset-right,0px))}
-  .row.sel{background:var(--surface);box-shadow:inset 4px 0 0 var(--ink)}
+  .row.sel{background:var(--surface);box-shadow:inset 4px 0 0 var(--hi)}
 }
 /* Offen hochkant: Dinge als Foto-Kacheln */
 @media (pointer:coarse) and (min-width:620px) and (max-width:760px) and (min-height:700px){
@@ -375,7 +381,7 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
   #inventory,#guide{position:fixed;top:0;bottom:0;left:0;width:var(--page);overflow-y:auto;overscroll-behavior:contain;padding:calc(12px + env(safe-area-inset-top,0px)) 14px calc(100px + env(safe-area-inset-bottom,0px)) max(14px,env(safe-area-inset-left,0px))}
   .toolbar{margin-top:0}
   .bottombar{right:auto;width:var(--page);padding-left:max(6px,env(safe-area-inset-left,0px))}
-  header{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:var(--right);right:max(20px,env(safe-area-inset-right,0px));height:142px;align-content:start;border:0;padding:0}
+  header{position:fixed;top:calc(16px + env(safe-area-inset-top,0px));left:var(--right);right:max(20px,env(safe-area-inset-right,0px));height:142px;align-content:center;padding:12px 16px;box-shadow:none;clip-path:none;border-radius:14px}
   header h1{font-size:1.5rem;width:100%}
   .ledger b{font-size:1.5rem}
   .due{position:fixed;top:calc(170px + env(safe-area-inset-top,0px));left:var(--right);right:max(20px,env(safe-area-inset-right,0px));max-height:calc(100dvh - 250px);overflow-y:auto;margin:0}
@@ -391,14 +397,14 @@ input[type=checkbox],input[type=radio]{accent-color:var(--ink)}
   .guide summary{list-style:none;padding:12px 10px;border-radius:8px;font-size:1.02rem}
   .guide summary::-webkit-details-marker{display:none}
   .guide details{padding:0}
-  .guide details[open] summary{background:var(--surface);box-shadow:inset 4px 0 0 var(--ink)}
+  .guide details[open] summary{background:var(--surface);box-shadow:inset 4px 0 0 var(--hi)}
   .guide .page{position:fixed;top:0;bottom:0;left:var(--right);right:0;overflow-y:auto;overscroll-behavior:contain;padding:calc(18px + env(safe-area-inset-top,0px)) max(20px,env(safe-area-inset-right,0px)) 28px 4px}
   .guide .page ul{padding-left:20px}
 }
 /* Handy quer (auch Duo zu): Leiste an die Seite, damit in der geringen Höhe Platz bleibt */
 @media (pointer:coarse) and (orientation:landscape) and (max-width:1024px) and (max-height:479px){
   .wrap{padding:8px max(14px,env(safe-area-inset-right,0px)) 16px calc(82px + env(safe-area-inset-left,0px))}
-  header{flex-wrap:nowrap;border-bottom-width:1px;padding-bottom:6px}
+  header{flex-wrap:nowrap;padding-bottom:6px}
   header h1{display:none}
   .ledger b{font-size:1rem}
   .toolbar{flex-wrap:nowrap;margin:8px 0}
@@ -429,7 +435,7 @@ body.signedout>:not(.login):not(.toast):not(script){display:none!important}
 @media (max-width:760px){.login{align-items:start;padding-top:16px}}
 .login[hidden]{display:none}
 .login-card{display:grid;gap:12px;width:min(380px,100%);background:var(--surface);border:1px solid var(--rule);border-radius:12px;padding:24px}
-.login-card h2{margin:0}
+.login-card h2{margin:0;font-size:2rem;font-weight:850;letter-spacing:-.035em}
 /* ---------- PC-Ansicht (Maus oder breiter Monitor). Handy und Tablet bleiben unberührt. ---------- */
 .pc-only{display:none!important}
 @media (min-width:1025px), (min-width:761px) and (pointer:fine){
@@ -437,8 +443,8 @@ body.signedout>:not(.login):not(.toast):not(script){display:none!important}
   .pc-only[hidden]{display:none!important}
   .touch-only{display:none!important}
   .wrap{max-width:960px;padding-top:20px}
-  header{align-items:center;border-bottom:1px solid var(--rule);padding-bottom:14px}
-  header h1{font-size:1.5rem;letter-spacing:-.01em}
+  header{align-items:center;padding-bottom:18px}
+  header h1{font-size:1.75rem}
   header p{display:none}
   .ledger{gap:22px}
   .ledger div{min-width:0;display:flex;align-items:baseline;gap:6px}
@@ -446,11 +452,11 @@ body.signedout>:not(.login):not(.toast):not(script){display:none!important}
   .ledger span{font-size:.85rem}
   .views{gap:20px;margin-top:12px}
   .views button{border:0;border-radius:0;padding:4px 0;color:var(--muted);border-bottom:2px solid transparent}
-  .views button[aria-pressed=true]{background:none;color:var(--ink);font-weight:700;border-bottom-color:var(--ink)}
+  .views button[aria-pressed=true]{background:none;color:var(--ink);font-weight:700;border-bottom-color:var(--hi)}
   .toolbar{margin:16px 0 10px}
   .toolbar .btn:not(.primary){border-color:var(--rule)}
   .statusline{margin:0 0 12px;font-size:.8rem}
-  .due{background:var(--surface);color:var(--ink);border:1px solid var(--rule);border-left:4px solid var(--sell);padding:10px 14px;font-size:.92rem}
+  .due{padding:10px 14px;font-size:.92rem}
   .due h2{font-size:.95rem;margin-bottom:2px}
   .tabs button{padding:8px 10px;font-size:.95rem}
   .tabs button.zero[aria-selected=false]{display:none}
@@ -503,7 +509,7 @@ body.signedout>:not(.login):not(.toast):not(script){display:none!important}
   .tabs{grid-column:1;grid-row:3;flex-direction:column;gap:2px;border:0;margin:6px 0 18px;overflow:visible}
   .tabs button{display:flex;justify-content:space-between;align-items:center;border:0;border-radius:8px;padding:9px 12px;text-align:left}
   .tabs button:hover{background:var(--surface)}
-  .tabs button[aria-selected=true]{background:var(--surface);box-shadow:inset 3px 0 0 var(--ink)}
+  .tabs button[aria-selected=true]{background:var(--surface);box-shadow:inset 3px 0 0 var(--hi)}
   .due{grid-column:1;grid-row:4;font-size:.88rem}
   .due ul{list-style:none;padding:0}
   .due li{margin:6px 0}
@@ -529,7 +535,7 @@ body.signedout>:not(.login):not(.toast):not(script){display:none!important}
 <div class="wrap">
   <header>
     <div>
-      <h1>Entrümpel-Kassabuch</h1>
+      <h1>Stuff</h1>
       <p>Alles im Haus erfassen, entscheiden, verkaufen.</p>
     </div>
     <div class="ledger" aria-live="polite">
@@ -935,7 +941,7 @@ body.signedout>:not(.login):not(.toast):not(script){display:none!important}
 </nav>
 <div id="login" class="login" hidden>
   <form id="loginForm" class="login-card" autocomplete="on">
-    <h2>Entrümpel-Kassabuch</h2>
+    <h2>Stuff</h2>
     <p class="hint">Privat. Nur für eingeladene Personen.</p>
     <label><span id="loginLabel" style="color:inherit">E-Mail</span><input id="loginEmail" type="text" inputmode="email" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" required></label>
     <label>Passwort<input id="loginPw" type="password" autocomplete="current-password" required></label>
@@ -1782,13 +1788,13 @@ document.addEventListener("click",e=>{const m=document.querySelector("details.mo
 
 /* Sichern */
 function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
-$("exportBtn").onclick=()=>download(`entruempeln-sicherung-${today()}.json`,JSON.stringify(items),"application/json");
+$("exportBtn").onclick=()=>download(`stuff-sicherung-${today()}.json`,JSON.stringify(items),"application/json");
 $("csvBtn").onclick=()=>{
   const cols=[["name","Name"],["category","Kategorie"],["room","Raum"],["condition","Zustand"],["status","Status"],["minPrice","Schmerzgrenze"],["askPrice","Anzeigenpreis"],["soldPrice","Verkauft um"],["soldDate","Verkauft am"],["notes","Beschreibung"],["internal","Interne Notizen"]];
   const lab=Object.fromEntries(STATUSES),q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
   const out=[[...cols.map(c=>c[1]),"Vergleiche","Median"].join(";"),
     ...items.map(i=>[...cols.map(([k])=>q(k==="status"?lab[i.status]:i[k])),(i.comps||[]).length,median(compPrices(i))??""].join(";"))];
-  download("entruempeln.csv","\ufeff"+out.join("\n"),"text/csv");
+  download("stuff.csv","\ufeff"+out.join("\n"),"text/csv");
 };
 // Nimmt eine Sicherung (Liste von Einträgen) oder eine Fotodatei: {"fotos":{"<eintrag-id>":["data:image/jpeg;base64,…"]}}
 $("importFile").onchange=async e=>{
@@ -1796,7 +1802,7 @@ $("importFile").onchange=async e=>{
   if($("dlg").open){if(!mayLeave())return;$("dlg").close();}
   let data;
   try{data=JSON.parse(await f.text());if(!Array.isArray(data)&&typeof data?.fotos!=="object")throw 0;}
-  catch(err){alert("Diese Datei passt nicht zum Kassabuch. Erwartet wird eine Sicherung oder eine Fotodatei (.json).");return;}
+  catch(err){alert("Diese Datei passt nicht zu Stuff. Erwartet wird eine Sicherung oder eine Fotodatei (.json).");return;}
   toast("Wird eingespielt …");
   let n=0;const photos=[];
   if(Array.isArray(data)){
