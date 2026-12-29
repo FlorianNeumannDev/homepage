@@ -1,11 +1,8 @@
 # homepage
 
-Statische Seite mit verschlüsseltem Inhalt.
+Öffentliche Seiten von florianneumann.dev.
 
-- `index.html` – Anmeldeseite. Der eigentliche Inhalt liegt verschlüsselt in `vault.json`
-  (AES-256-GCM, Schlüssel je Benutzer über PBKDF2-SHA256) und wird erst im Browser entschlüsselt.
-- `tools/build-vault.mjs` – erzeugt `vault.json` aus lokalen, nicht versionierten Dateien.
-- `tools/sync.js` – Abgleich mit dem Backend; wird beim Bauen verschlüsselt eingebettet.
+- `index.html`: schlichte Startseite mit Links zu den Apps. Ohne Skripte, ohne Daten.
 
 ## `hema/`
 
@@ -23,6 +20,4 @@ Für `stuff/config.js` gilt dieselbe Ausnahme wie für `hema/config.js`.
 ## Regel für dieses Repo
 
 Das Repo ist öffentlich. Hier landet **nichts** im Klartext, was privat ist:
-keine Inhalte, keine Zugangsdaten, keine Benutzernamen, keine Backend-Adressen oder Schlüssel,
-keine Notizen zum Betrieb. All das liegt nur lokal im Ordner `private/` (per `.gitignore` ausgeschlossen)
-und gelangt höchstens verschlüsselt in `vault.json`.
+keine Inhalte, keine Zugangsdaten, keine Benutzernamen, keine geheimen Schlüssel, keine Notizen zum Betrieb.
