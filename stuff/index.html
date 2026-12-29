@@ -98,6 +98,10 @@ details.more .menu{position:absolute;right:0;top:110%;background:var(--surface);
 .row .flag{color:var(--sell);font-size:.88rem;font-weight:700}
 .right{text-align:right}
 .price{font-family:var(--font-head);font-variant-numeric:tabular-nums;font-size:1.15rem;font-weight:700}
+.adlink{display:inline-block;font-size:.9rem;font-weight:650;padding:6px 0;margin-bottom:-6px}
+.packlist{list-style:none;margin:10px 0 0;padding:0}
+.packlist li{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:6px 0;border-bottom:1px solid var(--rule)}
+.packlist span{min-width:0;overflow-wrap:anywhere}
 .pill{display:inline-block;font-size:.8rem;padding:2px 8px;border-radius:999px;border:1.5px solid currentColor;margin-top:4px}
 .s-unsorted,.s-maybe{color:var(--muted)} .s-keep{color:var(--keep)} .s-sell{color:var(--sell)}
 .s-listed{color:var(--listed)} .s-sold{color:var(--sold)} .s-gone{color:var(--gone)}
@@ -875,13 +879,26 @@ body.signedout>:not(.login):not(.toast):not(script){display:none!important}
         <div class="grid">
           <label>Schmerzgrenze (€)<input name="minPrice" inputmode="decimal" placeholder="darunter nicht"></label>
           <label>Anzeigenpreis (€)<input name="askPrice" inputmode="decimal"></label>
-          <label>Verkauft um (€)<input name="soldPrice" inputmode="decimal"></label>
+          <label><span id="soldLabel" style="color:inherit">Verkauft um (€)</span><input name="soldPrice" inputmode="decimal"></label>
           <label>Verkauft am<input name="soldDate" type="date"></label>
         </div>
         <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
           <button type="button" class="btn small" id="suggestPrice">Preis vorschlagen</button>
         </div>
         <p class="hint" id="priceHint"></p>
+      </fieldset>
+
+      <fieldset>
+        <legend>Anzeige und Paket</legend>
+        <label>Link zur Anzeige<input name="adUrl" inputmode="url" autocomplete="off" autocapitalize="none" spellcheck="false" placeholder="Aus willhaben teilen und hier einfügen"></label>
+        <p class="hint" id="adHint" hidden>Darin ist kein gültiger Link.</p>
+        <a class="btn small" id="adOpen" target="_blank" rel="noopener noreferrer" style="margin-top:10px" hidden>Anzeige öffnen</a>
+        <ul class="packlist" id="packList"></ul>
+        <label style="margin-top:12px">Zusammen verkaufen mit<select id="packAdd"></select></label>
+        <div id="packMore" hidden>
+          <label style="margin-top:12px">Paketpreis (€), alles zusammen<input name="packPrice" inputmode="decimal"></label>
+          <p class="hint">Status, Link und Verkauf gelten für alle Dinge im Paket. Wird eines einzeln verkauft, nimm es zuerst aus dem Paket.</p>
+        </div>
       </fieldset>
 
       <fieldset>
@@ -1043,19 +1060,38 @@ const ebayUrl=w=>"https://www.ebay.de/sch/i.html?LH_Sold=1&LH_Complete=1&_nkw="+
 const searchTerm=it=>(it.keywords||it.name||"").trim();
 const staleDays=it=>it.status==="listed"?daysSince(it.lastPriceChange||it.listedDate):0;
 
+/* Paket: mehrere Dinge in einer Anzeige zu einem Preis. Jedes Ding trägt packId, packPrice und nach dem Verkauf packSold (alles zusammen).
+   soldPrice bleibt je Ding der Anteil daran, damit alle Summen stimmen. Ein Paket hat mindestens zwei Dinge. */
+const packOf=it=>{if(!it||!it.packId)return null;const a=items.filter(i=>i.packId===it.packId);return a.length>1?a:null;};
+const packNewest=a=>a.reduce((x,y)=>(y.updated||0)>(x.updated||0)?y:x);
+const oncePerPack=list=>{const seen=new Set();return list.filter(i=>{const k=packOf(i)?i.packId:i.id;return !seen.has(k)&&seen.add(k);});};
+const active=i=>i.status==="sell"||i.status==="listed";
+function potential(){
+  return oncePerPack(items.filter(active)).reduce((sum,i)=>{
+    const pack=packOf(i);if(!pack)return sum+valueOf(i);
+    const price=packNewest(pack).packPrice,open=pack.filter(active);
+    return sum+(price!=null&&open.length===pack.length?price:open.reduce((a,x)=>a+valueOf(x),0));},0);
+}
+// Verkaufspreis nach Einzelwert aufteilen: ganze Euro, wenn der Preis ganz ist, sonst Cent. Der Rest geht ans letzte Ding.
+function splitSold(total,list){
+  if(total==null)return list.map(()=>null);
+  const k=Number.isInteger(total)?1:100,all=Math.round(total*k),w=list.map(valueOf),sum=w.reduce((a,b)=>a+b,0);let rest=all;
+  return list.map((_,n)=>{const part=n===list.length-1?rest:Math.floor(all*(sum?w[n]/sum:1/list.length));rest-=part;return part/k;});
+}
+
 function renderStats(){
   $("statItems").textContent=items.length;
-  $("statPotential").textContent=eur(items.filter(i=>i.status==="sell"||i.status==="listed").reduce((a,i)=>a+valueOf(i),0));
+  $("statPotential").textContent=eur(potential());
   const sold=items.filter(i=>i.status==="sold");
   $("statEarned").textContent=eur(sold.reduce((a,i)=>a+(i.soldPrice||0),0));
 }
 function renderDue(){
-  const stale=items.filter(i=>staleDays(i)>=14);
+  const stale=oncePerPack(items.filter(i=>staleDays(i)>=14));
   const noComps=items.filter(i=>i.status==="sell"&&!compPrices(i).length&&!(i.checks||{}).priced);
   const year=new Date().getFullYear();
   const soldYear=items.filter(i=>i.status==="sold"&&(i.soldDate||"").startsWith(year));
   const unclear=items.filter(i=>["sell","listed"].includes(i.status)&&openPoints(i.notes).length).sort((a,b)=>valueOf(b)-valueOf(a));
-  const noPrice=items.filter(i=>i.status==="sold"&&i.soldPrice==null);
+  const noPrice=oncePerPack(items.filter(i=>i.status==="sold"&&i.soldPrice==null));
   const lines=[],MAX=3;
   // Höchstens drei Dinge je Hinweis, der Rest wird nur gezählt
   const add=(list,line)=>{list.slice(0,MAX).forEach(i=>lines.push(`<li>${line(i)}</li>`));
@@ -1066,7 +1102,8 @@ function renderDue(){
   add(unclear,i=>`${open(i)} hat noch ${openPoints(i.notes).length===1?"1 offenen Punkt":openPoints(i.notes).length+" offene Punkte"}.`);
   add(noPrice,i=>`${open(i)} ist verkauft, der Verkaufspreis fehlt noch.`);
   const soldSum=soldYear.reduce((a,i)=>a+(i.soldPrice||0),0);
-  if(soldYear.length>=25||soldSum>=1700)lines.push(`<li>${soldYear.length} ${soldYear.length===1?"Verkauf":"Verkäufe"} um ${eur(soldSum)} in ${year}. Ab 30 Verkäufen oder 2.000 € Umsatz meldet die Plattform an die Finanzbehörde (siehe Ratgeber).</li>`);
+  const sales=oncePerPack(soldYear).length; // ein Paket ist ein Verkauf
+  if(sales>=25||soldSum>=1700)lines.push(`<li>${sales} ${sales===1?"Verkauf":"Verkäufe"} um ${eur(soldSum)} in ${year}. Ab 30 Verkäufen oder 2.000 € Umsatz meldet die Plattform an die Finanzbehörde (siehe Ratgeber).</li>`);
   $("due").hidden=!lines.length;
   $("due").innerHTML=lines.length?`<h2>Heute dran</h2><ul>${lines.join("")}</ul>`:"";
 }
@@ -1106,10 +1143,13 @@ function renderList(){
     const md=i.media||[],nv=md.filter(m=>m.type==="video").length,np=md.length-nv;
     const mc=md.length?`<span class="mc">${[np?`${np} Foto${np>1?"s":""}`:"",nv?`${nv} Video${nv>1?"s":""}`:""].filter(Boolean).join(", ")}</span>`:"";
     const legacy=!md.length&&safePhoto(i.photo);
+    const pack=packOf(i),pk=pack&&packNewest(pack),pkSum=pk&&(i.status==="sold"?pk.packSold:pk.packPrice);
+    const packLine=pack?`<div class="meta">Paket mit ${pack.length} Dingen${pkSum!=null?`, zusammen ${eur(pkSum)}`:""}</div>`:"";
+    const ad=i.status==="listed"&&safeUrl(i.adUrl);
     return `<li class="row" tabindex="0" data-id="${i.id}">
       <div class="thumb${legacy?" has":""}" data-tid="${i.id}" style="${legacy?`background-image:url(${legacy})`:""}">${md.length||legacy?"":"▢"}</div>
       <div><h3>${esc(i.name)}${mc}</h3>
-        <div class="meta">${esc([i.room,i.category,i.condition].filter(Boolean).join(", "))}${n?` · ${n} Vergleich${n>1?"e":""}, Median ${eur(med)}`:""}</div>${flag}</div>
+        <div class="meta">${esc([i.room,i.category,i.condition].filter(Boolean).join(", "))}${n?` · ${n} Vergleich${n>1?"e":""}, Median ${eur(med)}`:""}</div>${packLine}${flag}${ad?`<a class="adlink" href="${esc(ad)}" target="_blank" rel="noopener noreferrer">Anzeige öffnen</a>`:""}</div>
       <div class="right"><div class="price${pl==="—"?" none":""}">${pl}</div><span class="pill s-${i.status}">${label[i.status]}</span></div></li>`;}).join("");
   markOpen();
   rows.forEach(i=>{const m=(i.media||[])[0];if(m)paintThumb(i.id,m,document.querySelector(`.thumb[data-tid="${i.id}"]`));});
@@ -1175,6 +1215,54 @@ function updateWh(){
   $("searchHint").textContent=w?`Sucht nach „${w}“. Auf willhaben siehst du Wunschpreise, bei eBay bezahlte Preise.`:"Zuerst oben einen Namen eintragen.";
 }
 
+/* Anzeigen-Link und Paket im Formular */
+let draftPack=[]; // Kennungen der anderen Dinge im Paket
+// willhaben teilt Text mit Link darin: nur den Link behalten
+const findUrl=t=>{const m=String(t||"").match(/https?:\/\/[^\s<>"]+/i);return m?safeUrl(m[0].replace(/[.,;:!)]+$/,"")):/^(www\.)?[a-z0-9-]+\.[a-z]{2,}\//i.test(String(t||"").trim())?safeUrl("https://"+String(t).trim()):"";};
+function renderAd(){const t=form.adUrl.value.trim(),u=findUrl(t);$("adOpen").hidden=!u;if(u)$("adOpen").href=u;else $("adOpen").removeAttribute("href");$("adHint").hidden=!t||!!u;}
+form.adUrl.addEventListener("input",renderAd);
+form.adUrl.addEventListener("change",()=>{const u=findUrl(form.adUrl.value);if(u)form.adUrl.value=u;renderAd();});
+function renderPack(){
+  const own=items.find(i=>i.id===draftId),free=i=>i.id!==draftId&&!draftPack.includes(i.id)&&(!packOf(i)||(own&&own.packId===i.packId))&&!["sold","gone"].includes(i.status);
+  $("packList").innerHTML=draftPack.map(id=>items.find(i=>i.id===id)).filter(Boolean).map(i=>`<li><span>${esc(i.name)}${valueOf(i)?`, einzeln ${eur(valueOf(i))}`:""}</span><button type="button" class="btn small" data-unpack="${esc(i.id)}" aria-label="${esc(i.name)} aus dem Paket nehmen">Herausnehmen</button></li>`).join("");
+  $("packAdd").innerHTML='<option value="">Ding auswählen …</option>'+items.filter(free).sort((a,b)=>a.name.localeCompare(b.name,"de")).map(i=>`<option value="${esc(i.id)}">${esc(i.name)}</option>`).join("");
+  $("packMore").hidden=!draftPack.length;
+  $("soldLabel").textContent=draftPack.length?"Paket verkauft um (€)":"Verkauft um (€)";
+}
+$("packAdd").onchange=e=>{
+  const o=items.find(i=>i.id===e.target.value);if(!o)return;
+  draftPack.push(o.id);
+  // Das weiter fortgeschrittene Ding gibt Status und Link vor, damit nichts Online-Gestelltes zurückfällt
+  const rank=x=>["sell","listed"].indexOf(x);
+  if(rank(o.status)>rank(form.status.value)){form.querySelector(`input[name=status][value=${o.status}]`).checked=true;onStatus();}
+  if(!form.adUrl.value.trim()&&o.adUrl){form.adUrl.value=o.adUrl;renderAd();}
+  renderPack();
+};
+$("packList").onclick=e=>{const id=e.target.dataset.unpack;if(!id)return;
+  draftPack=draftPack.filter(x=>x!==id);
+  const own=items.find(i=>i.id===draftId);
+  if(!draftPack.length&&own&&money(form.soldPrice.value)===own.packSold)form.soldPrice.value=own.soldPrice??"";
+  renderPack();};
+// Nach dem Speichern: Preis, Link, Status und Verkauf auf alle Dinge im Paket übertragen
+function savePack(me,oldPack){
+  const now=Date.now(),others=draftPack.map(id=>items.find(i=>i.id===id)).filter(Boolean),old=oldPack.filter(i=>i.id!==me.id&&!others.includes(i));
+  const leave=i=>{i.packId="";i.packPrice=null;i.packSold=null;i.updated=now;};
+  if(!others.length){
+    if(me.packId){leave(me);if(old.length===1)leave(old[0]);}
+    return;
+  }
+  const all=[me,...others],sold=me.soldPrice,shares=splitSold(sold,all);
+  const id=me.packId||others.map(i=>i.packId).find(Boolean)||uid();
+  all.forEach((i,n)=>{
+    if(me.status==="listed"&&i.status!=="listed"){i.listedDate=me.listedDate||today();i.lastPriceChange="";}
+    else if(me.status==="listed"&&me.lastPriceChange)i.lastPriceChange=me.lastPriceChange;
+    const v={packId:id,packPrice:me.packPrice,packSold:sold,soldPrice:shares[n],soldDate:me.soldDate,status:me.status,adUrl:me.adUrl};
+    // Unveränderte Dinge nicht anfassen, sonst überholen sie neuere Änderungen vom anderen Gerät
+    if(Object.keys(v).some(k=>(i[k]??"")!==(v[k]??"")))Object.assign(i,v,{updated:now});
+  });
+  old.forEach(leave);
+}
+
 function fill(it){
   ["name","category","room","keywords","notes","internal","soldDate","size","pickup"].forEach(f=>form[f].value=it[f]??"");
   ["minPrice","askPrice","soldPrice","weight"].forEach(f=>form[f].value=it[f]??"");
@@ -1183,7 +1271,10 @@ function fill(it){
   form.querySelector(`input[name=handover][value=${it.handover||"beides"}]`).checked=true;
   CHECKS.forEach(([k])=>form["chk_"+k].checked=!!(it.checks||{})[k]);
   draftComps=JSON.parse(JSON.stringify(it.comps||[]));
-  initDraftMedia(it);renderComps();updateWh();renderOpen();onStatus();$("priceHint").textContent="";
+  const pack=packOf(it);draftPack=pack?pack.filter(i=>i.id!==it.id).map(i=>i.id):[];
+  form.adUrl.value=it.adUrl||"";form.packPrice.value=pack?packNewest(pack).packPrice??"":"";
+  if(pack&&it.packSold!=null)form.soldPrice.value=it.packSold;
+  initDraftMedia(it);renderAd();renderPack();renderComps();updateWh();renderOpen();onStatus();$("priceHint").textContent="";
 }
 // Aufgeklappt bleibt die Liste daneben bedienbar, sonst liegt das Formular über allem
 function showForm(){if(book.matches)$("dlg").show();else $("dlg").showModal();markOpen();}
@@ -1215,10 +1306,11 @@ function collect(){
     condition:form.condition.value,status:form.status.value,keywords:form.keywords.value.trim(),notes:form.notes.value,internal:form.internal.value.trim(),
     minPrice:money(form.minPrice.value),askPrice:money(form.askPrice.value),soldPrice:money(form.soldPrice.value),soldDate:form.soldDate.value,
     handover:form.handover.value,size:form.size.value.trim(),weight:num(form.weight.value),pickup:form.pickup.value.trim(),
+    adUrl:findUrl(form.adUrl.value),packPrice:draftPack.length?money(form.packPrice.value):null,
     checks,comps:draftComps,media:draftMedia.map(m=>({...m})),photo:draftMedia.length?null:draftPhoto,updated:Date.now()};
 }
 // Stand beim Öffnen merken, um beim Schließen vor verlorenen Änderungen zu warnen
-const snapshot=()=>JSON.stringify({...collect(),updated:0,media:draftMedia.map(m=>m.id)})+["cPrice","cTitle","cUrl"].map(k=>$(k).value).join("|");
+const snapshot=()=>JSON.stringify({...collect(),updated:0,media:draftMedia.map(m=>m.id)})+draftPack.join()+form.adUrl.value+["cPrice","cTitle","cUrl"].map(k=>$(k).value).join("|");
 let openState="";
 const dirty=()=>$("dlg").open&&(snapshot()!==openState||!!mediaBusy);
 const mayLeave=()=>!dirty()||confirm("Deine Änderungen sind noch nicht gespeichert. Trotzdem schließen?");
@@ -1245,8 +1337,9 @@ function saveForm(){
   // Der Abgleich kann den Eintrag ersetzt haben, während das Formular offen war: immer den aktuellen nehmen
   const cur=items.find(i=>i.id===draftId),prev=cur||editing;
   if(d.status==="listed"&&(!prev||prev.status!=="listed")){d.listedDate=today();d.lastPriceChange="";}
-  if(d.status==="listed"&&prev&&prev.status==="listed"&&prev.askPrice!==d.askPrice)d.lastPriceChange=today();
+  if(d.status==="listed"&&prev&&prev.status==="listed"&&(prev.askPrice!==d.askPrice||(prev.packPrice??null)!==d.packPrice))d.lastPriceChange=today();
   if(d.status==="sold"&&!d.soldDate)d.soldDate=today();
+  const oldPack=cur&&cur.packId?items.filter(i=>i.packId===cur.packId):[];
   const kept=new Set(d.media.map(m=>m.id)),others=(cur&&cur.media)||[];
   for(const m of others){
     if(m.remote&&kept.has(m.id))d.media.find(x=>x.id===m.id).remote=true;
@@ -1254,6 +1347,7 @@ function saveForm(){
   }
   openedMedia.filter(m=>!kept.has(m.id)).forEach(m=>removeMedia(draftId,m));
   if(cur)Object.assign(cur,d);else items.push({created:Date.now(),...editing,id:draftId,...d});
+  savePack(cur||items[items.length-1],oldPack);
   savedFlag=true;newDraftIds=new Set();
   save();render();setTimeout(processQueue,300);
   return d;
@@ -1780,8 +1874,8 @@ if(PB.ok())setTimeout(repairMedia,6000);
 $("addBtn").onclick=$("bAdd").onclick=()=>switchTo(null);
 ["quickCam","quickGal"].forEach(id=>$(id).onchange=e=>{const f=[...e.target.files];e.target.value="";if(f.length&&switchTo(null))addFiles(f);});
 $("tabs").onclick=e=>{const b=e.target.closest("button");if(b){tab=b.dataset.k;renderTabs();renderList();}};
-$("list").onclick=e=>{const r=e.target.closest(".row");if(r)switchTo(r.dataset.id);};
-$("list").onkeydown=e=>{if(e.key==="Enter"){const r=e.target.closest(".row");if(r)switchTo(r.dataset.id);}};
+$("list").onclick=e=>{if(e.target.closest("a"))return;const r=e.target.closest(".row");if(r)switchTo(r.dataset.id);};
+$("list").onkeydown=e=>{if(e.key==="Enter"&&!e.target.closest("a")){const r=e.target.closest(".row");if(r)switchTo(r.dataset.id);}};
 $("due").onclick=e=>{const id=e.target.dataset.open;if(id)switchTo(id);};
 document.addEventListener("click",e=>{const m=document.querySelector("details.more[open]");if(m&&(!m.contains(e.target)||e.target.closest(".menu button")))m.open=false;});
 ["q","roomFilter","sort"].forEach(id=>$(id).addEventListener("input",renderList));
@@ -1790,7 +1884,7 @@ document.addEventListener("click",e=>{const m=document.querySelector("details.mo
 function download(name,text,type){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000);}
 $("exportBtn").onclick=()=>download(`stuff-sicherung-${today()}.json`,JSON.stringify(items),"application/json");
 $("csvBtn").onclick=()=>{
-  const cols=[["name","Name"],["category","Kategorie"],["room","Raum"],["condition","Zustand"],["status","Status"],["minPrice","Schmerzgrenze"],["askPrice","Anzeigenpreis"],["soldPrice","Verkauft um"],["soldDate","Verkauft am"],["notes","Beschreibung"],["internal","Interne Notizen"]];
+  const cols=[["name","Name"],["category","Kategorie"],["room","Raum"],["condition","Zustand"],["status","Status"],["minPrice","Schmerzgrenze"],["askPrice","Anzeigenpreis"],["soldPrice","Verkauft um"],["soldDate","Verkauft am"],["adUrl","Link zur Anzeige"],["packId","Paket"],["packPrice","Paketpreis"],["packSold","Paket verkauft um"],["notes","Beschreibung"],["internal","Interne Notizen"]];
   const lab=Object.fromEntries(STATUSES),q=v=>`"${String(v??"").replace(/"/g,'""')}"`;
   const out=[[...cols.map(c=>c[1]),"Vergleiche","Median"].join(";"),
     ...items.map(i=>[...cols.map(([k])=>q(k==="status"?lab[i.status]:i[k])),(i.comps||[]).length,median(compPrices(i))??""].join(";"))];
