@@ -1129,19 +1129,77 @@ function nextTemplate(){
   const want=last?(nxt[last.tpl]||last.tpl):"tfba";
   return ts.find(t=>t.id===want)||ts[0];
 }
+/* ----- what is due today, and why. Only the log decides, nothing is stored -----
+   From guidelines: 2 strength days and 150 minutes a week (WHO 2020; ACSM position stand 2026, PMC12965823).
+   Own rules of thumb: a muscle gets one day off after training, no third lifting day in a row while the week still has room, walks of 10 to 30 minutes.
+   Recovery: never a go for lifting, that is up to the doctor. */
+const joinAnd=l=>l.length<2?l.join(""):l.slice(0,-1).join(", ")+" and "+l[l.length-1];
+const areas=ms=>joinAnd([...new Set(ms.map(m=>MUS[m][1].toLowerCase()))]);
+const upFirst=t=>t.charAt(0).toUpperCase()+t.slice(1);
+// days since each main muscle last did at least 2 sets
+function muscleRest(){
+  const o={};for(const w of finished()){const n=dayNo(w.date);if(n>14)break;const c={};
+    for(const e of w.exercises||[]){const k=(e.sets||[]).filter(x=>x.done).length;for(const m of musclesOf(exById(e.ex))[0])c[m]=(c[m]||0)+k;}
+    for(const m in c)if(c[m]>=2&&!(m in o))o[m]=Math.max(0,n);}
+  return o;
+}
+const mainsOf=t=>[...new Set(tplItems(t).flatMap(i=>musclesOf(exById(i.ex))[0]))];
+const liftGoal=()=>num(settings().pledge)>0?pledge():[2,2,3,5][settings().days]||3;
+function todayPlan(){
+  const w=weekSum(),left=7-(new Date().getDay()+6)%7,open=Math.max(0,150-w.min),heal=healing(),fin=finished();
+  const walk=open?Math.min(heal?20:30,Math.max(10,Math.ceil(open/left/5)*5)):0,mins=`${w.min} of 150 active minutes this week`;
+  if(heal){
+    const v=painNow(),yest=fin[0]&&dayNo(fin[0].date)<=1;
+    if(v>=5)return {k:"stop",big:"Heal first. No training.",why:`Pain is ${v}/10. Rest today and call your doctor.`};
+    if(v>=3)return {k:"walk",big:"Heal first. Short stroll.",why:`Pain is ${v}/10. 10 easy minutes at most, and stop if it pulls.`};
+    return {k:"walk",big:walk?`Heal first. Walk ${walk} min.`:"Heal first. Easy day.",
+      why:`${yest?"You lifted yesterday, so muscles get a day off. ":""}${upFirst(mins)}${walk?"":", that is plenty"}. ${v==null?"Do the check below first.":yest?"What your doctor says comes first.":"Machines only if your doctor said yes."}`};
+  }
+  const nt=nextTemplate(),rs=roadStep(),d=db[dayId(today())]||{};
+  if(rs)return {k:"lift",t:nt,why:"Your comeback plan says so. Light, and no records."};
+  if(!nt)return null;
+  if(!fin.length)return {k:"lift",t:nt,why:`Your first one here. ${tplItems(nt)[0]?`It starts with ${exById(tplItems(nt)[0].ex).name}.`:""}`};
+  const rest=muscleRest(),ago=m=>rest[m]??15,tired=t=>mainsOf(t).filter(m=>ago(m)<2),ready=t=>{const m=mainsOf(t);return m.length>0&&tired(t).length<=m.length/4;};
+  const goal=liftGoal(),need=goal-w.lift,on=n=>fin.some(x=>dayNo(x.date)===n);
+  const easy=why=>({k:walk?"walk":"rest",big:walk?`Easy day. Walk ${walk} min.`:"Rest day. Earned.",why:`${why} ${upFirst(mins)}.`});
+  if(need<=0)return easy(`${w.lift} strength day${w.lift===1?"":"s"} done, that was the goal.`);
+  if(on(1)&&on(2)&&need<left)return easy("Two days of lifting in a row. Muscles grow on the day off.");
+  let t=nt;
+  if(!ready(nt)){
+    // something else you use anyway, with the muscles that had the least lately
+    const used=new Set(fin.filter(x=>dayNo(x.date)<=60).map(x=>x.tpl)),l=templates().filter(x=>x.id!=="theal"&&(!x.builtin||x.edited||used.has(x.id))&&ready(x)),all=l.length?l:templates().filter(x=>x.id!=="theal"&&ready(x));
+    const sets=muscleSets(Date.now()-7*864e5,Infinity),low=x=>{const m=mainsOf(x);return m.reduce((n,k)=>n+Math.max(0,10-(sets[k]||0)),0)/m.length;};
+    t=all.sort((a,b)=>low(b)-low(a))[0];
+    if(!t)return easy(`Your ${areas(tired(nt))} worked ${on(0)?"today":"yesterday"} and need a day off.`);
+  }
+  const n=Math.min(...mainsOf(t).filter(m=>ago(m)>=2).map(ago)),fresh=areas(mainsOf(t).filter(m=>ago(m)>=2).slice(0,4));
+  const x=tplItems(t)[0],last=x&&lastFor({exercises:[]},{ex:x.ex}),sl=num(d.sleep);
+  return {k:"lift",t,why:`${t.id!==nt.id?`${upFirst(areas(tired(nt)))} worked yesterday, so not ${nt.name}. `:n>14?"":`${upFirst(fresh)} had ${n} days off. `}Strength day ${w.lift+1} of ${goal} this week.${sl>0&&sl<6?` Only ${fmtKg(sl)} h sleep: stop each set 2 or 3 reps early.`:""}`,
+    how:x?`First: ${exById(x.ex).name}.${last?` ${goalFor(exById(x.ex),last,{exercises:[]})}.`:""}`:""};
+}
+// after training: what the day still needs
+function stillOpen(){
+  const d=db[dayId(today())]||{},s=settings(),p=num(s.p)>0?Math.round(num(s.p)-(num(d.p)||0)):0;
+  return p>=10?`Still open today: ${p} g protein.`:p?"Protein is done. Bed is next.":"";
+}
 /* the big card on Today always shows what is going on right now: running workout, running clock, planned workout, done for today, recovery, next workout */
 function heroCard(){
   const a=active(),c=clock(),s=(k,big,row,sub="")=>`<div class="kicker">${k}</div><div class="big">${big}</div>${sub}<div class="row">${row}</div>`;
   const b=(act,l,cls="primary",x="")=>`<button class="btn ${cls}" data-act="${act}" ${x}>${l}</button>`,on=a&&a.start;
-  const doneW=finished().find(w=>w.date===today()),moved=activities().filter(x=>x.date===today()).reduce((n,x)=>n+(num(x.min)||0),0),nt=nextTemplate();
+  const doneW=finished().find(w=>w.date===today()),moved=activities().filter(x=>x.date===today()).reduce((n,x)=>n+(num(x.min)||0),0),sub=t=>t?`<p class="sub">${esc(t)}</p>`:"";
   const old=a&&dstr(new Date(a.start||a.created||Date.now()))<today()?fmtDate(dstr(new Date(a.start||a.created))):"";
   let h,after="";
   if(on)h=s(old&&Date.now()-a.start>6*36e5?`Still open since ${old}`:`Workout · <span id="elapsed2">${fmtDur(Date.now()-a.start)}</span>`,esc(a.name),b("go-train","Continue")),after=clockCard();
   else if(c){h=clockHero(c);if(a)after=`<div class="card row between"><span class="small">Planned: <b>${esc(a.name)}</b></span><button class="btn small" data-act="go-train">Open</button></div>`;}
   else if(a)h=s(old?`Planned on ${old}`:"Planned · timer not started",esc(a.name),b("go-train","Continue"));
-  else if(doneW&&!healing())h=s(`Done for today · ${esc(doneW.name)}`,"Now eat. Then sleep.",b("eat-open","Log food")+b("go-train","Train again","dark"));
-  else if(healing())h=moved||doneW?s(`Recovery · ${doneW?`${esc(doneW.name)} done`:`${moved} min moved today`}`,"Nice. Now rest.",b("act-new","Move again")+b("go-train","Workouts","dark")):s("Recovery","Heal first. Lift later.",b("act-new","Go for a walk")+b("go-train","Workouts","dark"));
-  else h=s(nt?"Next up · "+esc(nt.name):"Let's go",roadStep()&&roadStep().easy?"Easy does it. On purpose.":"Go harder than last time",(nt?b("start","Start "+esc(nt.name),"primary",`data-tpl="${esc(nt.id)}"`):"")+b("go-train","Other","dark"));
+  else if(doneW&&!healing())h=s(`Done for today · ${esc(doneW.name)}`,"Now eat. Then sleep.",b("eat-open","Log food")+b("go-train","Train again","dark"),sub(stillOpen()));
+  else if(healing()&&(moved||doneW)&&!(painNow()>=5))h=s(`Recovery · ${doneW?`${esc(doneW.name)} done`:`${moved} min moved today`}`,"Nice. Now rest.",b("act-new","Move again")+b("go-train","Workouts","dark"),sub(stillOpen()));
+  else{
+    const x=todayPlan(),why=x&&x.why?`<p class="sub"><b>Why:</b> ${esc(x.why)}</p>`:"",go=b("act-new",healing()?"Go for a walk":"Start a walk"),other=(l="Other")=>b("go-train",l,"dark");
+    if(!x)h=s("Let's go","Go harder than last time",other());
+    else if(x.k==="lift")h=s("Due today",esc(x.t.name),b("start","Start "+esc(x.t.name),"primary",`data-tpl="${esc(x.t.id)}"`)+other(),why+(x.how?`<p class="sub">${esc(x.how)}</p>`:""));
+    else h=s(healing()?"Due today · Recovery":"Due today",x.big,x.k==="walk"?go+other("Workouts"):x.k==="stop"?"":other("Workouts")+b("act-new","Move a bit","dark"),why);
+  }
   return `<div class="hero ${!on&&c?`clock ${c.since?"":"off"}`:""}"><button class="hemabtn" data-act="hema" aria-label="Mr. Hema – tap for a pep talk">${MASCOT()}</button><div class="hbub" id="hemaBub" role="status"></div>${h}</div>${after}`;
 }
 function renderToday(){setTimeout(()=>{if(view==="today"){flexMascots();if(!hemaGreeted){hemaGreeted=true;hemaSay(hemaGreeting());}}},900);hemaLoop();
@@ -2074,6 +2132,10 @@ function weightJoke(){
 
 /* ----- version & "what's new" (shown once per person) ----- newest first, add an entry with every release */
 const NEWS=[
+  {v:"1.17",d:"2026-12-29",t:"What's due, and why",l:[
+    ["🧭 Today makes the call","The big card says what is due: lift, walk or rest. And why, from your own log."],
+    ["🔀 Trained off plan?","It notices. Muscles from yesterday get their day off and something else comes up."],
+    ["🎯 First things first","It names the first lift and the number to beat. After training it shows the protein still missing."]]},
   {v:"1.16",d:"2026-12-29",t:"Get a grip",l:[
     ["✋ Grip or gear","Tap + grip next to a lift: underhand, wide, rope, kettlebells. Last time then means the same grip."],
     ["🪜 Stairs with levels","Minutes and level, as many parts as you like. Add it right inside your workout with + Cardio."],
@@ -2117,7 +2179,7 @@ const NEWS=[
     ["↩ Undo","Deleted something? Tap Undo, or find it in More under Recently deleted."]]},
 ];
 let newsSeen="";
-const APP="1.16"; // small fixes raise only this; a new NEWS entry shows the message again
+const APP="1.17"; // small fixes raise only this; a new NEWS entry shows the message again
 const newsHTML=n=>`<p class="small muted" style="margin:0">Version ${n.v} · ${fmtDate(n.d)}</p><ul>${n.l.map(([h,t])=>`<li><b>${h}</b><br><span class="small">${t}</span></li>`).join("")}</ul>`;
 function openNews(every){
   $("newsTitle").textContent=every?"What's new":NEWS[0].t;
