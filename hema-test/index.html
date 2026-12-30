@@ -384,7 +384,10 @@ textarea{resize:none;max-height:38vh}
 #eatTabs{display:grid;grid-template-columns:repeat(4,auto);overflow:visible} #eatTabs .chip{padding:6px 4px;white-space:nowrap}
 .prod .pill{background:var(--surface)}
 .pinfo{display:grid;gap:7px;border-top:1px solid var(--rule);padding-top:10px}
-.lamp{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px} .lamp.g{background:#4CAF50} .lamp.y{background:var(--gold)} .lamp.r{background:var(--red)}
+.lamp{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px} .lamp.g{background:#4CAF50}
+.mrow{display:grid;grid-template-columns:auto 1fr auto;align-items:baseline;margin-top:10px;font-size:.88rem} .mrow .lamp{background-color:var(--rule);align-self:center} .mrow .lamp.g{background:#4CAF50} .mrow .lamp.y{background:var(--gold)} .mrow .lamp.r{background:var(--red)} .mrow small{color:var(--muted);text-align:right} .mrow small b{color:var(--ink)} .mrow p{grid-column:2/-1;margin:2px 0 0;font-size:.8rem;color:var(--muted)}
+.supp{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:.85rem} .supp label{flex:1;margin:0} .supp input{width:86px;min-height:40px;text-align:center}
+.lamp.g{background:#4CAF50} .lamp.y{background:var(--gold)} .lamp.r{background:var(--red)}
 .ns{font-size:.72rem;font-weight:800;border-radius:99px;padding:4px 10px;color:#fff;background:#038141} .ns.nb{background:#85BB2F;color:#0B0A09} .ns.nc{background:#FECB02;color:#0B0A09} .ns.nd{background:#EE8100;color:#0B0A09} .ns.ne{background:#D3270F}
 #act input,#act select,#meas input{min-width:0}
 .lnk{display:block;border:0;background:none;color:var(--muted);font-size:.72rem;font-weight:700;padding:8px 0 2px;cursor:pointer;text-align:left}
@@ -1231,9 +1234,11 @@ function renderToday(){setTimeout(()=>{if(view==="today"){flexMascots();if(!hema
 function macroBars(d,s){
   const row=(lab,val,goal,unit)=>{const v=num(val),g=num(goal);const pct=v&&g?Math.min(100,Math.round(v/g*100)):0;
     return `<div style="margin-top:8px"><div class="row between small"><span>${lab}</span><span class="muted">${v==null?"–":fmtKg(v)}${g?" / "+fmtKg(g):""} ${unit}</span></div>${g?`<div class="bar ${pct>=100?"ok":""}"><i style="width:${pct}%"></i></div>`:""}</div>`;};
+  // "+": part of the food has no fibre value
+  const fibreRow=()=>{const x=microDay(today()).fi;return x?row("Fibre",r1(x.v),microRef().fi,"g").replace(`>${fmtKg(r1(x.v))} /`,`>${fmtKg(r1(x.v))}${x.share<.8?"+":""} /`):"";};
   const bw=num(d.weight),rt=weightRate();
   const bwRow=`<div style="margin-top:8px"><div class="row between small"><span>Bodyweight</span><span class="muted">${bw==null?"–":fmtKg(bw)+" kg"}${rt?` · ${rateTxt(rt)}`:""}</span></div></div>`;
-  return bwRow+row("Calories",d.kcal,s.kcal,"kcal")+row("Protein",d.p,s.p,"g")+row("Carbs",d.c,s.c,"g")+row("Fat",d.f,s.f,"g");
+  return bwRow+row("Calories",d.kcal,s.kcal,"kcal")+row("Protein",d.p,s.p,"g")+row("Carbs",d.c,s.c,"g")+row("Fat",d.f,s.f,"g")+fibreRow();
 }
 
 /* ----- train ----- */
@@ -2132,6 +2137,10 @@ function weightJoke(){
 
 /* ----- version & "what's new" (shown once per person) ----- newest first, add an entry with every release */
 const NEWS=[
+  {v:"1.18",d:"2026-12-30",t:"The small stuff",l:[
+    ["🌾 Fibre counts","Today shows it next to your macros. 30 g is the goal."],
+    ["🚦 Micros as lights","Body: omega-3, calcium, magnesium, iron and salt over the last 7 full days. Only a tip where it is short."],
+    ["💊 Tablets apart","Tick magnesium or omega-3 and type how much is in it. Next time it remembers."]]},
   {v:"1.17",d:"2026-12-29",t:"What's due, and why",l:[
     ["🧭 Today makes the call","The big card says what is due: lift, walk or rest. And why, from your own log."],
     ["🔀 Trained off plan?","It notices. Muscles from yesterday get their day off and something else comes up."],
@@ -2179,7 +2188,7 @@ const NEWS=[
     ["↩ Undo","Deleted something? Tap Undo, or find it in More under Recently deleted."]]},
 ];
 let newsSeen="";
-const APP="1.17"; // small fixes raise only this; a new NEWS entry shows the message again
+const APP="1.18"; // small fixes raise only this; a new NEWS entry shows the message again
 const newsHTML=n=>`<p class="small muted" style="margin:0">Version ${n.v} · ${fmtDate(n.d)}</p><ul>${n.l.map(([h,t])=>`<li><b>${h}</b><br><span class="small">${t}</span></li>`).join("")}</ul>`;
 function openNews(every){
   $("newsTitle").textContent=every?"What's new":NEWS[0].t;
@@ -2215,7 +2224,7 @@ function renderBody(){
     ${foodTiles(date)}${foodLog(date)}
     <div id="bodyMoved">${movedRow(date)}</div>
   </div>
-  ${tickRow(date)}
+  ${tickRow(date)}${microCard()}
   ${activities().some(a=>a.date===date)?`<div class="list" style="margin-bottom:12px">${activities().filter(a=>a.date===date).map(actItem).join("")}</div>`:""}
   <button class="btn small" style="margin-bottom:12px" data-act="act-new" data-d="${date}">🚶 + Activity</button>
   <div class="card"><div class="row between"><h3>Bodyweight</h3><span class="muted small">7-day avg: ${avg7?fmtKg(avg7)+" kg":"–"}</span></div>${directionBox()}${chart(pts)}</div>${fatCard()}${sizeCard()}${watchCard()}`;
@@ -2231,172 +2240,187 @@ function dayTargets(d){
 /* ----- food -----
    A day keeps its totals (kcal, p, c, f) as before. d.eaten lists what was logged with a tap: [name, kcal, protein, carbs, fat, hour].
    Values per 100 g: Bundeslebensmittelschlüssel (BLS) 4.0, Max Rubner-Institut, CC BY 4.0, rounded; list made with tools/foods.py. Portions are our own rule of thumb.
-   name|kcal|protein|carbs|fat|usual portion|grams|German search words */
-const FOODS=`Skyr|64|10.3|3.2|0.8|cup|150|joghurt
-Yogurt 3.5%|67|4|4.1|3.5|cup|150|joghurt naturjoghurt
-Yogurt 1.5%|62|5|6|1.6|cup|150|joghurt
-Low-fat quark|66|11.8|3.7|0.2|cup|250|magerquark topfen magertopfen
-Cottage cheese|73|11.8|3|1.2|cup|200|hüttenkäse körniger frischkäse
-Milk 3.5%|62|3.5|4|3.5|glass|200|vollmilch
-Milk 1.5%|44|3.5|3.9|1.5|glass|200|milch fettarm
-Oat drink|29|0.7|4|1|glass|200|hafermilch haferdrink
-Soy drink|30|3.2|0.4|1.3|glass|200|sojamilch
-Gouda|379|22.5|0|31.6|slice|25|käse
-Emmental|374|27.5|0|29.1|slice|25|käse emmentaler
-Mountain cheese|395|28.9|0|30.8|slice|25|bergkäse käse
-Mozzarella|259|17.1|0|21|ball|125|käse
-Feta|284|15.7|0|24.1|¼ block|50|käse schafskäse
-Parmesan|391|35.6|0.1|27.4|tbsp|10|käse
-Cream cheese|252|6.6|3.7|23.2|tbsp|25|frischkäse
-Butter|747|0.6|0.6|82.5|tsp|5|
-Egg|144|14.1|0.3|9.6|egg|55|ei eier gekocht
-Egg white|42|9.9|0.4|0|egg white|33|eiklar eiweiß
-Scrambled eggs|203|12.9|0.4|16.6|2 eggs|120|rührei eierspeis
-Fried egg|210|13.4|0.4|17.2|egg|55|spiegelei
-Oats|348|13.2|53.3|6.7|handful|40|haferflocken porridge
-Crunchy muesli|421|9|56.4|15.9|bowl|60|müsli knuspermüsli granola
-Cornflakes|376|7.2|83|0.8|bowl|40|
-Rice cake|371|8|77.5|2.4|piece|8|reiswaffel
-Bread roll|280|10.1|54|1.8|roll|60|semmel brötchen
-Wholegrain roll|282|9.9|48|3.2|roll|65|vollkornweckerl semmel brötchen
-Mixed bread|207|8.6|37.3|1.5|slice|45|brot mischbrot
-Wholegrain bread|210|7.2|38|1|slice|50|brot vollkornbrot
-Protein bread|226|23.4|11|8.2|slice|45|eiweißbrot brot
-Toast|246|7.6|45|2.8|slice|25|toastbrot
-Pretzel|282|9.1|50|4.1|pretzel|85|brezel breze laugen
-Croissant|426|8|44|23.6|piece|60|kipferl
-Tortilla wrap|296|8.8|46.6|7.8|wrap|60|
-Rice, cooked|117|3.3|24.8|0.3|cup|150|reis
-Rice, dry|351|7.9|77.1|0.6|portion|80|reis roh
-Brown rice, cooked|128|3|26.3|0.9|cup|150|naturreis reis
-Pasta, cooked|146|5.4|28.7|0.7|plate|200|nudeln spaghetti
-Pasta, dry|346|12.4|68.8|1.6|portion|100|nudeln roh spaghetti
-Wholegrain pasta, cooked|130|5.4|22.6|1.1|plate|200|vollkornnudeln
-Potatoes, boiled|76|2|15.8|0.1|medium|90|kartoffel erdäpfel
-Sweet potato, baked|152|2.1|32.4|0.8|medium|180|süßkartoffel
-Fries|239|3.4|31.1|10.7|portion|150|pommes
-Mashed potatoes|88|2.4|12.4|3|portion|200|kartoffelpüree erdäpfelpüree
-Gnocchi, cooked|140|3.6|29.1|0.5|portion|200|
-Quinoa, cooked|104|3.5|16.9|1.8|cup|150|
-Couscous, cooked|156|4.9|31.1|0.7|cup|150|
-Bulgur, cooked|152|5.5|29.1|0.9|cup|150|
-Chicken breast, cooked|140|30.3|0|2|palm|120|huhn hähnchen hendl hühnerbrust
-Chicken breast, raw|109|23.2|0|1.8|palm|150|huhn hähnchen hendl hühnerbrust roh
-Turkey breast, cooked|139|31.7|0|1.3|palm|120|pute truthahn
-Lean beef, cooked|145|30.3|0|2.7|palm|120|rind rindfleisch
-Rump steak|180|28.7|0|7.3|steak|200|rind
-Beef mince, cooked|303|26.6|0|21.9|palm|120|rinderhack faschiertes hackfleisch
-Mixed mince, cooked|333|27.1|0|24.9|palm|120|hackfleisch faschiertes
-Pork cutlet, plain|156|32.4|0|2.9|piece|130|schwein schnitzel natur
-Schnitzel, breaded|220|22.6|7.6|10.6|piece|150|schwein wiener paniert
-Ham, cooked|150|27.2|0.9|3.6|slice|20|schinken
-Turkey ham|107|23|0|1.6|slice|15|putenschinken pute
-Salami|374|23.5|0|30.9|slice|8|wurst
-Bacon, fried|310|18.7|0.6|25.9|slice|10|speck
-Vienna sausage|289|12.9|0|26.1|pair|100|frankfurter würstel wurst
-Leberkäse|295|11.8|0.2|27.4|slice|120|leberkas
-Salmon, cooked|208|23.6|0|12.6|fillet|130|lachs fisch
-Smoked salmon|170|21.2|0.2|9.2|slice|25|räucherlachs fisch
-Tuna in water|95|22.9|0|0.4|can|110|thunfisch dose fisch
-Cod, cooked|106|23.9|0|1.1|fillet|150|kabeljau dorsch fisch
-Trout, cooked|195|27.1|0|9.4|fillet|130|forelle fisch
-Shrimps|94|19.1|0|2|handful|80|garnelen
-Tofu|115|15.5|0|5.6|½ block|100|
-Lentils, cooked|119|9.1|15.5|0.7|cup|150|linsen
-Chickpeas|136|7.5|15.5|2.7|½ can|120|kichererbsen
-Kidney beans|128|8.5|15.1|1|½ can|120|bohnen
-Hummus|324|5.9|8|28.5|tbsp|25|
-Falafel|193|8.9|17|8|piece|25|
-Apple|58|0.4|11.7|0.5|medium|150|apfel
-Banana|79|1.3|15.9|0.4|medium|115|banane
-Orange|49|1|8.8|0.2|medium|150|
-Mandarin|53|1|10.1|0.3|piece|60|mandarine clementine
-Pear|58|0.3|13.2|0.3|medium|150|birne
-Strawberries|38|0.8|5.9|0.4|handful|80|erdbeeren beeren
-Blueberries|61|0.5|9.7|0.6|handful|60|heidelbeeren beeren
-Raspberries|43|1|5.2|0.3|handful|60|himbeeren beeren
-Grapes|61|0.8|12.2|0.3|handful|100|trauben weintrauben
-Kiwi|61|0.9|10.1|0.5|piece|75|
-Mango|60|0.7|12|0.5|½ mango|150|
-Pineapple|46|0.5|9.4|0.1|slice|80|ananas
-Peach|39|0.7|8|0.1|piece|115|pfirsich
-Watermelon|35|0.6|7|0.4|slice|250|wassermelone
-Dried date|356|2.6|79.3|0.4|piece|8|dattel datteln
-Avocado|132|1.4|1.4|12.5|½ avocado|75|
-Tomato|22|0.9|3.2|0.1|medium|80|tomate paradeiser
-Cucumber|16|1.1|2|0.2|¼ cucumber|100|gurke
-Bell pepper|36|1|6.2|0.2|medium|150|paprika
-Carrot|40|0.8|6.5|0.4|medium|70|karotte möhre
-Broccoli, cooked|33|3.3|2.5|0.5|fist|120|brokkoli gemüse
-Spinach, cooked|18|2.4|0.5|0.3|fist|120|spinat gemüse
-Zucchini, cooked|22|1.3|3|0.3|fist|120|gemüse
-Cauliflower, cooked|37|1.9|5.1|0.9|fist|120|karfiol blumenkohl gemüse
-Green beans, cooked|28|2.2|3.4|0.2|fist|120|fisolen bohnen gemüse
-Peas, cooked|87|5.6|12|0.5|fist|100|erbsen gemüse
-Mushrooms, cooked|39|5|4|0.4|fist|100|champignons pilze
-Sweetcorn|79|2.7|10.8|1.9|½ can|140|mais kukuruz
-Leaf salad, no dressing|18|1.5|1.7|0.2|bowl|60|salat blattsalat
-Walnuts|721|16.1|3|70.6|handful|25|walnüsse nüsse
-Almonds|544|22.3|3.9|46.6|handful|25|mandeln nüsse
-Cashews|618|21|26|47.1|handful|25|nüsse
-Peanuts, salted|614|28.7|9.9|49.2|handful|25|erdnüsse nüsse
-Hazelnuts|667|16.2|4.2|63.3|handful|25|haselnüsse nüsse
-Peanut butter|620|29|9.9|49.7|tbsp|15|erdnussmus erdnussbutter
-Flaxseed, ground|468|22.3|1.7|36.5|tbsp|10|leinsamen
-Pumpkin seeds|588|35.5|2.8|46.3|tbsp|10|kürbiskerne
-Olive oil|899|0|0|99.9|tbsp|10|olivenöl öl
-Rapeseed oil|900|0|0|100|tbsp|10|rapsöl öl
-Linseed oil|900|0|0|100|tsp|4.5|leinöl öl
-Mayonnaise|750|1.5|2.3|81.2|tbsp|15|
-Ketchup|98|1.4|21.2|0.1|tbsp|15|
-Honey|305|0.4|74.1|0|tsp|10|honig
-Jam|234|0.4|56.3|0.2|tbsp|20|marmelade konfitüre
-Nut nougat spread|530|6.9|54.8|30.6|tbsp|20|nutella nuss nougat
-Dark chocolate|563|9.1|33.7|41.3|row|20|schokolade bitter
-Milk chocolate|532|6.8|54|31.3|row|20|schokolade
-Gummy candy|312|4.8|70.7|0.3|handful|30|gummibärchen
-Potato chips|526|5.5|45.9|34.3|handful|25|kartoffelchips
-Vanilla ice cream|194|2.4|22.6|10.2|scoop|60|eis vanilleeis
-Chocolate cake|402|7.4|47.7|19.5|slice|100|kuchen schokokuchen
-Apple strudel|220|3.3|30.4|8.6|piece|150|apfelstrudel
-Kaiserschmarrn|244|8.1|23.3|12.6|portion|300|kaiserschmarren
-Pizza Margherita|238|7.8|20|13.6|pizza|350|
-Pizza salami|251|9.6|16|16|pizza|380|
-Doner kebab, chicken|199|13.1|18|7.9|kebab|350|döner kebap
-Hamburger|190|10|19.7|7.3|burger|110|
-Cheeseburger|202|10.6|18.1|9.1|burger|120|
-Lasagna|197|9.7|8.9|13.3|portion|350|lasagne
-Pasta Bolognese|164|8.3|13.9|8|plate|350|spaghetti nudeln
-Chili con carne|158|9.9|9|7.9|bowl|350|
-Beef burrito|289|11.5|35|11|burrito|300|
-Salmon sushi|126|7.3|16.4|3.2|piece|30|lachs
-Käsespätzle|155|8|16.6|5.8|portion|300|kasnocken
-Bread dumpling|179|7.5|21.7|6.6|dumpling|100|semmelknödel knödel
-Lentil soup|82|4.5|10|1.9|bowl|350|linsensuppe suppe
-Vegetable soup|25|0.9|1.9|1.3|bowl|350|gemüsesuppe suppe
-Cappuccino|50|2.9|3.2|2.8|cup|180|kaffee
-Latte macchiato|50|2.9|3.2|2.8|glass|250|kaffee
-Orange juice|41|0.8|8.5|0|glass|200|orangensaft saft
-Apple juice|44|0.1|10.6|0|glass|200|apfelsaft saft
-Cola|41|0|10.3|0|glass|250|limo
-Beer|38|0.4|2.2|0|glass|500|bier
-White wine, dry|64|0.1|0.3|0|glass|125|weißwein wein
-Red wine, dry|70|0.2|0.7|0|glass|125|rotwein wein
-Whey powder (typical)|380|76|7|6|scoop|30|proteinpulver eiweißpulver shake protein`.split("\n").map(l=>{const [name,k,p,c,f,u,g,w]=l.split("|");return {name,k:+k,p:+p,c:+c,f:+f,u,g:+g,w:w||""};});
+   name|kcal|protein|carbs|fat|usual portion|grams|German search words|micros in the order of MI */
+/* micros, only the few worth knowing from estimated food: fi fibre g, ala omega-3 from plants g, epa EPA + DHA mg, ca calcium mg, mg magnesium mg, fe iron mg, salt g.
+   Foods and meal items keep them per 100 g in "mi", an entry of a day as 7th value for what was eaten. A missing key means unknown, never 0. Tablets: d.supp={mg,epa} in mg */
+const MI=["fi","ala","epa","ca","mg","fe","salt"],MI_DEC={fi:10,ala:100,epa:1,ca:1,mg:1,fe:10,salt:100};
+const scaleMi=(m,q)=>{const o={};for(const k of MI)if(m&&m[k]>=0&&m[k]!==null)o[k]=Math.round(m[k]*q*MI_DEC[k])/MI_DEC[k];return o;};
+const FOODS=`Skyr|64|10.3|3.2|0.8|cup|150|joghurt|0.2,0,0,128,11,0,0.08
+Yogurt 3.5%|67|4|4.1|3.5|cup|150|joghurt naturjoghurt|0,0.02,0,110,11,0,0.1
+Yogurt 1.5%|62|5|6|1.6|cup|150|joghurt|0,0.01,0,114,11,0,0.14
+Low-fat quark|66|11.8|3.7|0.2|cup|250|magerquark topfen magertopfen|0,0,0,132,12,0,0.08
+Cottage cheese|73|11.8|3|1.2|cup|200|hüttenkäse körniger frischkäse|0,0.01,0,100,10,0.1,0.5
+Milk 3.5%|62|3.5|4|3.5|glass|200|vollmilch|0,0.02,0,117,11,0,0.09
+Milk 1.5%|44|3.5|3.9|1.5|glass|200|milch fettarm|0,0.01,0,121,11,0,0.09
+Oat drink|29|0.7|4|1|glass|200|hafermilch haferdrink|0.5,0.01,0,4,4,0.1,0.12
+Soy drink|30|3.2|0.4|1.3|glass|200|sojamilch|1.8,0.09,0,15,16,0.4,0.06
+Gouda|379|22.5|0|31.6|slice|25|käse|0,0.18,0,863,31,0.2,2.17
+Emmental|374|27.5|0|29.1|slice|25|käse emmentaler|0,0.18,0,1159,41,0.2,0.53
+Mountain cheese|395|28.9|0|30.8|slice|25|bergkäse käse|0,0.24,0,1100,43,0.3,0.75
+Mozzarella|259|17.1|0|21|ball|125|käse|0,0.11,19,378,13,0.1,0.47
+Feta|284|15.7|0|24.1|¼ block|50|käse schafskäse|0,0.18,29,248,17,0.1,2.39
+Parmesan|391|35.6|0.1|27.4|tbsp|10|käse|0,0.14,0,1176,43,0.4,1.67
+Cream cheese|252|6.6|3.7|23.2|tbsp|25|frischkäse|0,0.13,0,91,8,0,0.71
+Butter|747|0.6|0.6|82.5|tsp|5||0,0.55,74,14,2,0.1,0.03
+Egg|144|14.1|0.3|9.6|egg|55|ei eier gekocht|0,0.05,65,55,14,2,0.38
+Egg white|42|9.9|0.4|0|egg white|33|eiklar eiweiß|0,0,0,6,12,0,0.46
+Scrambled eggs|203|12.9|0.4|16.6|2 eggs|120|rührei eierspeis|0.1,0.7,59,55,14,1.8,0.7
+Fried egg|210|13.4|0.4|17.2|egg|55|spiegelei|0,0.71,61,54,14,1.9,0.96
+Oats|348|13.2|53.3|6.7|handful|40|haferflocken porridge|11,0.11,0,44,121,4.4,0
+Crunchy muesli|421|9|56.4|15.9|bowl|60|müsli knuspermüsli granola|7.7,0.13,0,33,81,3.1,0.53
+Cornflakes|376|7.2|83|0.8|bowl|40||4.1,0.01,0,3,15,0.4,0.15
+Rice cake|371|8|77.5|2.4|piece|8|reiswaffel|3.6,0.02,0,9,84,0.7,0.01
+Bread roll|280|10.1|54|1.8|roll|60|semmel brötchen|3.6,0.1,0,48,22,1,1.83
+Wholegrain roll|282|9.9|48|3.2|roll|65|vollkornweckerl semmel brötchen|10.7,0.1,0,30,73,2.5,1.46
+Mixed bread|207|8.6|37.3|1.5|slice|45|brot mischbrot|4.6,0.03,0,21,32,1.4,1.28
+Wholegrain bread|210|7.2|38|1|slice|50|brot vollkornbrot|10,0.04,0,25,57,1.8,1.2
+Protein bread|226|23.4|11|8.2|slice|45|eiweißbrot brot|6.5,1.2,0,99,127,3.3,0.97
+Toast|246|7.6|45|2.8|slice|25|toastbrot|5.2,0.09,0,18,24,1,1.2
+Pretzel|282|9.1|50|4.1|pretzel|85|brezel breze laugen|3.7,0.09,0,60,26,1.4,2.81
+Croissant|426|8|44|23.6|piece|60|kipferl|2.6,0.26,4,44,17,0.7,0.87
+Tortilla wrap|296|8.8|46.6|7.8|wrap|60||1.2,0.16,1,66,16,0.9,1.54
+Rice, cooked|117|3.3|24.8|0.3|cup|150|reis|0.6,0,0,24,14,0.1,0.02
+Rice, dry|351|7.9|77.1|0.6|portion|80|reis roh|2.5,0.01,0,5,40,0.3,0.04
+Brown rice, cooked|128|3|26.3|0.9|cup|150|naturreis reis|1.4,0.01,0,5,43,0.6,0
+Pasta, cooked|146|5.4|28.7|0.7|plate|200|nudeln spaghetti|1.5,0.02,0,12,20,0.9,0
+Pasta, dry|346|12.4|68.8|1.6|portion|100|nudeln roh spaghetti|3.4,0.04,0,28,53,2.7,0.01
+Wholegrain pasta, cooked|130|5.4|22.6|1.1|plate|200|vollkornnudeln|3.9,0.03,0,13,37,1,0
+Potatoes, boiled|76|2|15.8|0.1|medium|90|kartoffel erdäpfel|2,0,0,7,22,0.4,0.01
+Sweet potato, baked|152|2.1|32.4|0.8|medium|180|süßkartoffel|4,0,0,29,24,0.9,0.01
+Fries|239|3.4|31.1|10.7|portion|150|pommes|2.5,0.88,0,16,38,1.6,0.96
+Mashed potatoes|88|2.4|12.4|3|portion|200|kartoffelpüree erdäpfelpüree|0.9,0.01,1,41,17,0.6,0.29
+Gnocchi, cooked|140|3.6|29.1|0.5|portion|200||1.9,0.01,0,17,11,0.3,1.05
+Quinoa, cooked|104|3.5|16.9|1.8|cup|150||3.1,0.09,0,20,58,0.9,0.01
+Couscous, cooked|156|4.9|31.1|0.7|cup|150||2.8,0.02,0,16,30,1.2,0.01
+Bulgur, cooked|152|5.5|29.1|0.9|cup|150||3,0.02,0,14,53,0.4,0.01
+Chicken breast, cooked|140|30.3|0|2|palm|120|huhn hähnchen hendl hühnerbrust|0,0.02,9,6,31,0.7,0.13
+Chicken breast, raw|109|23.2|0|1.8|palm|150|huhn hähnchen hendl hühnerbrust roh|0,0.02,8,4,32,0.6,0.13
+Turkey breast, cooked|139|31.7|0|1.3|palm|120|pute truthahn|0,0,0,6,23,0.6,0.14
+Lean beef, cooked|145|30.3|0|2.7|palm|120|rind rindfleisch|0,0.03,0,5,29,3.7,0.17
+Rump steak|180|28.7|0|7.3|steak|200|rind|0,0.16,0,5,26,2.5,0.7
+Beef mince, cooked|303|26.6|0|21.9|palm|120|rinderhack faschiertes hackfleisch|0,0.02,0,33,20,2.6,0.15
+Mixed mince, cooked|333|27.1|0|24.9|palm|120|hackfleisch faschiertes|0,0.06,12,30,27,2.2,0.19
+Pork cutlet, plain|156|32.4|0|2.9|piece|130|schwein schnitzel natur|0,0.03,0,13,28,2.6,0.51
+Schnitzel, breaded|220|22.6|7.6|10.6|piece|150|schwein wiener paniert|0.7,0.7,5,19,24,1.8,0.53
+Ham, cooked|150|27.2|0.9|3.6|slice|20|schinken|0,0.04,0,9,13,1.1,2.08
+Turkey ham|107|23|0|1.6|slice|15|putenschinken pute|0,0.02,2,11,23,0.4,3.05
+Salami|374|23.5|0|30.9|slice|8|wurst|0,0.24,18,25,18,1.9,2.92
+Bacon, fried|310|18.7|0.6|25.9|slice|10|speck|0,0.14,15,4,15,0.5,4.8
+Vienna sausage|289|12.9|0|26.1|pair|100|frankfurter würstel wurst|0,0.23,0,12,13,0.6,2.04
+Leberkäse|295|11.8|0.2|27.4|slice|120|leberkas|0.1,0.42,20,4,15,1.6,1.5
+Salmon, cooked|208|23.6|0|12.6|fillet|130|lachs fisch|0,0.28,2038,14,26,0.3,0.08
+Smoked salmon|170|21.2|0.2|9.2|slice|25|räucherlachs fisch|0,0.19,940,7,28,0.1,2.92
+Tuna in water|95|22.9|0|0.4|can|110|thunfisch dose fisch|0,0,132,10,27,1.3,0.9
+Cod, cooked|106|23.9|0|1.1|fillet|150|kabeljau dorsch fisch|0,0,446,38,29,0.2,0.25
+Trout, cooked|195|27.1|0|9.4|fillet|130|forelle fisch|0,0.1,1260,100,33,0.5,0.14
+Shrimps|94|19.1|0|2|handful|80|garnelen|0,0.01,501,126,26,0.7,0.42
+Tofu|115|15.5|0|5.6|½ block|100||1.3,0.48,1,185,78,2.8,0.03
+Lentils, cooked|119|9.1|15.5|0.7|cup|150|linsen|7.2,0.06,0,16,22,2.1,0
+Chickpeas|136|7.5|15.5|2.7|½ can|120|kichererbsen|9.8,0.04,0,46,38,1.7,0.56
+Kidney beans|128|8.5|15.1|1|½ can|120|bohnen|11.2,0,0,41,39,2.1,0.62
+Hummus|324|5.9|8|28.5|tbsp|25||5.9,0.1,0,58,65,1.7,0.98
+Falafel|193|8.9|17|8|piece|25||7.5,0.24,0,108,52,2.5,1.26
+Apple|58|0.4|11.7|0.5|medium|150|apfel|2.3,0.04,0,5,5,0.1,0
+Banana|79|1.3|15.9|0.4|medium|115|banane|2,0.05,2,6,28,0.4,0
+Orange|49|1|8.8|0.2|medium|150||2.2,0.03,0,39,11,0.2,0.01
+Mandarin|53|1|10.1|0.3|piece|60|mandarine clementine|1.1,0.04,0,26,11,0.2,0.01
+Pear|58|0.3|13.2|0.3|medium|150|birne|2.8,0.02,0,8,6,0.1,0
+Strawberries|38|0.8|5.9|0.4|handful|80|erdbeeren beeren|2,0.1,0,16,13,0.5,0
+Blueberries|61|0.5|9.7|0.6|handful|60|heidelbeeren beeren|4.9,0.18,0,11,6,0.7,0.01
+Raspberries|43|1|5.2|0.3|handful|60|himbeeren beeren|4.7,0.07,0,13,18,0.6,0
+Grapes|61|0.8|12.2|0.3|handful|100|trauben weintrauben|1.6,0.04,0,10,7,0.4,0.01
+Kiwi|61|0.9|10.1|0.5|piece|75||3.9,0.1,0,26,14,0.2,0.01
+Mango|60|0.7|12|0.5|½ mango|150||1.7,0.07,0,25,15,0.7,0.02
+Pineapple|46|0.5|9.4|0.1|slice|80|ananas|1.4,0.01,1,17,13,0.3,0.01
+Peach|39|0.7|8|0.1|piece|115|pfirsich|1.7,0,0,6,9,0.3,0
+Watermelon|35|0.6|7|0.4|slice|250|wassermelone|0.2,0.02,1,8,8,0.3,0.01
+Dried date|356|2.6|79.3|0.4|piece|8|dattel datteln|11.2,0,0,51,51,0.6,0.01
+Avocado|132|1.4|1.4|12.5|½ avocado|75||4.1,0.1,0,14,25,0.4,0.01
+Tomato|22|0.9|3.2|0.1|medium|80|tomate paradeiser|1.3,0.01,0,10,12,0.2,0.01
+Cucumber|16|1.1|2|0.2|¼ cucumber|100|gurke|0.9,0.04,0,19,12,0.2,0.01
+Bell pepper|36|1|6.2|0.2|medium|150|paprika|2.2,0.02,0,8,14,0.4,0
+Carrot|40|0.8|6.5|0.4|medium|70|karotte möhre|2.9,0.01,0,21,12,0.4,0.06
+Broccoli, cooked|33|3.3|2.5|0.5|fist|120|brokkoli gemüse|2.7,0.15,0,35,14,0.6,0.01
+Spinach, cooked|18|2.4|0.5|0.3|fist|120|spinat gemüse|2.1,0.16,0,126,75,2.9,0.12
+Zucchini, cooked|22|1.3|3|0.3|fist|120|gemüse|0.8,0.09,0,22,16,0.4,0
+Cauliflower, cooked|37|1.9|5.1|0.9|fist|120|karfiol blumenkohl gemüse|2.4,0.1,0,19,12,0.5,0.02
+Green beans, cooked|28|2.2|3.4|0.2|fist|120|fisolen bohnen gemüse|1.9,0.06,0,66,15,0.6,0.22
+Peas, cooked|87|5.6|12|0.5|fist|100|erbsen gemüse|5.9,0.05,0,22,26,1.3,0.01
+Mushrooms, cooked|39|5|4|0.4|fist|100|champignons pilze|2.9,0,0,9,12,1.5,0.12
+Sweetcorn|79|2.7|10.8|1.9|½ can|140|mais kukuruz|3.6,0.02,0,3,18,0.3,0.37
+Leaf salad, no dressing|18|1.5|1.7|0.2|bowl|60|salat blattsalat|1.4,0.07,0,60,20,0.7,0.08
+Walnuts|721|16.1|3|70.6|handful|25|walnüsse nüsse|4.6,10.06,0,87,140,2.8,0
+Almonds|544|22.3|3.9|46.6|handful|25|mandeln nüsse|10,0.04,0,85,218,3.1,0.01
+Cashews|618|21|26|47.1|handful|25|nüsse|3,0.08,0,38,258,6.4,0.03
+Peanuts, salted|614|28.7|9.9|49.2|handful|25|erdnüsse nüsse|8.3,0.03,0,59,164,1.5,0.96
+Hazelnuts|667|16.2|4.2|63.3|handful|25|haselnüsse nüsse|7.6,0.06,0,149,163,3.4,0
+Peanut butter|620|29|9.9|49.7|tbsp|15|erdnussmus erdnussbutter|8.4,0,0,59,165,1.5,0.01
+Flaxseed, ground|468|22.3|1.7|36.5|tbsp|10|leinsamen|21.6,19.97,0,206,323,6.8,0.14
+Chia seeds|479|22.1|3.7|32.8|tbsp|10|chiasamen|40.2,19.41,0,583,306,7.6,0
+Pumpkin seeds|588|35.5|2.8|46.3|tbsp|10|kürbiskerne|8.7,0.22,0,10,285,4.9,0.07
+Olive oil|899|0|0|99.9|tbsp|10|olivenöl öl|0,0.7,0,0,1,0.1,0
+Rapeseed oil|900|0|0|100|tbsp|10|rapsöl öl|0,8.47,0,0,0,0.1,0
+Linseed oil|900|0|0|100|tsp|4.5|leinöl öl|0,52.8,0,0,0,0.1,0
+Mayonnaise|750|1.5|2.3|81.2|tbsp|15||0.6,7.39,0,7,1,0.2,0.91
+Ketchup|98|1.4|21.2|0.1|tbsp|15||1.8,0,0,19,16,0.5,1.9
+Honey|305|0.4|74.1|0|tsp|10|honig|0,0,0,5,4,0.3,0.01
+Jam|234|0.4|56.3|0.2|tbsp|20|marmelade konfitüre|1.1,0.05,0,8,6,0.3,0.01
+Nut nougat spread|530|6.9|54.8|30.6|tbsp|20|nutella nuss nougat|3.5,0.24,0,122,69,2.7,0.07
+Dark chocolate|563|9.1|33.7|41.3|row|20|schokolade bitter|10.1,0.08,44,70,198,11.5,0.02
+Milk chocolate|532|6.8|54|31.3|row|20|schokolade|3.3,0.08,30,170,76,5.1,0.19
+Gummy candy|312|4.8|70.7|0.3|handful|30|gummibärchen|1,0,0,7,0,0.2,0.14
+Potato chips|526|5.5|45.9|34.3|handful|25|kartoffelchips|4.8,0.08,0,31,63,1.4,1.59
+Vanilla ice cream|194|2.4|22.6|10.2|scoop|60|eis vanilleeis|0.3,0.03,0,80,9,0.1,0.1
+Chocolate cake|402|7.4|47.7|19.5|slice|100|kuchen schokokuchen|3.1,0.06,20,34,30,2.2,0.45
+Apple strudel|220|3.3|30.4|8.6|piece|150|apfelstrudel|3.5,0,3,15,18,0.5,0.09
+Kaiserschmarrn|244|8.1|23.3|12.6|portion|300|kaiserschmarren|1.4,0.6,30,67,13,1.1,0.18
+Pizza Margherita|238|7.8|20|13.6|pizza|350||1.9,0.71,4,111,13,0.5,0.69
+Pizza salami|251|9.6|16|16|pizza|380||1.7,0.63,6,101,13,1,1.02
+Doner kebab, chicken|199|13.1|18|7.9|kebab|350|döner kebap|1.6,0.14,3,25,23,1,1.58
+Hamburger|190|10|19.7|7.3|burger|110||1.7,0.14,2,37,18,1.1,1.26
+Cheeseburger|202|10.6|18.1|9.1|burger|120||1.5,0.14,1,90,19,1,1.5
+Lasagna|197|9.7|8.9|13.3|portion|350|lasagne|1.2,0.45,2,95,20,1,0.64
+Pasta Bolognese|164|8.3|13.9|8|plate|350|spaghetti nudeln|1.2,0.28,0,77,19,1,0.52
+Chili con carne|158|9.9|9|7.9|bowl|350||4.9,0.14,1,29,27,1.5,0.8
+Beef burrito|289|11.5|35|11|burrito|300||1.8,0.22,1,86,21,1.2,1.41
+Salmon sushi|126|7.3|16.4|3.2|piece|30|lachs|0.8,0.07,492,7,18,0.3,0.15
+Käsespätzle|155|8|16.6|5.8|portion|300|kasnocken|1.6,0.06,10,169,12,0.6,0.42
+Bread dumpling|179|7.5|21.7|6.6|dumpling|100|semmelknödel knödel|1.5,0.33,11,69,15,0.7,1.17
+Lentil soup|82|4.5|10|1.9|bowl|350|linsensuppe suppe|3.4,0.16,0,22,25,1.5,0.72
+Vegetable soup|25|0.9|1.9|1.3|bowl|350|gemüsesuppe suppe|0.9,0.11,0,13,8,0.3,0.6
+Cappuccino|50|2.9|3.2|2.8|cup|180|kaffee|0.1,0.02,0,95,17,0,0.07
+Latte macchiato|50|2.9|3.2|2.8|glass|250|kaffee|0.1,0.02,0,95,17,0,0.07
+Orange juice|41|0.8|8.5|0|glass|200|orangensaft saft|0.3,0,0,20,10,0.1,0.01
+Apple juice|44|0.1|10.6|0|glass|200|apfelsaft saft|0.3,0,0,5,4,0.2,0.01
+Cola|41|0|10.3|0|glass|250|limo|0,0,0,1,0,0,0
+Beer|38|0.4|2.2|0|glass|500|bier|0,0,0,5,9,0,0
+White wine, dry|64|0.1|0.3|0|glass|125|weißwein wein|0,0,0,8,7,0.1,0.01
+Red wine, dry|70|0.2|0.7|0|glass|125|rotwein wein|0,0,0,6,8,0.2,0
+Whey powder (typical)|380|76|7|6|scoop|30|proteinpulver eiweißpulver shake protein`.split("\n").map(l=>{const [name,k,p,c,f,u,g,w,m]=l.split("|");return {name,k:+k,p:+p,c:+c,f:+f,u,g:+g,w:w||"",...(m?{mi:Object.fromEntries(m.split(",").map((v,i)=>[MI[i],+v]))}:{})};});
 const TICKS=[["veg","🥦 Veg & fruit"],["d3","☀️ Vitamin D3"],["k2","🥬 Vitamin K2"],["o3","🐟 Omega-3"],["crea","💪 Creatine"],["mag","🌰 Magnesium"],["h2o","💧 Water"],["shake","🥤 Shake"]],TICKS_ON=["veg","d3","k2","o3","crea"];
 const SIZES=[["Snack",250],["Small",400],["Normal",650],["Big",900],["Huge",1300]],PALMS=[["Hardly any",10],["1 palm",30],["2 palms",60]];
 const r1=v=>Math.round(v*10)/10;
 const kcalP=v=>`${Math.round(v.k).toLocaleString("en-GB")} kcal · ${Math.round(v.p)} g protein`;
 const HALF=" (½)";
+// meals saved before micros existed: the built-in food with the same name and calories still knows them
+const miOf=x=>x.mi||(FOODS.find(f=>f.name===x.n&&f.k===x.k)||{}).mi;
+const withMi=(v,m,q)=>{const mi=m&&scaleMi(m,q);return mi&&Object.keys(mi).length?{...v,mi}:v;};
 const itemVal=x=>{const q=(x.g||0)/100;return {k:x.k*q,p:x.p*q,c:x.c*q,f:x.f*q};};
+// a nutrient of a meal counts as known if the items that have it make up 80% of the calories
+function sumMi(l){
+  const all=l.map(x=>({k:itemVal(x).k,q:(x.g||0)/100,m:miOf(x)})),kcal=all.reduce((n,x)=>n+x.k,0),o={};
+  for(const k of MI){const has=all.filter(x=>x.m&&x.m[k]>=0);if(has.length&&has.reduce((n,x)=>n+x.k,0)>=kcal*.8)o[k]=has.reduce((n,x)=>n+x.m[k]*x.q,0);}
+  return scaleMi(o,1);
+}
 const WHOLE=/^(egg|egg white|slice|piece|roll|pair|dumpling|tsp|tbsp)$/; // stepped one by one, the rest in halves
-const sumItems=l=>l.map(itemVal).reduce((a,v)=>({k:a.k+v.k,p:a.p+v.p,c:a.c+v.c,f:a.f+v.f}),{k:0,p:0,c:0,f:0});
-const asItem=(x,g=x.g)=>({n:x.name,g,k:x.k,p:x.p,c:x.c,f:x.f,u:x.u,s:x.g}); // values stay with the item, so later changes to a food never rewrite a saved meal
-const whole=(n,v)=>({n,g:100,k:v.k,p:v.p,c:v.c,f:v.f,u:"serving",s:100}); // a meal without grams: 100 "g" = one serving
+const sumItems=l=>withMi(l.map(itemVal).reduce((a,v)=>({k:a.k+v.k,p:a.p+v.p,c:a.c+v.c,f:a.f+v.f}),{k:0,p:0,c:0,f:0}),sumMi(l),1);
+const scaleVal=(v,q)=>withMi({k:v.k*q,p:v.p*q,c:v.c*q,f:v.f*q},v.mi,q);
+const asItem=(x,g=x.g)=>({n:x.name,g,k:x.k,p:x.p,c:x.c,f:x.f,u:x.u,s:x.g,...(x.mi?{mi:x.mi}:{})}); // values stay with the item, so later changes to a food never rewrite a saved meal
+const whole=(n,v)=>({n,g:100,k:v.k,p:v.p,c:v.c,f:v.f,u:"serving",s:100,...(v.mi?{mi:v.mi}:{})}); // a meal without grams: 100 "g" = one serving
 const dayRec=date=>db[dayId(date)]||{id:dayId(date),kind:"day",date};
 const eatenOn=date=>(db[dayId(date)]||{}).eaten||[];
 const dayBefore=date=>{const d=new Date(date+"T12:00:00");d.setDate(d.getDate()-1);return dstr(d);};
-const eatVal=e=>({k:e[1]||0,p:e[2]||0,c:e[3]||0,f:e[4]||0});
+const eatVal=e=>({k:e[1]||0,p:e[2]||0,c:e[3]||0,f:e[4]||0,...(e[6]&&typeof e[6]==="object"?{mi:e[6]}:{})});
 const MACRO=[["kcal","k",20000],["p","p",2000],["c","c",3000],["f","f",2000]];
 function logFood(date,list,msg){
   const d=dayRec(date),h=new Date().getHours(),goal=num(settings().p),was=num(d.p)||0,hit=goal&&was<goal&&was+list.reduce((n,x)=>n+x[1].p,0)>=goal;
@@ -2404,7 +2428,7 @@ function logFood(date,list,msg){
   undoable(d,msg+(hit?" · protein target hit 💪":""),()=>{
     for(const [n,v] of list){
       for(const [a,b,max] of MACRO)d[a]=lim((a==="kcal"?Math.round:r1)((num(d[a])||0)+v[b]),max);
-      d.eaten=[...(d.eaten||[]),[n.slice(0,60),Math.round(v.k),r1(v.p),r1(v.c),r1(v.f),h]];}});
+      d.eaten=[...(d.eaten||[]),[n.slice(0,60),Math.round(v.k),r1(v.p),r1(v.c),r1(v.f),h,...(v.mi?[scaleMi(v.mi,1)]:[])]];}});
   if(hit)confetti();
 }
 function unlogFood(date,i){
@@ -2418,7 +2442,7 @@ function quickFood(){
   for(const x of all("meal"))m.set(key(x.name),{n:x.name,v:sumItems(x.items||[]),meal:x.id,s:1});
   for(const d of all("day"))if(d.date>=from&&d.date<=today())for(const e of d.eaten||[]){
     const half=e[0].endsWith(HALF),n=half?e[0].slice(0,-HALF.length):e[0],x=eatVal(e),k=key(n),o=m.get(k)||{n,s:0},gap=Math.abs((e[5]??12)-h);o.s+=Math.min(gap,24-gap)<=2?3:1;
-    if(!o.meal&&!(o.at>d.date)){o.at=d.date;o.v=half?{k:x.k*2,p:x.p*2,c:x.c*2,f:x.f*2}:x;}m.set(k,o);}
+    if(!o.meal&&!(o.at>d.date)){o.at=d.date;o.v=half?scaleVal(x,2):x;}m.set(k,o);}
   return [...m.values()].sort((a,b)=>b.s-a.s||a.n.localeCompare(b.n));
 }
 const dayNo30=()=>{const d=new Date();d.setDate(d.getDate()-30);return dstr(d);};
@@ -2440,7 +2464,57 @@ function tickRow(date){
   const on=(db[dayId(date)]||{}).ticks||[],mine=settings().ticks||TICKS_ON,l=tickEdit?TICKS:TICKS.filter(([k])=>mine.includes(k)||on.includes(k)),n=mine.filter(k=>on.includes(k)).length;
   return `<div class="card"><div class="row between" style="margin-bottom:10px"><h3>Daily ticks</h3><button class="btn small ghost" data-act="tick-edit">${tickEdit?"Done":"Choose"}</button></div>
     <div class="chips wrap">${l.map(([k,t])=>`<button class="chip" data-act="tick" data-k="${k}" data-d="${date}" aria-pressed="${(tickEdit?mine:on).includes(k)}">${t}</button>`).join("")}</div>
-    <p class="small muted" style="margin:8px 0 0">${tickEdit?"Pick what matters to you. Your past ticks stay.":n&&n===mine.length?"All done. Queen M approves. Barely.":"No counting vitamins. Tick it, done."}</p></div>`;
+    <p class="small muted" style="margin:8px 0 0">${tickEdit?"Pick what matters to you. Your past ticks stay.":n&&n===mine.length?"All done. Queen M approves. Barely.":"No counting vitamins. Tick it, done."}</p>${tickEdit?"":suppRow(date,on)}</div>`;
+}
+// tablets stay apart from food; the amount is remembered from last time
+const SUPP={mag:["mg","Magnesium in it",250,"More than 250 mg a day from tablets can upset your stomach (EFSA limit)."],o3:["epa","EPA + DHA in it",5000,"More than 5,000 mg a day is over the EFSA limit."]};
+const suppRow=(date,on)=>Object.keys(SUPP).filter(k=>on.includes(k)).map(k=>{const [f,l,max,say]=SUPP[k],v=((db[dayId(date)]||{}).supp||{})[f];
+  return `<div class="supp"><label for="supp-${f}">${l}</label><input id="supp-${f}" inputmode="numeric" autocomplete="off" data-supp="${f}" data-d="${date}" value="${esc(v??"")}" placeholder="?"><small class="muted">mg</small></div>${v>max?`<p class="note" style="margin:8px 0 0">${say}</p>`:""}`;}).join("");
+function suppTick(d,k,on){
+  if(!SUPP[k])return;const f=SUPP[k][0],s={...(d.supp||{})};
+  if(!on)delete s[f];else if(s[f]==null){const l=all("day").filter(x=>x.date<d.date&&x.supp&&x.supp[f]>0).sort((a,b)=>b.date.localeCompare(a.date))[0];if(l)s[f]=l.supp[f];}
+  if(Object.keys(s).length)d.supp=s;else delete d.supp;
+}
+
+/* ----- micros: fibre today as a number, the rest only as a light for the last 7 finished days, because food values are estimates -----
+   Reference values: fibre, calcium, magnesium, iron, salt DGE/ÖGE (iron 2024, magnesium and fibre 2021); omega-3 EFSA 2010 (0.5% of energy, 250 mg).
+   Own rules of thumb: a day counts for a nutrient if 80% of its calories have a value; 3 such days for a light; enough = 80% of the reference, low = under half. */
+const MICRO=[
+  ["fi","Fibre","g","Lentils, wholegrain pasta and raspberries do the heavy lifting."],
+  ["ala","Omega-3 from plants","g","A teaspoon of linseed oil or a handful of walnuts settles it."],
+  ["epa","Omega-3 from fish","mg","One salmon dinner covers the whole week."],
+  ["ca","Calcium","mg","Yogurt, hard cheese, tofu."],
+  ["mg","Magnesium","mg","Oats, nuts, wholegrain pasta."],
+  ["fe","Iron","mg","Lentils, lean beef, oats."],
+  ["salt","Salt","g","Bread, cheese, sausage and kebab carry most of it."]];
+function microRef(){const s=settings(),w=num(s.sex)===1;return {fi:30,ala:r1((num(s.kcal)||2400)*.005/9),epa:250,ca:1000,mg:w?300:350,fe:w?16:11,salt:6};}
+// entries without values: the same food or meal by name, if calories and protein fit together
+function entryMi(e){
+  if(e[6]&&typeof e[6]==="object")return e[6];
+  const half=e[0].endsWith(HALF),n=half?e[0].slice(0,-HALF.length):e[0],m=all("meal").find(x=>x.name===n),v=m?sumItems(m.items||[]):[...all("food"),...FOODS].find(x=>x.name===n);
+  if(!v||!v.mi||!(v.k>0)||!(e[1]>0))return null;const q=e[1]/v.k;return Math.abs(v.p*q-(e[2]||0))<=Math.max(2,(e[2]||0)*.15)?scaleMi(v.mi,q):null;
+}
+function microDay(date){
+  const d=db[dayId(date)]||{},l=eatenOn(date).map(e=>[e[1]||0,entryMi(e)]),kcal=Math.max(num(d.kcal)||0,l.reduce((n,x)=>n+x[0],0)),o={};
+  for(const k of MI){const has=l.filter(x=>x[1]&&x[1][k]>=0);if(has.length)o[k]={v:has.reduce((n,x)=>n+x[1][k],0),share:kcal?Math.min(1,has.reduce((n,x)=>n+x[0],0)/kcal):1};}
+  return o;
+}
+function microWeek(){
+  const ks=all("day").filter(d=>num(d.kcal)>0&&dayNo(d.date)<=28).map(d=>num(d.kcal)).sort((a,b)=>a-b),half=(ks[ks.length>>1]||0)/2,out={};let tab={mg:0,epa:0},days=0;
+  for(let n=1;n<=7;n++){const date=daysBack(n),d=db[dayId(date)];if(!d||!(num(d.kcal)>half))continue; // half-logged days would look like a shortage
+    days++;for(const k in tab)tab[k]+=(d.supp||{})[k]||0;const m=microDay(date);
+    for(const k in m)if(m[k].share>=.8){const x=out[k]||(out[k]={n:0,v:0});x.n++;x.v+=m[k].v/m[k].share;}}
+  for(const k in out)out[k].v/=out[k].n;for(const k in tab)tab[k]=days?tab[k]/days:0;return {m:out,tab,days};
+}
+function microCard(){
+  const w=microWeek(),t=microDay(today());if(!Object.keys(w.m).length&&!Object.keys(t).length)return "";
+  const ref=microRef(),nf=v=>v>=100?(Math.round(v/10)*10).toLocaleString("en-GB"):String(v>=10?Math.round(v):r1(v));
+  return `<div class="card micro"><div class="row between"><h3>Micros</h3><span class="small muted">last 7 full days</span></div>${MICRO.map(([k,name,u,tip])=>{
+    const x=w.m[k],tab=w.tab[k]||0;
+    if(!x||x.n<3)return `<div class="mrow"><i class="lamp"></i><b>${name}</b><small>${x?x.n:0} of 3 days logged</small></div>`;
+    const v=x.v+tab,p=v/ref[k],salt=k==="salt",c=salt?(p<=1?"g":p<=1.5?"y":"r"):p>=.8?"g":p>=.5?"y":"r",say=salt?{g:"fine",y:"a bit much",r:"a lot"}[c]:{g:"fine",y:"a bit low",r:"low"}[c];
+    return `<div class="mrow"><i class="lamp ${c}"></i><b>${name}</b><small><b>${say}</b> · ≈ ${nf(v)} of ${salt?"max ":""}${nf(ref[k])} ${u}</small>${c==="g"?"":`<p>${tip}</p>`}${tab>=1?`<p>${nf(tab)} ${u} of it from tablets.</p>`:""}</div>`;}).join("")}
+    <p class="small muted" style="margin:10px 0 0">Rough, because food values are estimates. Vitamin D, B12 and iron stores show in a blood test, not here.</p></div>`;
 }
 /* the dialog: a plate that you fill from quick meals, foods or a rough guess */
 let plate=null;
@@ -2466,7 +2540,7 @@ function drawEat(){
     $("eatBody").innerHTML=`<input ${lab?"hidden":""} id="eatQ" type="search" placeholder="Search in English or German" autocomplete="off" value="${esc(P.q)}"><div class="picklist" ${lab?"hidden":""} id="eatList" style="max-height:${P.items.length?25:40}vh"></div>
       <details id="ownBox" ${P.own?"open":""}><summary class="muted small">${P.own?P.own.id?"Change your food":"Copy the label once":"Not in the list? Copy the label once"}</summary><form id="ownFood" class="dlg" style="padding:8px 0">
         <label>Name<input name="name" required maxlength="50" value="${esc((P.own||{}).name||"")}"></label>
-        <div class="grid2">${[["k","Calories per 100 g"],["p","Protein per 100 g"],["c","Carbs (optional)"],["f","Fat (optional)"]].map(([k,l])=>`<label>${l}<input name="${k}" inputmode="decimal" autocomplete="off" ${k==="k"||k==="p"?"required":""} value="${esc((P.own||{})[k]??"")}"></label>`).join("")}<label>Your portion in g<input name="g" inputmode="decimal" autocomplete="off" value="${esc((P.own||{}).g??"")}" placeholder="100"></label></div>${P.own&&P.own.code?`<p class="small muted" style="margin:0">Barcode ${esc(P.own.code)} stays with it, so it scans next time.</p>`:""}
+        <div class="grid2">${[["k","Calories per 100 g"],["p","Protein per 100 g"],["c","Carbs (optional)"],["f","Fat (optional)"],["fi","Fibre (optional)"],["salt","Salt (optional)"]].map(([k,l])=>`<label>${l}<input name="${k}" inputmode="decimal" autocomplete="off" ${k==="k"||k==="p"?"required":""} value="${esc((P.own||{})[k]??((P.own||{}).mi||{})[k]??"")}"></label>`).join("")}<label>Your portion in g<input name="g" inputmode="decimal" autocomplete="off" value="${esc((P.own||{}).g??"")}" placeholder="100"></label></div>${P.own&&P.own.code?`<p class="small muted" style="margin:0">Barcode ${esc(P.own.code)} stays with it, so it scans next time.</p>`:""}
         <div class="row between"><button class="btn">${P.own&&P.own.id?"Save changes":"Save & add"}</button>${P.own&&P.own.id?`<button type="button" class="btn small ghost danger" data-act="own-del">Delete</button>`:""}</div></form></details>`;
     drawFoods();
   }else{
@@ -2509,7 +2583,7 @@ function eatLog(){
 function quickTap(q,half,date){
   if(!q)return;const open=$("eat").open,k=half?.5:1;
   if(open&&plate.items.length){const m=q.meal&&db[q.meal];plate.items.push(...(m?m.items.map(x=>({...x,g:x.g*k})):[{...whole(q.n,q.v),g:100*k}]));drawEat();return;}
-  const d=open?plate.date:date,v={k:q.v.k*k,p:q.v.p*k,c:q.v.c*k,f:q.v.f*k};if(open)$("eat").close();
+  const d=open?plate.date:date,v=scaleVal(q.v,k);if(open)$("eat").close();
   logFood(d,[[q.n+(half?HALF:""),v]],`${q.n}${half?HALF:""}: ${Math.round(v.k)} kcal`);
 }
 function saveMeal(){const m=db[plate.meal],l=plateItems();if(!m||!l.length)return;$("eat").close();undoable(m,"Meal saved",()=>{m.name=freeName("meal",plate.name.trim()||m.name,m.id);m.items=l;});}
@@ -2517,7 +2591,7 @@ function saveMeal(){const m=db[plate.meal],l=plateItems();if(!m||!l.length)retur
 /* ----- barcode scanner -----
    Reads the code on the phone (zxing-wasm, MIT, files in scan/, loaded on first use), then asks Open Food Facts for that number. Only the number leaves the phone.
    A product you add is kept as your own food with its code, so it scans without internet the next time. */
-const OFF="https://world.openfoodfacts.org",OFF_FIELDS="code,product_name,product_name_en,product_name_de,brands,quantity,nutriments,serving_quantity,nutriscore_grade,nova_group,additives_tags,allergens_tags,ingredients_n,ingredients_analysis_tags";
+const OFF="https://world.openfoodfacts.org",OFF_FIELDS="code,product_name,product_name_en,product_name_de,brands,quantity,nutriments,serving_quantity,nutriscore_grade,nova_group,additives_tags,allergens_tags,ingredients_n,ingredients_analysis_tags"; // nutriments are grams per 100 g, minerals too
 const E_NO={100:"curcumin",101:"riboflavin",120:"carmine",133:"brilliant blue",140:"chlorophyll",150:"caramel colour",160:"carotenoids",162:"beetroot red",163:"anthocyanins",170:"calcium carbonate",171:"titanium dioxide",200:"sorbic acid",202:"potassium sorbate",211:"sodium benzoate",220:"sulphur dioxide",223:"sodium metabisulphite",250:"sodium nitrite",252:"potassium nitrate",260:"acetic acid",262:"sodium acetates",270:"lactic acid",290:"carbon dioxide",296:"malic acid",300:"vitamin C",301:"sodium ascorbate",306:"vitamin E",316:"sodium erythorbate",322:"lecithins",325:"sodium lactate",330:"citric acid",331:"sodium citrates",332:"potassium citrates",333:"calcium citrates",338:"phosphoric acid",339:"sodium phosphates",340:"potassium phosphates",341:"calcium phosphates",392:"rosemary extract",401:"sodium alginate",406:"agar",407:"carrageenan",410:"locust bean gum",412:"guar gum",414:"gum arabic",415:"xanthan gum",417:"tara gum",418:"gellan gum",420:"sorbitol",421:"mannitol",422:"glycerol",440:"pectins",450:"diphosphates",451:"triphosphates",452:"polyphosphates",460:"cellulose",461:"methyl cellulose",466:"cellulose gum",471:"mono- and diglycerides",472:"esters of mono- and diglycerides",476:"PGPR",492:"sorbitan tristearate",500:"baking soda",501:"potassium carbonates",503:"ammonium carbonates",504:"magnesium carbonates",509:"calcium chloride",516:"calcium sulphate",551:"silicon dioxide",621:"MSG",627:"disodium guanylate",631:"disodium inosinate",635:"ribonucleotides",901:"beeswax",903:"carnauba wax",904:"shellac",950:"acesulfame K",951:"aspartame",952:"cyclamate",954:"saccharin",955:"sucralose",960:"stevia",965:"maltitol",967:"xylitol",968:"erythritol"};
 const NOVA=["","Hardly processed","Cooking ingredient","Processed","Ultra-processed"];
 let zxP=null,camRun=0,camStream=null;
@@ -2571,6 +2645,9 @@ function offProduct(code,p){
     drink:/\d\s*(ml|cl|dl|l|litres?|liters?)\b/i.test(p.quantity||""),sugar:g("sugars"),salt:g("salt"),sat:g("saturated-fat"),fat:g("fat"),ns:/^[a-e]$/.test(p.nutriscore_grade||"")?p.nutriscore_grade:null,nova:NOVA[p.nova_group]?+p.nova_group:null,
     add:(p.additives_tags||[]).map(t=>String(t).replace(/^..:/,"").toUpperCase()).filter((e,i,l)=>l.indexOf(e)===i&&!(/[A-Z]$/.test(e)&&l.includes(e.replace(/[A-Z]+$/,"")))),known:p.ingredients_n>0,al:(p.allergens_tags||[]).map(t=>String(t).replace(/^..:/,"").replace(/-/g," ")),ana:p.ingredients_analysis_tags||[]};
   for(const m of ["p","c","f"])if(x[m]!=null)x[m]=r1(x[m]);
+  // most labels only name fibre and salt; amounts no food has are typing errors
+  const mi={};for(const [k,n,q,max] of [["fi","fiber",1,95],["salt","salt",1,100],["ca","calcium",1e3,3e3],["mg","magnesium",1e3,1e3],["fe","iron",1e3,60],["ala","alpha-linolenic-acid",1,60]]){const v=g(n);if(v!=null&&v*q<=max)mi[k]=v*q;}
+  if(Object.keys(mi).length)x.mi=scaleMi(mi,1);
   x.full=x.k!=null&&x.p!=null;x.odd=x.full&&(x.k>930||(x.p||0)+(x.c||0)+(x.f||0)>105||4*((x.p||0)+(x.c||0))+9*(x.f||0)>x.k*1.35+25);
   return x;
 }
@@ -2619,11 +2696,12 @@ function drawScan(){
 }
 function scanAdd(){
   const s=plate.scan,x=s.x;let f=s.own&&db[s.own.id];
-  if(!f){f={id:"f"+uid(),kind:"food",name:freeName("food",x.name||`Product ${x.code}`),k:x.k,p:x.p||0,c:x.c||0,f:x.f||0,u:"portion",g:x.g,code:x.code};put(f);}
+  if(!f){f={id:"f"+uid(),kind:"food",name:freeName("food",x.name||`Product ${x.code}`),k:x.k,p:x.p||0,c:x.c||0,f:x.f||0,u:"portion",g:x.g,code:x.code,...(x.mi?{mi:x.mi}:{})};put(f);}
+  else if(!f.mi&&x.mi){f.mi=x.mi;put(f);}
   plate.items.push(asItem(f));plate.scan={st:"added"};drawScan();drawPlate();
 }
 // the label form, already filled with what is known; the number is kept with it
-function scanLabel(){const s=plate.scan,x=s.x||{};plate.own={name:x.name||"",k:x.k,p:x.p,c:x.c,f:x.f,g:x.g,code:s.code};plate.tab="food";drawEat();$("ownBox").scrollIntoView({block:"nearest"});}
+function scanLabel(){const s=plate.scan,x=s.x||{};plate.own={name:x.name||"",k:x.k,p:x.p,c:x.c,f:x.f,g:x.g,code:s.code,...(x.mi?{mi:x.mi}:{})};plate.tab="food";drawEat();$("ownBox").scrollIntoView({block:"nearest"});}
 document.addEventListener("visibilitychange",()=>{if(!plate||plate.tab!=="scan"||!plate.scan||plate.scan.st!=="cam"||!$("eat").open)return;if(document.hidden)camStop();else drawScan();});
 $("eat").addEventListener("close",camStop);
 
@@ -2834,7 +2912,7 @@ document.addEventListener("click",e=>{
     case "tick-edit":tickEdit=!tickEdit;render();break;
     case "tick":{const k=b.dataset.k,flip=l=>l.includes(k)?l.filter(x=>x!==k):[...l,k];
       if(tickEdit){const s=Object.assign(settings(),{id:"settings",kind:"settings"});s.ticks=flip(s.ticks||TICKS_ON);put(s);}
-      else{const d=dayRec(b.dataset.d);d.ticks=flip(d.ticks||[]);put(d);}
+      else{const d=dayRec(b.dataset.d);d.ticks=flip(d.ticks||[]);suppTick(d,k,d.ticks.includes(k));put(d);}
       render();break;}
     case "act-new":openAct(null,b.dataset.d,b.dataset.cardio?(activities().find(x=>["stair","sbike","ellip","row","run"].includes(x.type))||{type:"stair"}).type:"");break;
     case "seg-add":{const l=actDraft.seg||(actDraft.seg=[[actDraft.min||null,null]]);if(l.length<12)l.push([null,null]);drawAct();document.querySelector(`[data-sg="${l.length-1}"]`).focus();break;}
@@ -2907,6 +2985,7 @@ document.addEventListener("change",e=>{
     d[t.dataset.day]=t.dataset.day==="note"?t.value.slice(0,500):lim(num(t.value),{weight:400,kcal:20000,p:2000,c:3000,f:2000,sleep:24,steps:200000,rhr:250,hrv:400,bb:100}[t.dataset.day]);put(d);toast("Saved");
     dayTargets(d);$("bodyMoved").innerHTML=movedRow(date);const el=document.querySelector("#v-body .eaten");if(el)el.outerHTML=foodLog(date);return;}
   if(t.dataset.set!==undefined){const s=Object.assign(settings(),{id:"settings",kind:"settings"});s[t.dataset.set]=lim(num(t.value),{height:250,age:120,rest:3600,restIso:3600,kcal:20000,p:2000,c:3000,f:2000,pledge:7}[t.dataset.set]??9);if(s[t.dataset.set]!=null&&t.tagName!=="SELECT")t.value=s[t.dataset.set];put(s);toast("Saved");if(t.tagName==="SELECT")render();return;}
+  if(t.dataset.supp!==undefined){const d=dayRec(t.dataset.d),v=lim(num(t.value),20000),s={...(d.supp||{})};if(v>0)s[t.dataset.supp]=Math.round(v);else delete s[t.dataset.supp];if(Object.keys(s).length)d.supp=s;else delete d.supp;put(d);render();return;}
   if(t.id==="bodyDate"){if(t.value&&t.value<"2000")return;bodyDate=t.value&&t.value<today()?t.value:null;render();return;}
   if(t.dataset.exnote!==undefined){const a=cur();if(!a)return;a.exercises[+t.dataset.exnote].note=t.value.slice(0,300);put(a);return;}
   if(t.dataset.wknote!==undefined){const a=cur();if(!a)return;a.note=t.value.slice(0,1000);put(a);return;}
@@ -2946,6 +3025,8 @@ $("eat").addEventListener("submit",e=>{
   if(f.id==="codeForm"){const c=codeOf(f.code.value);if(c)lookUp(c);else{const m=$("scanErr");m.hidden=false;m.textContent="Check the number: the 8 or 13 digits below the bars.";f.code.focus();}return;}
   const v=(k,m)=>r1(lim(num(f[k].value),m)||0),k=v("k",900),own=plate.own,old=own&&own.id?own:null;
   const x={...(old||{}),...(own&&own.code?{code:own.code}:{}),id:old?old.id:"f"+uid(),kind:"food",name:f.name.value.trim(),k,p:v("p",100),c:v("c",100),f:v("f",100),u:"portion",g:v("g",2000)||100};
+  const mi={...((own||{}).mi||{})};for(const n of ["fi","salt"]){const y=lim(num(f[n].value),100);if(y==null)delete mi[n];else mi[n]=y;}
+  if(Object.keys(mi).length)x.mi=mi;else delete x.mi;
   if(!x.name||!k){toast("Name and calories, please");f[x.name?"k":"name"].focus();return;}
   if(4*(x.p+x.c)+9*x.f>k*1.35+25){toast("That does not add up. Check the label.");f.k.focus();return;}
   x.name=freeName("food",x.name,x.id);put(x);if(!old)plate.items.push(asItem(x));plate.own=null;plate.q="";drawEat();
