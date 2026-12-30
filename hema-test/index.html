@@ -108,6 +108,8 @@ input:focus,select:focus,textarea:focus,.btn:focus-visible{outline:2px solid var
 .login{display:grid;justify-items:center;align-items:center;min-height:100vh;min-height:100svh;box-sizing:border-box;padding:calc(20px + env(safe-area-inset-top)) 20px calc(20px + env(safe-area-inset-bottom))}
 body.signedout>:not(.login):not(.toast):not(svg):not(script){display:none!important}
 
+body.moved>:not(#moved):not(svg):not(script){display:none!important}
+#moved{gap:12px;align-content:center;text-align:center} #moved>*{width:min(380px,100%);margin:0} #moved .mascot{width:120px;height:auto} #moved ol{text-align:left;padding-left:22px;display:grid;gap:8px}
 .login[hidden]{display:none}
 .login form{display:grid;gap:12px;width:min(380px,100%)}
 .login .mascot{width:clamp(110px,20svh,180px);height:auto;justify-self:center}
@@ -576,6 +578,7 @@ textarea{resize:none;max-height:38vh}
     <p class="muted small" id="loginMsg" role="status"></p>
   </form>
 </div>
+<div id="moved" class="login" hidden></div>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="config.js"></script>
@@ -2200,7 +2203,7 @@ function openNews(every){
 }
 // after a sync, so a message read on the phone does not come again on the iPad; never during a workout
 function maybeNews(){
-  if(!PB.ok()||(db.meta&&db.meta.news===NEWS[0].v)||view!=="today"||(active()&&active().start)||clock()||document.querySelector("dialog[open]")||(document.activeElement&&document.activeElement.matches("input,textarea,select")))return;
+  if(MOVED||!PB.ok()||(db.meta&&db.meta.news===NEWS[0].v)||view!=="today"||(active()&&active().start)||clock()||document.querySelector("dialog[open]")||(document.activeElement&&document.activeElement.matches("input,textarea,select")))return;
   newsSeen=(db.meta||{}).news||"1.6";put(Object.assign({id:"meta",kind:"meta",seen:[]},db.meta||{},{news:NEWS[0].v}));openNews();setTimeout(flexMascots,300);
 }
 
@@ -3201,10 +3204,25 @@ async function push(){
   }
   if(bad)throw bad;
 }
+/* This address has moved (config.js: moved:"https://..."): first send what is still only on this device, then only point to the new address.
+   Nothing is deleted here. A workout or clock that is running may finish first. */
+const MOVED=CFG.backend==="supabase"&&/^https:\/\/[a-z0-9.-]+$/.test(CFG.moved||"")?CFG.moved:"";
+function movedPage(){
+  if(!MOVED)return;const n=unsynced(),a=active(),busy=PB.ok()&&(clock()||(a&&a.start&&Date.now()-a.start<216e5)),other=Object.keys(parked()).length,wait=n||other;
+  if(busy||(!PB.ok()&&wait)){ // signed out with entries left: the login stays, only it can send them
+    document.body.classList.remove("moved");$("moved").hidden=true;
+    if(!busy&&!$("loginMsg").textContent.startsWith("Hema has moved"))$("loginMsg").textContent="Hema has moved. Some entries are still only on this device: sign in here once more to send them.";return;}
+  document.querySelectorAll("dialog[open]").forEach(d=>d.close());
+  const host=MOVED.slice(8),h=`<svg class="mascot" viewBox="0 0 200 190" aria-hidden="true"><use href="#mascot"/></svg><h2>Hema has moved</h2>${n?`<p><b>${n} ${n===1?"entry is":"entries are"} still only on this device.</b> ${navigator.onLine?"Sending now, stay here for a moment.":"Get a connection and open this page again."}</p>`
+    :other?`<p><b>Someone else who used this device still has entries only here.</b> Sign out, then they sign in once to send them.</p><button class="btn primary" data-act="logout">Sign out</button>`
+    :`<p>Everything from this device is sent. Mr. Hema already carried the weights over.</p><a class="btn primary" style="text-decoration:none" href="${MOVED}/">Open ${esc(host)}</a><ol class="small"><li>Open it in your browser and add it to your home screen.</li><li>Sign in with the same name and password.</li><li>Something missing there? Sign out and in once, that fetches the rest.</li><li>All there? Then this old icon can go.</li></ol>`}`;
+  if($("moved").dataset.n!==[n,other,navigator.onLine].join()){$("moved").dataset.n=[n,other,navigator.onLine].join();$("moved").innerHTML=h;}
+  document.body.classList.add("moved");$("moved").hidden=false;
+}
 let syncing=false,syncAgain=false,syncT=null;
 const setSync=t=>{$("syncStatus").textContent=t;};
 async function syncNow(){
-  if(!PB.ok()||!navigator.onLine){setSync(PB.ok()?"Offline – saved on device":"");return;}
+  if(!PB.ok()||!navigator.onLine){setSync(PB.ok()?"Offline – saved on device":"");movedPage();return;}
   flushLazy();
   if(syncing){syncAgain=true;return;}
   syncing=true;
@@ -3215,7 +3233,7 @@ async function syncNow(){
     saveSst();await push();stkOn=true;maybeNews();stickerCheck();syncPartner().catch(e=>console.warn("team:",e));
     setSync("Synced "+new Date().toLocaleTimeString("en-GB",{hour:"2-digit",minute:"2-digit"}));
   }catch(e){console.warn("sync:",e);const n=unsynced();setSync(n?`${n} waiting – saved on device`:"Sync failed – retrying");}
-  finally{syncing=false;if(syncAgain){syncAgain=false;syncSoon();}}
+  finally{syncing=false;movedPage();if(syncAgain){syncAgain=false;syncSoon();}}
 }
 function syncSoon(){clearTimeout(syncT);syncT=setTimeout(syncNow,1200);}
 window.addEventListener("online",syncNow);
@@ -3307,6 +3325,7 @@ if(!(PB.ok()&&comeBack()))render();
 catIdle();
 if(PB.ok()){$("login").hidden=true;syncNow();PB.refresh();}
 else showLogin(Object.keys(db).length?"Your session expired. Please sign in again.":"");
+movedPage();
 setInterval(tickElapsed,10000);
 if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
 if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{}); // opens without signal in the gym
