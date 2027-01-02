@@ -1032,9 +1032,15 @@ const dataBlob=d=>{const b=atob(d.split(",")[1]),a=new Uint8Array(b.length);for(
 let items=[],tab="all",editing=null,draftComps=[],draftPhoto=null,canSave=true;
 
 function load(){
-  try{const raw=localStorage.getItem(KEY);items=(raw?JSON.parse(raw):[]).map(clean).filter(Boolean);}
+  let raw=null;
+  try{raw=localStorage.getItem(KEY);}
   catch(e){items=[];canSave=false;
-    $("storageWarn").innerHTML='<div class="warn">Dieser Browser erlaubt hier kein Speichern. Bitte den privaten Modus beenden oder einen anderen Browser verwenden.</div>';}
+    $("storageWarn").innerHTML='<div class="warn">Dieser Browser erlaubt hier kein Speichern. Bitte den privaten Modus beenden oder einen anderen Browser verwenden.</div>';return;}
+  try{items=(raw?JSON.parse(raw):[]).map(clean).filter(Boolean);}
+  catch(e){ // beschädigte Liste aufheben, der Abgleich holt alles neu vom Server
+    console.warn("Liste am Gerät ist beschädigt:",e);items=[];
+    try{localStorage.setItem(KEY+"-beschaedigt",raw);}catch(e2){}
+  }
 }
 function save(fromSync){
   if(!canSave)return;
@@ -1374,6 +1380,7 @@ $("delBtn").onclick=()=>{
   if(!b.dataset.armed){b.dataset.armed="1";b.querySelector(".t").textContent="Wirklich löschen?";return;}
   const cur=items.find(i=>i.id===draftId);
   ((cur||editing).media||[]).forEach(m=>removeMedia(draftId,m));
+  sst.dels[draftId]=Date.now();saveSst(); // nur hier entsteht eine Löschung
   items=items.filter(i=>i.id!==draftId);save();render();$("dlg").close();toast("Gelöscht");setTimeout(processQueue,300);
 };
 form.name.addEventListener("input",updateWh);form.keywords.addEventListener("input",updateWh);
@@ -1931,9 +1938,11 @@ let sst;try{sst=JSON.parse(localStorage.getItem(SK)||"null");}catch(e){}
 if(!sst||typeof sst!=="object")sst={last:"",pushed:{},ids:{},dels:{}};
 const saveSst=()=>{try{localStorage.setItem(SK,JSON.stringify(sst));}catch(e){}};
 const hsh=s=>{let x=0;for(let i=0;i<s.length;i++)x=(x*31+s.charCodeAt(i))|0;return x.toString(36)+":"+s.length;};
-function noteDeletes(){
-  const have=new Set(items.map(i=>i.id));
-  for(const k in sst.pushed)if(sst.pushed[k]!=="del"&&!have.has(k)&&!sst.dels[k])sst.dels[k]=Date.now();
+// Fehlt ein Ding am Gerät, ohne dass es jemand gelöscht hat (Speicher voll, geleert oder beschädigt): vom Server neu holen, nie löschen
+function healMissing(){
+  const have=new Set(items.map(i=>i.id));let gone=false;
+  for(const k in sst.pushed)if(sst.pushed[k]!=="del"&&!have.has(k)&&!sst.dels[k]){delete sst.pushed[k];gone=true;}
+  if(gone)sst.last="";
 }
 async function pull(){
   let changed=false,page=1;
@@ -1982,7 +1991,7 @@ async function syncNow(){
   if(syncing){syncAgain=true;return;}
   syncing=true;
   try{
-    noteDeletes();
+    healMissing();
     const changed=await pull();
     await push();
     saveSst();
@@ -2006,7 +2015,7 @@ function showLogin(msg){
   $("loginMsg").textContent=msg||"";
   $("login").hidden=false;document.body.classList.add("signedout");window.scrollTo(0,0);
   // Am Handy kein automatischer Fokus: iOS öffnet dann keine Tastatur und schluckt den nächsten Tipp
-  if(matchMedia("(hover:hover) and (pointer:fine)").matches)setTimeout(()=>$("loginEmail").focus(),50);
+  if(matchMedia("(hover:hover) and (pointer:fine)").matches)setTimeout(()=>{if(document.activeElement===document.body)$("loginEmail").focus();},50); // nicht dazwischenfunken, wenn schon jemand tippt
 }
 function hideLogin(){
   if(document.activeElement)document.activeElement.blur();
